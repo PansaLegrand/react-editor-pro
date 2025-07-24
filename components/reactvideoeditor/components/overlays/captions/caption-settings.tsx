@@ -10,7 +10,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "../../../../../ui/tabs";
+} from "../../../../ui/tabs";
 
 /**
  * Props for the CaptionSettings component

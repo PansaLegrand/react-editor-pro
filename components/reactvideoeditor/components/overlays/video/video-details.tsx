@@ -20,7 +20,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "../../../../../ui/tabs";
+} from "../../../../ui/tabs";
 import { VideoStylePanel } from "./video-style-panel";
 import { VideoSettingsPanel } from "./video-settings-panel";
 import { useOverlayOverlapCheck } from "../../../hooks/use-overlay-overlap-check";

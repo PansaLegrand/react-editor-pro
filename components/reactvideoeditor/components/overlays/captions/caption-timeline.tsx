@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Card, CardContent } from "../../../../../ui/card";
+import { Card, CardContent } from "../../../../ui/card";
 import { CaptionOverlay } from "../../../types";
 
 /**

@@ -3,8 +3,8 @@
 import React, { useState, useRef } from "react";
 import { useLocalMedia } from "../../contexts/local-media-context";
 import { formatBytes, formatDuration } from "../../utils/format-utils";
-import { Button } from "../../../../ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../../ui/tabs";
+import { Button } from "../../../ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../ui/tabs";
 import { Loader2, Upload, Trash2, Image, Video, Music } from "lucide-react";
 import {
   Dialog,
@@ -12,7 +12,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "../../../../ui/dialog";
+} from "../../../ui/dialog";
 
 /**
  * User Media Gallery Component

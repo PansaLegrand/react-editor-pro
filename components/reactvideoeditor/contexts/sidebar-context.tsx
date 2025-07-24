@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState } from "react";
 import { OverlayType } from "../types";
-import { useSidebar as useUISidebar } from "../../../ui/sidebar";
+import { useSidebar as useUISidebar } from "../../../components/ui/sidebar";
 
 // Define the shape of our context data
 type SidebarContextType = {

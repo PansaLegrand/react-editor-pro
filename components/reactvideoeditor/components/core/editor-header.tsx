@@ -11,7 +11,7 @@ import { useEditorContext } from "../../contexts/editor-context";
  */
 const ThemeToggleClient = dynamic(
   () =>
-    import("@/components/theme-toggle")
+    import("./theme-toggle")
       .then((mod) => mod.ThemeToggle)
       .catch((err) => {
         console.error("Error loading ThemeToggle:", err);

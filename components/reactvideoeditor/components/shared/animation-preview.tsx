@@ -4,7 +4,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "../../../../ui/collapsible";
+} from "../../../ui/collapsible";
 
 /**
  * AnimationPreviewProps interface defines the required props for the AnimationPreview component
