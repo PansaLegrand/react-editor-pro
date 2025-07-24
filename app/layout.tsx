@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
+
 import { ThemeProvider } from "next-themes";
+import { Toaster } from "./reactvideoeditor/pro/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: "React Video Editor | Pro",
@@ -23,7 +24,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <main className="bg-gray-900">
+          <main>
             {children}
             <Toaster />
           </main>

@@ -1,0 +1,183 @@
+import { useState, useEffect } from "react";
+import { useEditorContext } from "../../../contexts/editor-context";
+import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
+import { useAspectRatio } from "../../../hooks/use-aspect-ratio";
+import { useTimeline } from "../../../contexts/timeline-context";
+import { ClipOverlay, Overlay, OverlayType } from "../../../types";
+import { VideoDetails } from "./video-details";
+import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
+import { StandardVideo } from "../../../types/media-adaptors";
+import { MediaOverlayPanel } from "../shared/media-overlay-panel";
+
+/**
+ * VideoOverlayPanel is a component that provides video search and management functionality.
+ * It allows users to:
+ * - Search and browse videos from all configured video adaptors
+ * - Add videos to the timeline as overlays
+ * - Manage video properties when a video overlay is selected
+ *
+ * The component has two main states:
+ * 1. Search/Browse mode: Shows a search input and grid of video thumbnails from all sources
+ * 2. Edit mode: Shows video details panel when a video overlay is selected
+ *
+ * @component
+ * @example
+ * ```tsx
+ * <VideoOverlayPanel />
+ * ```
+ */
+export const VideoOverlayPanel: React.FC = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [videos, setVideos] = useState<
+    Array<StandardVideo & { _source: string; _sourceDisplayName: string }>
+  >([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [sourceResults, setSourceResults] = useState<
+    Array<{
+      adaptorName: string;
+      adaptorDisplayName: string;
+      itemCount: number;
+      hasMore: boolean;
+      error?: string;
+    }>
+  >([]);
+
+  const { searchVideos, videoAdaptors } = useMediaAdaptors();
+
+  const {
+    addOverlay,
+    overlays,
+    durationInFrames,
+    selectedOverlayId,
+    changeOverlay,
+  } = useEditorContext();
+
+  const { findNextAvailablePosition } = useTimelinePositioning();
+  const { getAspectRatioDimensions } = useAspectRatio();
+  const { visibleRows } = useTimeline();
+  const [localOverlay, setLocalOverlay] = useState<Overlay | null>(null);
+
+  useEffect(() => {
+    if (selectedOverlayId === null) {
+      setLocalOverlay(null);
+      return;
+    }
+
+    const selectedOverlay = overlays.find(
+      (overlay) => overlay.id === selectedOverlayId
+    );
+
+    if (selectedOverlay?.type === OverlayType.VIDEO) {
+      setLocalOverlay(selectedOverlay);
+    }
+  }, [selectedOverlayId, overlays]);
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+
+    setIsLoading(true);
+    try {
+      const result = await searchVideos({
+        query: searchQuery,
+        perPage: 50,
+        page: 1,
+      });
+
+      setVideos(result.items);
+      setSourceResults(result.sourceResults);
+    } catch (error) {
+      console.error("Error searching videos:", error);
+      // Reset state on error
+      setVideos([]);
+      setSourceResults([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAddClip = (
+    video: StandardVideo & { _source: string; _sourceDisplayName: string }
+  ) => {
+    const { width, height } = getAspectRatioDimensions();
+
+    const { from, row } = findNextAvailablePosition(
+      overlays,
+      visibleRows,
+      durationInFrames
+    );
+
+    // Use the appropriate adaptor to get the video URL
+    const adaptor = videoAdaptors.find((a) => a.name === video._source);
+    const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
+
+    const newOverlay: Overlay = {
+      left: 0,
+      top: 0,
+      width,
+      height,
+      durationInFrames: 200,
+      from,
+      id: Date.now(),
+      rotation: 0,
+      row,
+      isDragging: false,
+      type: OverlayType.VIDEO,
+      content: video.thumbnail,
+      src: videoUrl,
+      videoStartTime: 0,
+      styles: {
+        opacity: 1,
+        zIndex: 100,
+        transform: "none",
+        objectFit: "cover",
+        animation: {
+          enter: "none",
+          exit: "none",
+        },
+      },
+    };
+
+    addOverlay(newOverlay);
+  };
+
+  const handleUpdateOverlay = (updatedOverlay: Overlay) => {
+    setLocalOverlay(updatedOverlay);
+    changeOverlay(updatedOverlay.id, () => updatedOverlay);
+  };
+
+  const getThumbnailUrl = (video: StandardVideo & { _source: string; _sourceDisplayName: string }) => {
+    return video.thumbnail;
+  };
+
+  const getItemKey = (video: StandardVideo & { _source: string; _sourceDisplayName: string }) => {
+    return `${video._source}-${video.id}`;
+  };
+
+  return (
+    <MediaOverlayPanel
+      searchQuery={searchQuery}
+      onSearchQueryChange={setSearchQuery}
+      onSearch={handleSearch}
+      items={videos}
+      isLoading={isLoading}
+      hasAdaptors={videoAdaptors.length > 0}
+      sourceResults={sourceResults}
+      onItemClick={handleAddClip}
+      getThumbnailUrl={getThumbnailUrl}
+      getItemKey={getItemKey}
+      mediaType="videos"
+      searchPlaceholder="Search videos"
+      showSourceBadge={false}
+      isEditMode={!!localOverlay}
+      editComponent={
+        localOverlay ? (
+          <VideoDetails
+            localOverlay={localOverlay as ClipOverlay}
+            setLocalOverlay={handleUpdateOverlay}
+          />
+        ) : null
+      }
+    />
+  );
+};

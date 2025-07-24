@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { MediaSearchForm } from "./media-search-form";
+import { MediaGrid } from "./media-grid";
+import { UnifiedTabs } from "./unified-tabs";
+
+interface MediaItem {
+  id: string | number;
+  _source: string;
+  _sourceDisplayName: string;
+  thumbnail?: string;
+  src?: any;
+}
+
+interface MediaOverlayPanelProps<T extends MediaItem> {
+  // Search state
+  searchQuery: string;
+  onSearchQueryChange: (query: string) => void;
+  onSearch: (e: React.FormEvent) => void;
+  
+  // Media data
+  items: T[];
+  isLoading: boolean;
+  hasAdaptors: boolean;
+  sourceResults: Array<{
+    adaptorName: string;
+    adaptorDisplayName: string;
+    itemCount: number;
+    hasMore: boolean;
+    error?: string;
+  }>;
+  
+  // Media interaction
+  onItemClick: (item: T) => void;
+  getThumbnailUrl: (item: T) => string;
+  getItemKey: (item: T) => string;
+  
+  // Config
+  mediaType: string; // e.g., "videos", "images"
+  searchPlaceholder: string;
+  showSourceBadge?: boolean;
+  
+  // Edit mode
+  isEditMode: boolean;
+  editComponent: React.ReactNode;
+}
+
+/**
+ * MediaOverlayPanel - Generic media overlay panel component
+ * 
+ * Provides consistent layout and behavior for all media overlay panels.
+ * Handles search/edit mode switching, source tabs, and scrollable content area.
+ */
+export const MediaOverlayPanel = <T extends MediaItem>({
+  searchQuery,
+  onSearchQueryChange,
+  onSearch,
+  items,
+  isLoading,
+  hasAdaptors,
+  sourceResults,
+  onItemClick,
+  getThumbnailUrl,
+  getItemKey,
+  mediaType,
+  searchPlaceholder,
+  showSourceBadge = false,
+  isEditMode,
+  editComponent,
+}: MediaOverlayPanelProps<T>) => {
+  const [activeTab, setActiveTab] = useState<string>("all");
+
+  // Filter items based on active tab
+  const filteredItems = activeTab === "all" 
+    ? items 
+    : items.filter(item => item._source === activeTab);
+
+  // Check if we've performed a search (have results or sourceResults)
+  const hasSearched = sourceResults.length > 0;
+
+  return (
+    <div className="flex flex-col gap-4 p-2 [&_[data-radix-scroll-area-viewport]]:!scrollbar-none" style={{
+        height: 'calc(100vh - 70px)',
+        scrollbarWidth: 'none',
+        msOverflowStyle: 'none'
+      }}>
+      {!isEditMode ? (
+        <>
+          <MediaSearchForm
+            searchQuery={searchQuery}
+            onSearchQueryChange={onSearchQueryChange}
+            onSubmit={onSearch}
+            isLoading={isLoading}
+            isDisabled={!hasAdaptors}
+            placeholder={searchPlaceholder}
+          />
+
+          {/* Source Tabs */}
+          {sourceResults.length > 0 && (
+            <div className="flex-shrink-0">
+              <UnifiedTabs
+                sourceResults={sourceResults}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+              />
+            </div>
+          )}
+
+          <div 
+            className="overflow-y-auto [&_[data-radix-scroll-area-viewport]]:!scrollbar-none" 
+           
+          >
+            <MediaGrid
+              items={filteredItems}
+              isLoading={isLoading}
+              hasAdaptors={hasAdaptors}
+              hasSearched={hasSearched}
+              activeTab={activeTab}
+              sourceResults={sourceResults}
+              mediaType={mediaType}
+              onItemClick={onItemClick}
+              getThumbnailUrl={getThumbnailUrl}
+              getItemKey={getItemKey}
+              showSourceBadge={showSourceBadge}
+            />
+          </div>
+        </>
+      ) : (
+        editComponent
+      )}
+    </div>
+  );
+}; 

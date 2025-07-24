@@ -1,0 +1,178 @@
+import { useState, useEffect } from "react";
+import { useEditorContext } from "../../../contexts/editor-context";
+import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
+import { useAspectRatio } from "../../../hooks/use-aspect-ratio";
+import { useTimeline } from "../../../contexts/timeline-context";  
+import { ImageOverlay, Overlay, OverlayType } from "../../../types";
+import { ImageDetails } from "./image-details";
+import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
+import { StandardImage } from "../../../types/media-adaptors";
+import { MediaOverlayPanel } from "../shared/media-overlay-panel";
+
+/**
+ * Type for images with source attribution
+ */
+type ImageWithSource = StandardImage & {
+  _source: string;
+  _sourceDisplayName: string;
+};
+
+/**
+ * ImageOverlayPanel Component
+ *
+ * A panel that provides functionality to:
+ * 1. Search and select images from all configured image adaptors
+ * 2. Add selected images as overlays to the editor
+ * 3. Modify existing image overlay properties
+ * 4. Filter images by source using tabs
+ *
+ * The panel has two main states:
+ * - Search/Selection mode: Shows a search bar, source tabs, and masonry grid of images
+ * - Edit mode: Shows image details editor when an existing image overlay is selected
+ */
+export const ImageOverlayPanel: React.FC = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [images, setImages] = useState<ImageWithSource[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [sourceResults, setSourceResults] = useState<Array<{
+    adaptorName: string;
+    adaptorDisplayName: string;
+    itemCount: number;
+    hasMore: boolean;
+    error?: string;
+  }>>([]);
+  const { searchImages, imageAdaptors } = useMediaAdaptors();
+  const {
+    addOverlay,
+    overlays,
+    durationInFrames,
+    selectedOverlayId,
+    changeOverlay,
+  } = useEditorContext();
+  const { findNextAvailablePosition } = useTimelinePositioning();
+  const { getAspectRatioDimensions } = useAspectRatio();
+  const { visibleRows } = useTimeline();
+  const [localOverlay, setLocalOverlay] = useState<Overlay | null>(null);
+
+  useEffect(() => {
+    if (selectedOverlayId === null) {
+      setLocalOverlay(null);
+      return;
+    }
+
+    const selectedOverlay = overlays.find(
+      (overlay) => overlay.id === selectedOverlayId
+    );
+
+    if (selectedOverlay?.type === OverlayType.IMAGE) {
+      setLocalOverlay(selectedOverlay);
+    }
+  }, [selectedOverlayId, overlays]);
+
+  /**
+   * Handles the image search form submission
+   * Searches across all configured image adaptors
+   */
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    
+    setIsLoading(true);
+    try {
+      const results = await searchImages({ query: searchQuery, page: 1, perPage: 50 });
+      setImages(results.items);
+      setSourceResults(results.sourceResults || []);
+    } catch (error) {
+      console.error('Failed to search images:', error);
+      setImages([]);
+      setSourceResults([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  /**
+   * Adds a new image overlay to the editor
+   * @param image - The selected image to add
+   * Creates a new overlay with default positioning and animation settings
+   */
+  const handleAddImage = (image: ImageWithSource) => {
+    const { width, height } = getAspectRatioDimensions();
+    const { from, row } = findNextAvailablePosition(
+      overlays,
+      visibleRows,
+      durationInFrames
+    );
+
+    const newOverlay: Overlay = {
+      left: 0,
+      top: 0,
+      width,
+      height,
+      durationInFrames: 200,
+      from,
+      id: Date.now(),
+      rotation: 0,
+      row,
+      isDragging: false,
+      type: OverlayType.IMAGE,
+      src: image.src['original'] || image.src['large'] || image.src['medium'] || image.src['small'] || '',
+      styles: {
+        objectFit: "cover",
+        animation: {
+          enter: "fadeIn",
+          exit: "fadeOut",
+        },
+      },
+    };
+
+    console.log(newOverlay);
+
+    addOverlay(newOverlay);
+  };
+
+  /**
+   * Updates an existing image overlay's properties
+   * @param updatedOverlay - The modified overlay object
+   * Updates both local state and global editor context
+   */
+  const handleUpdateOverlay = (updatedOverlay: Overlay) => {
+    setLocalOverlay(updatedOverlay);
+    changeOverlay(updatedOverlay.id, () => updatedOverlay);
+  };
+
+  const getThumbnailUrl = (image: ImageWithSource) => {
+    return image.src['medium'] || image.src['small'] || image.src['original'];
+  };
+
+  const getItemKey = (image: ImageWithSource) => {
+    return `${image._source}-${image.id}`;
+  };
+
+  return (
+    <MediaOverlayPanel
+      searchQuery={searchQuery}
+      onSearchQueryChange={setSearchQuery}
+      onSearch={handleSearch}
+      items={images}
+      isLoading={isLoading}
+      hasAdaptors={imageAdaptors.length > 0}
+      sourceResults={sourceResults}
+      onItemClick={handleAddImage}
+      getThumbnailUrl={getThumbnailUrl}
+      getItemKey={getItemKey}
+      mediaType="images"
+      searchPlaceholder="Search images"
+      showSourceBadge={true}
+      isEditMode={!!localOverlay}
+      editComponent={
+        localOverlay ? (
+          <ImageDetails
+            localOverlay={localOverlay as ImageOverlay}
+            setLocalOverlay={handleUpdateOverlay}
+          />
+        ) : null
+      }
+    />
+  );
+};

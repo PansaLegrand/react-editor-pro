@@ -1,20 +1,74 @@
+"use client";
 
-import ReactVideoEditor from "@/components/reactvideoeditor/react-video-editor";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import React from 'react';
 
-export default function Home() {
-  const PROJECT_ID = "DEFAULT_RVE_PROJECT";
+import './reactvideoeditor/pro/styles.css';
+
+import { HttpRenderer } from './reactvideoeditor/pro/utils/http-renderer';
+import { ReactVideoEditor } from './reactvideoeditor/pro/components/react-video-editor';
+import { createPexelsVideoAdaptor } from './reactvideoeditor/pro/adaptors/pexels-video-adaptor';
+import { createPexelsImageAdaptor } from './reactvideoeditor/pro/adaptors/pexels-image-adaptor';
+import { DEFAULT_OVERLAYS } from './constants';
+import { CustomTheme } from './reactvideoeditor/pro/hooks/use-extended-theme-switcher';
+
+export default function SimplePage() {
+  /**
+   * A project ID represents a unique editing session or workspace for a user.
+   * This must match the composition ID defined in the Remotion bundle.
+   */
+  const PROJECT_ID = "TestComponent";
+
+  // Handle theme changes
+  const handleThemeChange = (themeId: string) => {
+    console.log('Theme changed to:', themeId);
+    // You can add additional theme change logic here
+  };
+
+    // Define available themes - you can add more custom themes here
+    const availableThemes: CustomTheme[] = [
+      {
+        id: 'rve',
+        name: 'RVE',
+        className: 'rve',
+        color: '#3E8AF5'
+      },
+    ];
+  
+
+   // Default renderer uses NextJS API routes
+  //  const ssrRenderer = React.useMemo(() => 
+  //   new HttpRenderer('/api/latest/ssr', {
+  //     type: 'ssr',
+  //     entryPoint: '/api/latest/ssr'
+  //   }), []
+  // );
+
+  const lambdaRenderer = React.useMemo(() => 
+    new HttpRenderer('/api/latest/lambda', {
+      type: 'lambda',
+      entryPoint: '/api/latest/lambda'
+    }), []
+  );
 
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "350px",
-        } as React.CSSProperties
-      }
-    >
-      {" "}
-      <ReactVideoEditor projectId={PROJECT_ID} />
-    </SidebarProvider>
+    <div className="w-full h-screen">
+      <ReactVideoEditor
+        projectId={PROJECT_ID}
+        defaultOverlays={DEFAULT_OVERLAYS as any}
+        fps={30}
+        renderer={lambdaRenderer}
+        disabledPanels={[]}
+        availableThemes={availableThemes}
+        adaptors={{
+          video: [createPexelsVideoAdaptor('CEOcPegZJRoNztih7auwNoFZmIFTmlYoZTI0NgTRCUxkFhXORBhERORM')],
+          images: [createPexelsImageAdaptor('CEOcPegZJRoNztih7auwNoFZmIFTmlYoZTI0NgTRCUxkFhXORBhERORM')],
+        }}
+        onThemeChange={handleThemeChange}
+        showDefaultThemes={true}
+        sidebarWidth="24rem"        
+        sidebarIconWidth="3.6rem"
+        showIconTitles={false}
+      />
+    </div>
   );
-}
+} 
