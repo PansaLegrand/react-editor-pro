@@ -12,6 +12,9 @@
 
 @layer base {
   :root {
+    /* Ensure consistent rem calculations across browsers */
+    font-size: 16px;
+    
     --background: var(--base-50);
     --foreground: var(--base-800);
     --card: hsl(0 0% 100%);

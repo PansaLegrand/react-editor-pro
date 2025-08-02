@@ -43,7 +43,7 @@ export const animationTemplates: Record<string, AnimationTemplate> = {
   },
   slideRight: {
     key: "slide-right",
-    name: "Slide Right",
+    name: "Slide",
     preview: "Slide in from left",
     isPro: true,
     enter: (frame) => ({

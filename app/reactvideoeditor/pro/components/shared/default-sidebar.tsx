@@ -262,7 +262,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
 
       {/* Second sidebar */}
       <Sidebar collapsible="none" className="hidden flex-1 md:flex bg-background">
-      <SidebarHeader className="gap-3.5 border-b px-4 py-[12px]">
+      <SidebarHeader className="gap-3.5 border-b px-4 py-3">
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center justify-between w-full">
               <h3 className="text-base font-base text-sidebar-foreground">

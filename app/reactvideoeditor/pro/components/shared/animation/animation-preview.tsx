@@ -53,7 +53,7 @@ export const AnimationPreview: React.FC<AnimationPreviewProps> = ({
         <div className="relative h-6 w-6">
           <div
             className={cn(
-              "rounded-full border-[2.5px] transition-all duration-500 h-6 mt-2",
+              "rounded-full border-[2.5px] transition-all duration-500 h-6 mt-1 mb-0",
               isSelected
                 ? "border-primary border-[2.5px]"
                 : "border-accent-foreground border-[1.5px]"
@@ -66,7 +66,7 @@ export const AnimationPreview: React.FC<AnimationPreviewProps> = ({
           {/* Animated circle with fade in */}
           {animation.name !== "None" && (
             <div
-              className="absolute inset-0 top-2 rounded-full border-[2.5px] border-dashed border-primary transition-all duration-500 h-6"
+              className="absolute inset-0 top-1 rounded-full border-[2.5px] border-dashed border-primary transition-all duration-500 h-6"
               style={{
                 ...getAnimationStyle(),
                 opacity: isHovering ? 0.9 : 0,
@@ -80,7 +80,7 @@ export const AnimationPreview: React.FC<AnimationPreviewProps> = ({
         <div className="flex items-center justify-center w-full text-center">
           <p
             className={cn(
-              "mt-2 text-[7px] tracking-wide transition-all duration-200",
+              "text-[7px] tracking-wide transition-all duration-200",
               isSelected ? "text-primary" : "text-muted-foreground"
             )}
           >

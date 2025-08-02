@@ -4,6 +4,8 @@ import { AbsoluteFill } from "remotion";
 import { Overlay } from "../../types";
 import { SortedOutlines } from "../../components/selection/sorted-outlines";
 import { Layer } from "./layer";
+import { AlignmentGuides } from "../../components/selection/alignment-guides";
+import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
 
 
 /**
@@ -59,8 +61,19 @@ export const Main: React.FC<MainProps> = ({
   setSelectedOverlayId,
   selectedOverlayId,
   changeOverlay,
+  width,
+  height,
   baseUrl,
 }) => {
+  // Initialize alignment guides hook with responsive snap threshold
+  // Calculate snap threshold as a percentage of canvas size for consistent sensitivity
+  const snapThreshold = Math.min(width, height) * 0.01; // 1% of the smaller dimension
+  const alignmentGuides = useAlignmentGuides({
+    canvasWidth: width,
+    canvasHeight: height,
+    snapThreshold,
+  });
+
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (e.button !== 0) {
@@ -96,6 +109,14 @@ export const Main: React.FC<MainProps> = ({
         overlays={overlays}
         setSelectedOverlayId={setSelectedOverlayId}
         changeOverlay={changeOverlay}
+        alignmentGuides={alignmentGuides}
+      />
+      
+      {/* Render alignment guides overlay */}
+      <AlignmentGuides
+        guideState={alignmentGuides.guideState}
+        canvasWidth={width}
+        canvasHeight={height}
       />
     </AbsoluteFill>
   );

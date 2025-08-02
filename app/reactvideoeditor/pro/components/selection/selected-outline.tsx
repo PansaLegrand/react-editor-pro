@@ -3,6 +3,7 @@ import { useCurrentScale } from "remotion";
 import { ResizeHandle } from "./resize-handle";
 import { Overlay, OverlayType } from "../../types";
 import { RotateHandle } from "./rotate-handle";
+import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
 
 /**
  * SelectionOutline is a component that renders a draggable, resizable outline around selected overlays.
@@ -25,12 +26,16 @@ export const SelectionOutline: React.FC<{
   setSelectedOverlayId: React.Dispatch<React.SetStateAction<number | null>>;
   selectedOverlayId: number | null;
   isDragging: boolean;
+  alignmentGuides: ReturnType<typeof useAlignmentGuides>;
+  allOverlays: Overlay[];
 }> = ({
   overlay,
   changeOverlay,
   setSelectedOverlayId,
   selectedOverlayId,
   isDragging,
+  alignmentGuides,
+  allOverlays,
 }) => {
   const scale = useCurrentScale();
   const scaledBorder = Math.ceil(1 / scale);
@@ -86,17 +91,39 @@ export const SelectionOutline: React.FC<{
       const onPointerMove = (pointerMoveEvent: PointerEvent) => {
         const offsetX = (pointerMoveEvent.clientX - initialX) / scale;
         const offsetY = (pointerMoveEvent.clientY - initialY) / scale;
+        
+        // Calculate the intended position without snapping
+        const intendedLeft = overlay.left + offsetX;
+        const intendedTop = overlay.top + offsetY;
+        
+        // Create a temporary overlay with the intended position for alignment calculations
+        const tempOverlay = {
+          ...overlay,
+          left: intendedLeft,
+          top: intendedTop,
+          isDragging: true,
+        };
+        
+        // Update alignment guides based on current position
+        alignmentGuides.updateGuides(tempOverlay, allOverlays);
+        
+        // Calculate snap position
+        const snapPosition = alignmentGuides.calculateSnapPosition(tempOverlay, allOverlays);
+        
         changeOverlay(overlay.id, (o) => {
           return {
             ...o,
-            left: Math.round(overlay.left + offsetX),
-            top: Math.round(overlay.top + offsetY),
+            left: Math.round(snapPosition.left),
+            top: Math.round(snapPosition.top),
             isDragging: true,
           };
         });
       };
 
       const onPointerUp = () => {
+        // Clear alignment guides when dragging ends
+        alignmentGuides.clearGuides();
+        
         changeOverlay(overlay.id, (o) => {
           return {
             ...o,
@@ -112,7 +139,7 @@ export const SelectionOutline: React.FC<{
         once: true,
       });
     },
-    [overlay, scale, changeOverlay]
+    [overlay, scale, changeOverlay, alignmentGuides, allOverlays]
   );
 
   const onPointerDown = useCallback(
@@ -146,21 +173,29 @@ export const SelectionOutline: React.FC<{
               overlay={overlay}
               setOverlay={changeOverlay}
               type="top-left"
+              alignmentGuides={alignmentGuides}
+              allOverlays={allOverlays}
             />
             <ResizeHandle
               overlay={overlay}
               setOverlay={changeOverlay}
               type="top-right"
+              alignmentGuides={alignmentGuides}
+              allOverlays={allOverlays}
             />
             <ResizeHandle
               overlay={overlay}
               setOverlay={changeOverlay}
               type="bottom-left"
+              alignmentGuides={alignmentGuides}
+              allOverlays={allOverlays}
             />
             <ResizeHandle
               overlay={overlay}
               setOverlay={changeOverlay}
               type="bottom-right"
+              alignmentGuides={alignmentGuides}
+              allOverlays={allOverlays}
             />
             <RotateHandle
               overlay={overlay}

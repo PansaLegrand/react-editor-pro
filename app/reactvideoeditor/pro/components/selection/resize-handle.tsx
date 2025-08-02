@@ -2,6 +2,7 @@ import React, { useCallback, useMemo } from "react";
 import { useCurrentScale } from "remotion";
 import { Overlay, OverlayType } from "../../types";
 import { useEditorContext } from "../../contexts/editor-context";
+import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
 
 const HANDLE_SIZE = 12;
 
@@ -30,7 +31,9 @@ export const ResizeHandle: React.FC<{
     updater: (overlay: Overlay) => Overlay
   ) => void;
   overlay: Overlay;
-}> = ({ type, setOverlay, overlay }) => {
+  alignmentGuides: ReturnType<typeof useAlignmentGuides>;
+  allOverlays: Overlay[];
+}> = ({ type, setOverlay, overlay, alignmentGuides, allOverlays }) => {
   const scale = useCurrentScale();
   const { maxRows } = useEditorContext();
   const size = Math.round(HANDLE_SIZE / scale);
@@ -112,27 +115,79 @@ export const ResizeHandle: React.FC<{
         const isLeft = type === "top-left" || type === "bottom-left";
         const isTop = type === "top-left" || type === "top-right";
 
+        // Calculate the intended resize without snapping
+        const intendedNewWidth = overlay.width + (isLeft ? -offsetX : offsetX);
+        const intendedNewHeight = overlay.height + (isTop ? -offsetY : offsetY);
+        const intendedNewLeft = overlay.left + (isLeft ? offsetX : 0);
+        const intendedNewTop = overlay.top + (isTop ? offsetY : 0);
+
+        // Create a temporary overlay with the intended size/position for alignment calculations
+        const tempOverlay = {
+          ...overlay,
+          width: Math.max(1, intendedNewWidth),
+          height: Math.max(1, intendedNewHeight),
+          left: intendedNewLeft,
+          top: intendedNewTop,
+          isDragging: true,
+        };
+
+        // Update alignment guides based on current resize position
+        alignmentGuides.updateGuides(tempOverlay, allOverlays);
+
+        // Calculate snap position for the resized overlay
+        const snapPosition = alignmentGuides.calculateSnapPosition(tempOverlay, allOverlays);
+
         setOverlay(overlay.id, (i) => {
-          const newWidth = overlay.width + (isLeft ? -offsetX : offsetX);
-          const newHeight = overlay.height + (isTop ? -offsetY : offsetY);
-          const newLeft = overlay.left + (isLeft ? offsetX : 0);
-          const newTop = overlay.top + (isTop ? offsetY : 0);
+          // Start with the intended dimensions
+          let finalWidth = Math.max(1, Math.round(intendedNewWidth));
+          let finalHeight = Math.max(1, Math.round(intendedNewHeight));
+          let finalLeft = Math.round(intendedNewLeft);
+          let finalTop = Math.round(intendedNewTop);
+
+          // For resize operations, we need to snap based on which edges are being moved
+          // Create the final overlay bounds based on the snapped position
+          const snappedOverlay = {
+            ...tempOverlay,
+            left: snapPosition.left,
+            top: snapPosition.top,
+          };
+
+          // Apply snapping based on resize handle type
+          if (isLeft) {
+            // Left edge resize: snap the left edge, adjust width accordingly
+            finalLeft = Math.round(snapPosition.left);
+            finalWidth = Math.max(1, Math.round((overlay.left + overlay.width) - finalLeft));
+          } else {
+            // Right edge resize: keep left position, adjust width to reach snap point
+            finalLeft = overlay.left;
+            finalWidth = Math.max(1, Math.round(snapPosition.left + snappedOverlay.width - overlay.left));
+          }
+
+          if (isTop) {
+            // Top edge resize: snap the top edge, adjust height accordingly
+            finalTop = Math.round(snapPosition.top);
+            finalHeight = Math.max(1, Math.round((overlay.top + overlay.height) - finalTop));
+          } else {
+            // Bottom edge resize: keep top position, adjust height to reach snap point
+            finalTop = overlay.top;
+            finalHeight = Math.max(1, Math.round(snapPosition.top + snappedOverlay.height - overlay.top));
+          }
 
           return {
             ...i,
-            width: Math.max(1, Math.round(newWidth)),
-            height: Math.max(1, Math.round(newHeight)),
-            left: Math.min(
-              overlay.left + overlay.width - 1,
-              Math.round(newLeft)
-            ),
-            top: Math.min(overlay.top + overlay.height - 1, Math.round(newTop)),
+            width: finalWidth,
+            height: finalHeight,
+            left: finalLeft,
+            top: finalTop,
             isDragging: true,
           };
         });
       };
 
       const onPointerUp = () => {
+        // Clear alignment guides when resizing ends
+        alignmentGuides.clearGuides();
+        
         setOverlay(overlay.id, (i) => {
           return {
             ...i,
@@ -147,7 +202,7 @@ export const ResizeHandle: React.FC<{
         once: true,
       });
     },
-    [overlay, scale, setOverlay, type]
+    [overlay, scale, setOverlay, type, alignmentGuides, allOverlays]
   );
 
   if (overlay.type === OverlayType.SOUND) {
