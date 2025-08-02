@@ -65,8 +65,8 @@ export default function SimplePage() {
         }}
         onThemeChange={handleThemeChange}
         showDefaultThemes={true}
-        sidebarWidth="24rem"        
-        sidebarIconWidth="3.6rem"
+        sidebarWidth="384px"        
+        sidebarIconWidth="57.6px"
         showIconTitles={false}
       />
     </div>

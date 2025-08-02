@@ -2,6 +2,7 @@ import React from "react";
 import { Sequence } from "remotion";
 import { SelectionOutline } from "./selected-outline";
 import { Overlay } from "../../types";
+import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
 
 /**
  * Sorts overlays by their row number to maintain proper stacking order
@@ -31,7 +32,8 @@ export const SortedOutlines: React.FC<{
     updater: (overlay: Overlay) => Overlay
   ) => void;
   setSelectedOverlayId: React.Dispatch<React.SetStateAction<number | null>>;
-}> = ({ overlays, selectedOverlayId, changeOverlay, setSelectedOverlayId }) => {
+  alignmentGuides: ReturnType<typeof useAlignmentGuides>;
+}> = ({ overlays, selectedOverlayId, changeOverlay, setSelectedOverlayId, alignmentGuides }) => {
   const overlaysToDisplay = React.useMemo(
     () => sortOverlaysByRow(overlays),
     [overlays]
@@ -56,6 +58,8 @@ export const SortedOutlines: React.FC<{
           setSelectedOverlayId={setSelectedOverlayId}
           selectedOverlayId={selectedOverlayId}
           isDragging={isDragging}
+          alignmentGuides={alignmentGuides}
+          allOverlays={overlays}
         />
       </Sequence>
     );
