@@ -2,6 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ImageOverlay } from "../../../types";
 import { animationTemplates, getAnimationKey } from "../../../adaptors/default-animation-adaptors";
+import { layout3DTemplates, getLayout3DKey } from "../../../adaptors/default-3d-layout-adaptors";
 import { Img } from "remotion";
 import { toAbsoluteUrl } from "../../general/url-helper";
 import { useEditorContext } from "../../../contexts/editor-context";
@@ -92,8 +93,66 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
         )
       : {};
 
+  // Apply 3D layout transformation
+  const layout3DTransform = 
+    overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none"
+      ? layout3DTemplates[getLayout3DKey(overlay.styles.layout3D.layout)]?.transform()
+      : {};
+
+  // Create adaptive transition based on 3D layout type
+  const getTransitionForLayout = (layoutKey?: string) => {
+    if (!layoutKey || layoutKey === "none") {
+      return "transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s ease-out, filter 0.3s ease-out";
+    }
+    
+    // Different transitions for different layout types
+    switch (layoutKey) {
+      case "tilt-left":
+      case "tilt-right":
+      case "tilt-up":
+      case "tilt-down":
+        return "transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease-out, filter 0.3s ease-out";
+      
+      case "card-left":
+      case "card-right":
+        return "transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease-out, filter 0.3s ease-out";
+      
+      case "book":
+      case "skewed":
+        return "transform 1.0s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.3s ease-out, filter 0.3s ease-out";
+      
+      case "floating":
+      case "billboard":
+        return "transform 0.9s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s ease-out, filter 0.3s ease-out";
+        
+      default:
+        return "transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s ease-out, filter 0.3s ease-out";
+    }
+  };
+
+  // Add subtle micro-interaction scale effect
+  const getMicroInteractionScale = (layoutKey?: string) => {
+    if (!layoutKey || layoutKey === "none") return "";
+    
+    // Add a very subtle scale for certain dramatic effects
+    switch (layoutKey) {
+      case "floating":
+      case "billboard":
+        return " scale(1.02)";
+      case "card-left":
+      case "card-right":
+      case "book":
+        return " scale(1.01)";
+      default:
+        return "";
+    }
+  };
+
+  // Get current animation object safely
+  const currentAnimation = isExitPhase ? exitAnimation : enterAnimation;
+
   /**
-   * Combine base styles with current animation phase
+   * Combine base styles with current animation phase and 3D layout
    */
   const imageStyle: React.CSSProperties = {
     width: "100%",
@@ -101,16 +160,28 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     objectFit: overlay.styles.objectFit || "cover",
     objectPosition: overlay.styles.objectPosition,
     opacity: overlay.styles.opacity,
-    transform: overlay.styles.transform || "none",
     filter: overlay.styles.filter || "none",
     borderRadius: overlay.styles.borderRadius || "0px",
     boxShadow: overlay.styles.boxShadow || "none",
     border: overlay.styles.border || "none",
-    ...(isExitPhase ? exitAnimation : enterAnimation),
+    // Combine transforms: base transform, 3D layout, micro-interaction, and animation
+    transform: [
+      overlay.styles.transform || "",
+      layout3DTransform.transform || "",
+      getMicroInteractionScale(overlay.styles.layout3D?.layout),
+      currentAnimation?.transform || ""
+    ].filter(Boolean).join(" ") || "none",
+    transformStyle: layout3DTransform.transformStyle as any || "flat",
+    // Adaptive smooth transitions based on 3D layout type
+    transition: getTransitionForLayout(overlay.styles.layout3D?.layout),
+    // Apply animation properties without overriding the combined transform
+    ...(currentAnimation?.opacity !== undefined && { opacity: currentAnimation.opacity }),
+    ...(currentAnimation?.filter !== undefined && { filter: currentAnimation.filter }),
+    ...(currentAnimation?.clipPath !== undefined && { clipPath: currentAnimation.clipPath }),
   };
 
   /**
-   * Create a container style that includes padding and background color
+   * Create a container style that includes padding, background color, and 3D layout z-index
    */
   const containerStyle: React.CSSProperties = {
     width: "100%",
@@ -120,6 +191,12 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     display: "flex", // Use flexbox for centering
     alignItems: "center",
     justifyContent: "center",
+    // Apply z-index from 3D layout if available
+    zIndex: layout3DTransform.zIndex || overlay.styles.zIndex || "auto",
+    // Ensure the container preserves 3D transforms
+    transformStyle: layout3DTransform.transformStyle as any || "flat",
+    // Smooth transitions for container changes
+    transition: "all 0.4s ease-out",
   };
 
   // Determine the image source URL
