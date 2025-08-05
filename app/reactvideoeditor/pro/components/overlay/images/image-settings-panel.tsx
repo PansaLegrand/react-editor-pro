@@ -50,11 +50,19 @@ export const ImageSettingsPanel: React.FC<ImageSettingsPanelProps> = ({
   };
 
   const handleLayout3DSelect = (layoutKey: string) => {
-    handleStyleChange({
+    const updates: Partial<ImageOverlay["styles"]> = {
       layout3D: {
         layout: layoutKey === "none" ? "" : layoutKey,
       },
-    });
+    };
+    
+    // Clear padding when applying a 3D layout effect
+    if (layoutKey !== "none") {
+      updates.padding = "0px";
+      updates.paddingBackgroundColor = "white";
+    }
+    
+    handleStyleChange(updates);
   };
 
   return (

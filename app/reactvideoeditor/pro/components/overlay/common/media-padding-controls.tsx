@@ -39,7 +39,7 @@ export const MediaPaddingControls: React.FC<MediaPaddingControlsProps> = ({
 
   // Extract current padding background color or set default
   const paddingBackgroundColor =
-    localOverlay?.styles?.paddingBackgroundColor || "transparent";
+    localOverlay?.styles?.paddingBackgroundColor || "white";
 
   return (
     <div className="space-y-4">
@@ -105,13 +105,13 @@ export const MediaPaddingControls: React.FC<MediaPaddingControlsProps> = ({
             onChange={(e) =>
               handleStyleChange({ paddingBackgroundColor: e.target.value })
             }
-            placeholder="transparent"
+            placeholder="white"
             className="flex-1 bg-background border rounded-md text-xs p-2 hover:border transition-colors text-primary"
           />
-          {paddingBackgroundColor !== "transparent" && (
+          {paddingBackgroundColor !== "white" && (
             <Button
               onClick={() =>
-                handleStyleChange({ paddingBackgroundColor: "transparent" })
+                handleStyleChange({ paddingBackgroundColor: "white" })
               }
               variant="ghost"
               size="sm"
