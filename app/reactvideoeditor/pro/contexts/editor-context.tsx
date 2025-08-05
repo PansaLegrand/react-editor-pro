@@ -103,6 +103,10 @@ export interface EditorContextProps {
   // Alignment Guides
   showAlignmentGuides: boolean;
   setShowAlignmentGuides: (show: boolean) => void;
+
+  // Settings
+  backgroundColor: string;
+  setBackgroundColor: (color: string) => void;
 }
 
 // Create the context with undefined as default value
