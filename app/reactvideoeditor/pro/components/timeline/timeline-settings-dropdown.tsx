@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Label } from "../ui/label";
+import { Switch } from "../ui/switch";
 
 // Types
 type AspectRatioOption = "16:9" | "9:16" | "1:1" | "4:5";
@@ -32,6 +33,8 @@ export const TimelineSettingsDropdown: React.FC<TimelineSettingsDropdownProps> =
     maxRows,
     initialRows,
     resetOverlays,
+    showAlignmentGuides,
+    setShowAlignmentGuides,
   } = useEditorContext();
 
   const { visibleRows, addRow, removeRow } = useTimeline();
@@ -134,6 +137,21 @@ export const TimelineSettingsDropdown: React.FC<TimelineSettingsDropdownProps> =
                 {ratio}
               </Button>
             ))}
+          </div>
+        </div>
+
+        <DropdownMenuSeparator />
+
+        {/* Alignment Guides */}
+        <div className="px-2 py-2 space-y-1">
+          <div className="flex items-center justify-between">
+            <Label className="text-xs">
+              Show Alignment Guides
+            </Label>
+            <Switch
+              checked={showAlignmentGuides}
+              onCheckedChange={setShowAlignmentGuides}
+            />
           </div>
         </div>
 

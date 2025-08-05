@@ -116,6 +116,7 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
   const playerRef = externalPlayerRef || internalPlayerRef;
   
   const [playbackRate, setPlaybackRate] = useState(1);
+  const [showAlignmentGuides, setShowAlignmentGuides] = useState(true);
   const { durationInFrames, durationInSeconds } = useCompositionDuration(overlays, fps);
   const { undo, redo, canUndo, canRedo } = useHistory(overlays, setOverlays);
   const { aspectRatio, setAspectRatio, playerDimensions, updatePlayerDimensions, getAspectRatioDimensions } = useAspectRatio();
@@ -312,6 +313,10 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
 
     // API Configuration - use conditional spreading for optional properties
     ...(baseUrl !== undefined && { baseUrl }),
+    
+    // Alignment Guides
+    showAlignmentGuides,
+    setShowAlignmentGuides,
   };
 
   return (
