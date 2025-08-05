@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, {  } from "react";
 import { useEditorContext } from "../../contexts/editor-context";
 import ColorPicker from "react-best-gradient-color-picker";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Button } from "../ui/button";
+import { Switch } from "../ui/switch";
+import { Separator } from "../ui/separator";
 
 /**
  * Settings Panel Component
@@ -18,12 +20,17 @@ import { Button } from "../ui/button";
  * - Theme preferences
  */
 export const SettingsPanel: React.FC = () => {
-  const { backgroundColor = "white", setBackgroundColor } = useEditorContext();
+  const { 
+    backgroundColor = "white", 
+    setBackgroundColor,
+    showAlignmentGuides,
+    setShowAlignmentGuides,
+  } = useEditorContext();
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="p-2 space-y-6">
       <div className="space-y-4">
-        <h3 className="text-sm font-medium">Canvas Settings</h3>
+        <h3 className="text-sm font-medium">Player</h3>
         
         {/* Background Color Setting */}
         <div className="space-y-2">
@@ -73,6 +80,21 @@ export const SettingsPanel: React.FC = () => {
                 Reset
               </Button>
             )}
+          </div>
+        </div>
+   
+   <Separator />
+
+        {/* Alignment Guides Setting */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label className="text-xs">
+              Show Alignment Guides
+            </label>
+            <Switch
+              checked={showAlignmentGuides}
+              onCheckedChange={setShowAlignmentGuides}
+            />
           </div>
         </div>
       </div>
