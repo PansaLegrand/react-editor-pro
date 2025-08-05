@@ -34,6 +34,9 @@ export const ImageStylePanel: React.FC<ImageStylePanelProps> = ({
   localOverlay,
   handleStyleChange,
 }) => {
+  const hasNo3DLayout = !localOverlay?.styles?.layout3D?.layout || 
+                     localOverlay.styles.layout3D.layout === "none";
+
   return (
     <div className="space-y-6">
       {/* Appearance Settings */}
@@ -119,7 +122,7 @@ export const ImageStylePanel: React.FC<ImageStylePanelProps> = ({
         </div>
 
         {/* Media Padding Controls - Only show when no 3D layout is active */}
-        {(!localOverlay?.styles?.layout3D?.layout || localOverlay.styles.layout3D.layout === "none") && (
+        {hasNo3DLayout && (
           <MediaPaddingControls
             localOverlay={localOverlay}
             handleStyleChange={handleStyleChange}

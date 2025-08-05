@@ -59,7 +59,7 @@ export const ImageSettingsPanel: React.FC<ImageSettingsPanelProps> = ({
     // Clear padding when applying a 3D layout effect
     if (layoutKey !== "none") {
       updates.padding = "0px";
-      updates.paddingBackgroundColor = "transparent";
+      updates.paddingBackgroundColor = "white";
     }
     
     handleStyleChange(updates);
