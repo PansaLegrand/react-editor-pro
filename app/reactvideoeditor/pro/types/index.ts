@@ -9,6 +9,7 @@ export enum OverlayType {
     LOCAL_DIR = "local-dir",
     STICKER = "sticker",
     TEMPLATE = "TEMPLATE",
+    SETTINGS = "settings",
   
   }
   // Base overlay properties

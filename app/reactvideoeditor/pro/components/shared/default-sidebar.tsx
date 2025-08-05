@@ -9,6 +9,7 @@ import {
   Sticker,
   Layout,
   ChevronsLeft,
+  Settings,
 } from "lucide-react";
 
 // Import OverlayType directly from types to avoid export issues
@@ -27,6 +28,7 @@ import { ImageOverlayPanel } from "../overlay/images/image-overlay-panel";
 import { LocalMediaPanel } from "../overlay/local-media/local-media-panel";
 import { StickersPanel } from "../overlay/stickers/stickers-panel";
 import { TemplateOverlayPanel } from "../overlay/templates/template-overlay-panel";
+import { SettingsPanel } from "../settings/settings-panel";
 
 // Import UI components directly
 import {
@@ -96,6 +98,8 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
         return "Stickers";
       case OverlayType.TEMPLATE:
         return "Templates";
+      case OverlayType.SETTINGS:
+        return "Settings";
       default:
         return "Unknown";
     }
@@ -182,6 +186,8 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
         return <LocalMediaPanel />;
       case OverlayType.TEMPLATE:
         return <TemplateOverlayPanel />;
+      case OverlayType.SETTINGS:
+        return <SettingsPanel />;
       default:
         return null;
     }
@@ -248,13 +254,30 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
         </SidebarContent>
         <SidebarFooter className="border-t">
           <SidebarMenu>
-            <div className="flex items-center justify-between">
-              <SidebarMenuButton
-                asChild
-                className="text-xs text-sidebar-foreground hover:text-muted-foreground transition-colors"
-              >
-                <span>{footerText}</span>
-              </SidebarMenuButton>
+            <div className="flex items-center justify-center">
+              <TooltipProvider delayDuration={0}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <SidebarMenuButton
+                      onClick={() => {
+                        setActivePanel(OverlayType.SETTINGS);
+                        setIsOpen(true);
+                      }}
+                      size="lg"
+                      className="flex flex-col items-center gap-2 px-1.5 py-2.5"
+                      data-active={activePanel === OverlayType.SETTINGS}
+                    >
+                      <Settings className="h-4 w-4" strokeWidth={1.25} />
+                      {showIconTitles && (
+                        <span className="text-[8px] leading-none">
+                          Settings
+                        </span>
+                      )}
+                    </SidebarMenuButton>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">Settings</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </SidebarMenu>
         </SidebarFooter>

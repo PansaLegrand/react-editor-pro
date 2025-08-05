@@ -117,6 +117,7 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
   
   const [playbackRate, setPlaybackRate] = useState(1);
   const [showAlignmentGuides, setShowAlignmentGuides] = useState(true);
+  const [backgroundColor, setBackgroundColor] = useState("white");
   const { durationInFrames, durationInSeconds } = useCompositionDuration(overlays, fps);
   const { undo, redo, canUndo, canRedo } = useHistory(overlays, setOverlays);
   const { aspectRatio, setAspectRatio, playerDimensions, updatePlayerDimensions, getAspectRatioDimensions } = useAspectRatio();
@@ -317,6 +318,10 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
     // Alignment Guides
     showAlignmentGuides,
     setShowAlignmentGuides,
+
+    // Settings
+    backgroundColor,
+    setBackgroundColor,
   };
 
   return (

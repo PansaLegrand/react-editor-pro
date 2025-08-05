@@ -41,6 +41,8 @@ export type MainProps = {
   readonly baseUrl?: string;
   /** Whether to show alignment guides */
   readonly showAlignmentGuides?: boolean;
+  /** Background color for the canvas */
+  readonly backgroundColor?: string;
 };
 
 const outer: React.CSSProperties = {
@@ -67,6 +69,7 @@ export const Main: React.FC<MainProps> = ({
   height,
   baseUrl,
   showAlignmentGuides = true,
+  backgroundColor = "white",
 }) => {
   // Initialize alignment guides hook with responsive snap threshold
   // Calculate snap threshold as a percentage of canvas size for consistent sensitivity
@@ -92,6 +95,7 @@ export const Main: React.FC<MainProps> = ({
     <AbsoluteFill
       style={{
         ...outer,
+        backgroundColor,
       }}
       onPointerDown={onPointerDown}
     >

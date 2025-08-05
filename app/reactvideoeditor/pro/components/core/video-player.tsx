@@ -51,6 +51,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     playbackRate,
     playerRef: contextPlayerRef, // Get playerRef from context
     showAlignmentGuides,
+    backgroundColor,
   } = context;
 
   // Use external playerRef if provided, otherwise use context playerRef
@@ -131,6 +132,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 width: compositionWidth,
                 height: compositionHeight,
                 showAlignmentGuides,
+                backgroundColor,
               }}
               errorFallback={() => <></>}
               overflowVisible
