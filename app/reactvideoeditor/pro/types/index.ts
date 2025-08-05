@@ -39,6 +39,11 @@ export enum OverlayType {
     exit?: string;
   };
   
+  // 3D layout configuration type
+  type Layout3DConfig = {
+    layout?: string;
+  };
+  
   // Text overlay specific
   export type TextOverlay = BaseOverlay & {
     type: OverlayType.TEXT;
@@ -382,27 +387,29 @@ export type StickerCategory =
   
   // Update ImageStyles interface to match ClipOverlay style pattern
   /**
-   * ImageStyles interface defining all the style properties available for image overlays
-   *
-   * @property filter - CSS filter string applying visual effects (can use presets or custom values)
-   * @property borderRadius - Border radius for rounded corners
-   * @property objectFit - How the image should be resized/positioned within its container
-   * @property objectPosition - Positioning of the image within its container
-   * @property boxShadow - CSS box-shadow property for drop shadows
-   * @property border - CSS border property for image borders
-   * @property animation - Enter/exit animation configuration
-   */
-  export interface ImageStyles extends BaseStyles {
-    filter?: string;
-    borderRadius?: string;
-    objectFit?: "contain" | "cover" | "fill" | "none" | "scale-down";
-    objectPosition?: string;
-    boxShadow?: string;
-    border?: string;
-    padding?: string;
-    paddingBackgroundColor?: string;
-    animation?: AnimationConfig;
-  }
+ * ImageStyles interface defining all the style properties available for image overlays
+ *
+ * @property filter - CSS filter string applying visual effects (can use presets or custom values)
+ * @property borderRadius - Border radius for rounded corners
+ * @property objectFit - How the image should be resized/positioned within its container
+ * @property objectPosition - Positioning of the image within its container
+ * @property boxShadow - CSS box-shadow property for drop shadows
+ * @property border - CSS border property for image borders
+ * @property animation - Enter/exit animation configuration
+ * @property layout3D - 3D layout transformation configuration
+ */
+export interface ImageStyles extends BaseStyles {
+  filter?: string;
+  borderRadius?: string;
+  objectFit?: "contain" | "cover" | "fill" | "none" | "scale-down";
+  objectPosition?: string;
+  boxShadow?: string;
+  border?: string;
+  padding?: string;
+  paddingBackgroundColor?: string;
+  animation?: AnimationConfig;
+  layout3D?: Layout3DConfig;
+}
   
   // Update ImageOverlay to match ClipOverlay pattern
   export interface ImageOverlay extends BaseOverlay {
