@@ -118,11 +118,13 @@ export const ImageStylePanel: React.FC<ImageStylePanelProps> = ({
           </div>
         </div>
 
-        {/* Media Padding Controls */}
-        <MediaPaddingControls
-          localOverlay={localOverlay}
-          handleStyleChange={handleStyleChange}
-        />
+        {/* Media Padding Controls - Only show when no 3D layout is active */}
+        {(!localOverlay?.styles?.layout3D?.layout || localOverlay.styles.layout3D.layout === "none") && (
+          <MediaPaddingControls
+            localOverlay={localOverlay}
+            handleStyleChange={handleStyleChange}
+          />
+        )}
       </div>
     </div>
   );
