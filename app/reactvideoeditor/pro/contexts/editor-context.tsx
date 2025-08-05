@@ -99,6 +99,10 @@ export interface EditorContextProps {
   enablePushOnDrag: boolean;
   videoWidth: number;
   videoHeight: number;
+  
+  // Alignment Guides
+  showAlignmentGuides: boolean;
+  setShowAlignmentGuides: (show: boolean) => void;
 }
 
 // Create the context with undefined as default value

@@ -39,6 +39,8 @@ export type MainProps = {
   readonly height: number;
   /** Base URL for media assets (optional) */
   readonly baseUrl?: string;
+  /** Whether to show alignment guides */
+  readonly showAlignmentGuides?: boolean;
 };
 
 const outer: React.CSSProperties = {
@@ -64,6 +66,7 @@ export const Main: React.FC<MainProps> = ({
   width,
   height,
   baseUrl,
+  showAlignmentGuides = true,
 }) => {
   // Initialize alignment guides hook with responsive snap threshold
   // Calculate snap threshold as a percentage of canvas size for consistent sensitivity
@@ -113,11 +116,13 @@ export const Main: React.FC<MainProps> = ({
       />
       
       {/* Render alignment guides overlay */}
-      <AlignmentGuides
-        guideState={alignmentGuides.guideState}
-        canvasWidth={width}
-        canvasHeight={height}
-      />
+      {showAlignmentGuides && (
+        <AlignmentGuides
+          guideState={alignmentGuides.guideState}
+          canvasWidth={width}
+          canvasHeight={height}
+        />
+      )}
     </AbsoluteFill>
   );
 };
