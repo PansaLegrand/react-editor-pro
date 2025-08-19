@@ -143,6 +143,14 @@ const config: Config = {
           DEFAULT: "var(--caption-overlay)",
           foreground: "var(--caption-overlay-foreground)",
         },
+        "caption-item": {
+          DEFAULT: "var(--caption-item)",
+          foreground: "var(--caption-item-foreground)",
+        },
+        "caption-item-active": {
+          DEFAULT: "var(--caption-item-active)",
+          foreground: "var(--caption-item-active-foreground)",
+        },
         "sticker-overlay": {
           DEFAULT: "var(--sticker-overlay)",
           foreground: "var(--sticker-overlay-foreground)",

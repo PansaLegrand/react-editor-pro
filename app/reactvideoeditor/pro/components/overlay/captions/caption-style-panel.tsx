@@ -1,6 +1,6 @@
 import React from "react";
 import { CaptionOverlay } from "../../../types";
-import { defaultCaptionStyles, CaptionStyleTemplate } from "../../../types/caption-styles";
+import { captionTemplates } from "../../../templates/caption-templates";
 
 /**
  * Props for the CaptionStylePanel component
@@ -46,22 +46,22 @@ export const CaptionStylePanel: React.FC<CaptionStylePanelProps> = ({
     <div className="space-y-4">
       {/* Templates Grid */}
       <div className="grid grid-cols-1 gap-3">
-        {defaultCaptionStyles.map((template: CaptionStyleTemplate) => (
+        {Object.entries(captionTemplates).map(([templateId, template]) => (
           <button
-            key={template.id}
+            key={templateId}
             onClick={() => {
               const updatedOverlay = {
                 ...localOverlay,
-                template: template.id,
+                template: templateId,
                 styles: template.styles,
               };
               setLocalOverlay(updatedOverlay);
             }}
             className={
-              `group relative overflow-hidden rounded-lg border transition-all duration-200
+              `group relative overflow-hidden rounded-lg transition-all duration-200
               ${
-                localOverlay?.template === template.id
-                  ? " bg-primary/10 ring-2 ring-primary/30"
+                localOverlay?.template === templateId
+                  ? " bg-primary/10 border-2 border-primary"
                   : "border-border hover:border-accent bg-muted/50 hover:bg-muted/80"
               }`
             }
@@ -96,10 +96,10 @@ export const CaptionStylePanel: React.FC<CaptionStylePanelProps> = ({
             <div className="flex items-center justify-between p-3 bg-card/50 backdrop-blur-sm">
               {/* Template Name and Status */}
               <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-primary">
+                <span className="text-xs font-medium text-primary-foreground">
                   {template.name}
                 </span>
-                {localOverlay?.template === template.id && (
+                {localOverlay?.template === templateId && (
                   <span className="text-[10px] text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-full">
                     Active
                   </span>

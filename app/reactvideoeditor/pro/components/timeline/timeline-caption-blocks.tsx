@@ -55,11 +55,11 @@ const TimelineCaptionBlocks: React.FC<TimelineCaptionBlocksProps> = ({
     );
 
     return (
-      <div className="absolute inset-0 flex items-center z-20">
+      <div className="absolute inset-0 flex items-center z-20 bg-caption-item">
          <div className="flex items-center text-[9px] rounded px-1.5 py-0.5 mx-1 group-hover:mx-6 active:mx-6 selection:mx-6 transition-all duration-200 ease-in-out bg-caption-overlay/90 min-w-0">
           <div className="flex items-center gap-0.5 min-w-0">
             <Type className="w-2 h-2 flex-shrink-0" />
-            <span className="capitalize truncate min-w-[20px] max-w-[80px]">
+            <span className=" text-caption-item-foreground capitalize truncate min-w-[20px] max-w-[80px]">
               Captions
             </span>
             {/* Hide word count on very small widths */}
@@ -86,7 +86,7 @@ const TimelineCaptionBlocks: React.FC<TimelineCaptionBlocksProps> = ({
   };
 
   return (
-    <div className="absolute inset-0 flex w-full h-full z-10 pointer-events-none">
+    <div className="absolute inset-0 flex w-full h-full z-10 pointer-events-none bg-caption-item">
       {captions?.map((caption, index) => {
         const captionWidth =
           ((caption.endMs - caption.startMs) /
@@ -117,7 +117,7 @@ const TimelineCaptionBlocks: React.FC<TimelineCaptionBlocksProps> = ({
                 <div
                   key={wordIndex}
                   className={`flex p-[3px] items-center justify-center mx-[1px] rounded-[3px] transition-all duration-150 ${
-                    isWordActive ? "bg-caption-overlay" : "bg-caption-overlay/50"
+                    isWordActive ? "bg-caption-item-active border border-caption-item-active-foreground" : "bg-caption-item-foreground"
                   }`}
                   style={{
                     width: `${wordWidth}%`,
@@ -125,7 +125,7 @@ const TimelineCaptionBlocks: React.FC<TimelineCaptionBlocksProps> = ({
                 >
                   <span
                     className={`truncate ${
-                      isWordActive ? "text-foreground font-medium" : "text-foreground"
+                      isWordActive ? "text-caption-item-foreground font-medium " : "text-caption-item"
                     }`}
                     style={{
                       fontSize: getFontSize(),

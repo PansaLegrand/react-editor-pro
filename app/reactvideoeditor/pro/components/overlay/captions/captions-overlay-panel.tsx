@@ -2,53 +2,31 @@ import React, { useState } from "react";
 import { Button } from "../../ui/button";
 import { Textarea } from "../../ui/textarea";
 import { useEditorContext } from "../../../contexts/editor-context";
-import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
-import { useTimeline } from "../../../contexts/timeline-context";
-import { CaptionOverlay, OverlayType, Caption } from "../../../types";
+import { CaptionOverlay, OverlayType } from "../../../types";
 import { CaptionSettings } from "./caption-settings";
-import { Upload } from "lucide-react";
-
-/**
- * Interface for word timing data from uploaded files
- * @interface WordData
- */
-interface WordData {
-  word: string;
-  start: number;
-  end: number;
-  confidence: number;
-}
-
-/**
- * Interface for the structure of uploaded caption files
- * @interface WordsFileData
- */
-interface WordsFileData {
-  words: WordData[];
-}
+import { CaptionsErrorDisplay } from "./captions-error-display";
+import { useCaptions } from "../../../hooks/use-captions";
+import { Upload, FileText, Loader2, AlertTriangle } from "lucide-react";
+import { Alert, AlertDescription } from "../../ui/alert";
 
 /**
  * CaptionsOverlayPanel Component
  *
  * @component
  * @description
- * Main interface for managing captions in the video editor.
+ * Clean interface for managing captions in the video editor.
  * Provides functionality for:
- * - Uploading caption files (.json)
- * - Manual script entry
- * - Caption generation from text
+ * - Uploading SRT caption files with validation
+ * - Manual script entry with automatic timing
  * - Caption editing and styling
- *
- * The component handles both the initial caption creation process
- * and the management of existing captions through different states
- * and interfaces.
+ * - Error handling and user guidance
  *
  * Features:
- * - File upload support
+ * - SRT file parsing with comprehensive validation
+ * - Real-time error feedback
  * - Text-to-caption conversion
- * - Automatic timing calculation
- * - Position management in the timeline
- * - Integration with the editor's overlay system
+ * - Automatic timeline positioning
+ * - Clean, intuitive UI
  *
  * @example
  * ```tsx
@@ -57,21 +35,31 @@ interface WordsFileData {
  */
 export const CaptionsOverlayPanel: React.FC = () => {
   const [script, setScript] = useState("");
+  const [fileName, setFileName] = useState<string | null>(null);
+  
   const {
-    addOverlay,
     overlays,
     selectedOverlayId,
-    durationInFrames,
     changeOverlay,
     currentFrame,
   } = useEditorContext();
 
-  const { findNextAvailablePosition } = useTimelinePositioning();
-  const { visibleRows } = useTimeline();
+  const {
+    isProcessing,
+    isError,
+    error,
+    lastParseResult,
+    handleFileUpload,
+    generateFromText,
+    createCaptionOverlay,
+    reset,
+  } = useCaptions();
+
   const [localOverlay, setLocalOverlay] = useState<CaptionOverlay | null>(null);
 
   React.useEffect(() => {
     if (selectedOverlayId === null) {
+      setLocalOverlay(null);
       return;
     }
 
@@ -84,157 +72,69 @@ export const CaptionsOverlayPanel: React.FC = () => {
     }
   }, [selectedOverlayId, overlays]);
 
-  const generateCaptions = () => {
-    const sentences = script
-      .split(/[.!?]+/)
-      .map((sentence) => sentence.trim())
-      .filter((sentence) => sentence.length > 0);
-
-    let currentStartTime = 0;
-    const wordsPerMinute = 160;
-    const msPerWord = (60 * 1000) / wordsPerMinute;
-
-    const processedCaptions: Caption[] = sentences.map((sentence) => {
-      const words = sentence.split(/\s+/);
-      const sentenceStartTime = currentStartTime;
-
-      const processedWords = words.map((word, index) => ({
-        word,
-        startMs: sentenceStartTime + index * msPerWord,
-        endMs: sentenceStartTime + (index + 1) * msPerWord,
-        confidence: 0.99,
-      }));
-
-      const caption: Caption = {
-        text: sentence,
-        startMs: sentenceStartTime,
-        endMs: sentenceStartTime + words.length * msPerWord,
-        timestampMs: null,
-        confidence: 0.99,
-        words: processedWords,
-      };
-
-      currentStartTime = caption.endMs + 500;
-      return caption;
-    });
-
-    // Calculate total duration in frames
-    const totalDurationMs = currentStartTime;
-    const calculatedDurationInFrames = Math.ceil((totalDurationMs / 1000) * 30);
-
-    const position = findNextAvailablePosition(
-      overlays,
-      visibleRows,
-      durationInFrames
-    );
-
-    const newCaptionOverlay: CaptionOverlay = {
-      id: Date.now(),
-      type: OverlayType.CAPTION,
-      from: position.from, // Use the position from findNextAvailablePosition
-      durationInFrames: calculatedDurationInFrames,
-      captions: processedCaptions,
-      left: 230,
-      top: 414,
-      width: 833,
-      height: 269,
-      rotation: 0,
-      isDragging: false,
-      row: position.row,
-    };
-
-    addOverlay(newCaptionOverlay);
-    setScript("");
-  };
-
   const handleUpdateOverlay = (updatedOverlay: CaptionOverlay) => {
     setLocalOverlay(updatedOverlay);
     changeOverlay(updatedOverlay.id, () => updatedOverlay);
   };
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSRTFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const jsonData = JSON.parse(
-          e.target?.result as string
-        ) as WordsFileData;
+    setFileName(file.name);
+    reset(); // Clear any previous errors
 
-        // Group words into chunks of 5
-        const processedCaptions: Caption[] = [];
-        for (let i = 0; i < jsonData.words.length; i += 5) {
-          const wordChunk = jsonData.words.slice(i, i + 5);
-          const startMs = wordChunk[0].start * 1000;
-          const endMs = wordChunk[wordChunk.length - 1].end * 1000;
-
-          const captionText = wordChunk.map((w) => w.word).join(" ");
-
-          processedCaptions.push({
-            text: captionText,
-            startMs,
-            endMs,
-            timestampMs: null,
-            confidence:
-              wordChunk.reduce((acc, w) => acc + w.confidence, 0) /
-              wordChunk.length,
-            words: wordChunk.map((w) => ({
-              word: w.word,
-              startMs: w.start * 1000,
-              endMs: w.end * 1000,
-              confidence: w.confidence,
-            })),
-          });
-        }
-
-        // Calculate total duration
-        const totalDurationMs =
-          processedCaptions[processedCaptions.length - 1].endMs;
-        const calculatedDurationInFrames = Math.ceil(
-          (totalDurationMs / 1000) * 30
-        );
-
-        const position = findNextAvailablePosition(
-          overlays,
-          visibleRows,
-          durationInFrames
-        );
-
-        const newCaptionOverlay: CaptionOverlay = {
-          id: Date.now(),
-          type: OverlayType.CAPTION,
-          from: position.from, // Use the position from findNextAvailablePosition
-          durationInFrames: calculatedDurationInFrames,
-          captions: processedCaptions,
-          left: 230,
-          top: 414,
-          width: 833,
-          height: 269,
-          rotation: 0,
-          isDragging: false,
-          row: position.row,
-        };
-
-        addOverlay(newCaptionOverlay);
-      } catch (error) {
-        // If it's not JSON, treat it as plain text
-        const text = e.target?.result;
-        if (typeof text === "string") {
-          setScript(text);
-        }
+    try {
+      const result = await handleFileUpload(file);
+      
+      if (result.success && result.captions) {
+        createCaptionOverlay(result.captions);
+        setScript(""); // Clear text input
       }
-    };
-    reader.readAsText(file);
+    } catch (error) {
+      console.error('File upload error:', error);
+    }
+
+    // Clear the input value to allow re-uploading the same file
+    event.target.value = '';
+  };
+
+  const handleGenerateFromText = async () => {
+    if (!script.trim()) return;
+
+    try {
+      const captions = await generateFromText({ text: script });
+      createCaptionOverlay(captions);
+      setScript("");
+      reset(); // Clear any previous errors
+    } catch (error) {
+      console.error('Text generation error:', error);
+    }
+  };
+
+  const handleRetry = () => {
+    reset();
+    setFileName(null);
+    setScript("");
   };
 
   return (
     <div className="flex flex-col gap-4 p-2 h-full [&_[data-radix-scroll-area-viewport]]:!scrollbar-none">
       {!localOverlay ? (
         <>
+          {/* Show errors if any */}
+          {lastParseResult && !lastParseResult.success && lastParseResult.errors && (
+            <CaptionsErrorDisplay
+              errors={lastParseResult.errors}
+              fileName={fileName || undefined}
+              onRetry={handleRetry}
+            />
+          )}
+
+
           <div className="flex-shrink-0 space-y-4">
             <div className="flex flex-col gap-4">
+              {/* SRT File Upload */}
               <div className="flex flex-col gap-2 rounded-sm">
                 <Button
                   variant="outline"
@@ -242,69 +142,97 @@ export const CaptionsOverlayPanel: React.FC = () => {
                   hover:border-primary/50 bg-muted
                   hover:bg-muted/80 h-28 
                   flex flex-col items-center justify-center gap-3 text-sm group transition-all duration-200"
-                  onClick={() =>
-                    document.getElementById("file-upload")?.click()
-                  }
+                  onClick={() => document.getElementById("srt-file-upload")?.click()}
+                  disabled={isProcessing}
                 >
-                  <Upload className="w-4 h-4 text-foreground" />
+                  {isProcessing ? (
+                    <Loader2 className="w-4 h-4 text-foreground animate-spin" />
+                  ) : (
+                    <Upload className="w-4 h-4 text-foreground" />
+                  )}
                   <div className="flex flex-col items-center font-light">
-                      <span className="text-foreground">
-                        Upload Script File
-                      </span>
-                      <span className="text-xs text-muted-foreground mt-1">
-                        Supported formats: .json
-                      </span>
+                    <span className="text-foreground">
+                      {isProcessing ? 'Processing SRT File...' : 'Upload SRT File'}
+                    </span>
+                    <span className="text-xs text-muted-foreground mt-1">
+                      Standard SubRip subtitle format (.srt)
+                    </span>
                   </div>
                 </Button>
                 <input
-                  id="file-upload"
+                  id="srt-file-upload"
                   type="file"
-                  accept=".txt,.srt,.vtt,.json"
+                  accept=".srt"
                   className="hidden"
-                  onChange={handleFileUpload}
+                  onChange={handleSRTFileUpload}
+                  disabled={isProcessing}
                 />
               </div>
 
-              <div className="relative">
-                <div className="absolute inset-x-0 -top-3 flex items-center justify-center">
-                  <span
-                    className="px-3 py-1 text-xs text-muted-foreground bg-accent 
-                  rounded-full border"
-                  >
-                    or
-                  </span>
+              {/* Divider */}
+              <div className="relative flex items-center">
+                <div className="flex-grow border-t border-border"></div>
+                <span className="mx-4 px-3 py-1 text-xs font-medium text-muted-foreground bg-background border border-border rounded-full">
+                  or
+                </span>
+                <div className="flex-grow border-t border-border"></div>
+              </div>
+              
+              {/* Text Input */}
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <FileText className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-sm font-medium">Generate from Text</span>
                 </div>
-                <div className="pt-2">
-                  <Textarea
-                    value={script}
-                    onChange={(e) => setScript(e.target.value)}
-                    placeholder="Type or paste your script here..."
-                    rows={10}
-                    className="bg-input border-gray-300"
-                  />
-                </div>
+                <Textarea
+                  value={script}
+                  onChange={(e) => setScript(e.target.value)}
+                  placeholder="Type your script here. Sentences will be automatically split into timed captions..."
+                  rows={8}
+                  className="bg-input border-gray-300"
+                  disabled={isProcessing}
+                />
               </div>
             </div>
 
+            {/* Action Buttons */}
             <div className="flex gap-3 pt-2">
               <Button
-                onClick={generateCaptions}
+                onClick={handleGenerateFromText}
                 className="flex-1"
-                size={"sm"}
-                disabled={!script.trim()}
+                size="sm"
+                disabled={!script.trim() || isProcessing}
               >
-                Generate Captions
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="w-3 h-3 mr-2 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  'Generate Captions'
+                )}
               </Button>
               {script && (
                 <Button
                   variant="ghost"
                   className="text-sm"
                   onClick={() => setScript("")}
+                  disabled={isProcessing}
                 >
                   Clear
                 </Button>
               )}
             </div>
+
+            {/* General Error Display */}
+            {isError && error && !lastParseResult?.errors && (
+              <Alert className="border-destructive/50 bg-destructive/5">
+                <AlertTriangle className="w-4 h-4 text-destructive" />
+                <AlertDescription className="text-destructive">
+                  {error}
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
         </>
       ) : (
