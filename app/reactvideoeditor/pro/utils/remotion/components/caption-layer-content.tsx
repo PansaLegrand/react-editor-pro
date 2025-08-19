@@ -53,13 +53,19 @@ export const CaptionLayerContent: React.FC<CaptionLayerContentProps> = ({
   });
 
   // Font family mapping function
-  const getFontFamily = (fontClass: string) => {
-    switch (fontClass) {
-      case "font-sans":
-        return interFontFamily;
-      default:
-        return interFontFamily;
+  const getFontFamily = (fontFamily: string) => {
+    // If it's a CSS class like "font-sans", map it to the loaded font
+    if (fontFamily.startsWith("font-")) {
+      switch (fontFamily) {
+        case "font-sans":
+          return interFontFamily;
+        default:
+          return interFontFamily;
+      }
     }
+    // For now, use Inter for all fonts for reliability in Remotion
+    // TODO: Load additional Google Fonts as needed for better template support
+    return interFontFamily;
   };
 
   /**

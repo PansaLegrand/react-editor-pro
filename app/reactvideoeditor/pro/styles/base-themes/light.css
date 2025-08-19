@@ -54,6 +54,10 @@ Notice: Same structure as dark.css, just different color values!
   --image-overlay-foreground: hsl(0 0% 100%);
   --caption-overlay: hsl(217 91% 60%);
   --caption-overlay-foreground: hsl(0 0% 100%);
+  --caption-item: hsl(213, 42%, 45%); 
+  --caption-item-foreground: hsl(0, 0%, 100%);
+  --caption-item-active: hsl(213, 49%, 35%);
+  --caption-item-active-foreground: hsl(0, 0%, 100%);
   --sticker-overlay: hsl(0 84% 60%);
   --sticker-overlay-foreground: hsl(0 0% 100%);
   --waveform-bar: hsl(54 91% 84%);

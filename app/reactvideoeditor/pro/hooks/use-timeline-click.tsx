@@ -31,7 +31,9 @@ export const useTimelineClick = (
         const clickX = e.clientX - timelineRect.left;
         const clickPercentage = clickX / timelineRect.width;
         const newTime = clickPercentage * durationInFrames;
-        playerRef.current.seekTo(newTime);
+
+        const roundedTime = Math.round(newTime); // NEW
+        playerRef.current.seekTo(roundedTime); // EDITED
       }
     },
     [playerRef, durationInFrames]

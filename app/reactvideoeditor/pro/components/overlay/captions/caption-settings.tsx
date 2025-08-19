@@ -1,5 +1,6 @@
 import React from "react";
 import { CaptionOverlay, CaptionStyles, Caption } from "../../../types";
+import { captionTemplates } from "../../../templates/caption-templates";
 
 import { AlignLeft, PaintBucket } from "lucide-react";
 
@@ -26,23 +27,9 @@ interface CaptionSettingsProps {
 
 /**
  * Default styling configuration for captions
- * Defines the base appearance for all captions including font, size, colors, and highlight effects
+ * Uses the classic template from caption-templates.ts
  */
-export const defaultCaptionStyles: CaptionStyles = {
-  fontFamily: "font-sans",
-  fontSize: "2.5rem",
-  lineHeight: 1.4,
-  textAlign: "center",
-  color: "#FFFFFF",
-  textShadow: "2px 2px 4px rgba(0,0,0,0.5)",
-  padding: "24px",
-  highlightStyle: {
-    backgroundColor: "rgba(20, 184, 166, 0.95)",
-    scale: 1.1,
-    fontWeight: 600,
-    textShadow: "2px 2px 4px rgba(0,0,0,0.3)",
-  },
-};
+export const defaultCaptionStyles: CaptionStyles = captionTemplates.classic.styles;
 
 /**
  * CaptionSettings Component
@@ -81,7 +68,7 @@ export const CaptionSettings: React.FC<CaptionSettingsProps> = ({
       tabs={[
         {
           value: "captions",
-          label: "Captions",
+          label: "Edit",
           icon: <AlignLeft className="w-3 h-3" />,
           content: (
             <div className="overflow-y-auto [&_[data-radix-scroll-area-viewport]]:!scrollbar-none" style={{

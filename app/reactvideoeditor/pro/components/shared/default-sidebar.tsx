@@ -73,7 +73,6 @@ interface DefaultSidebarProps {
  */
 export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
   logo,
-  footerText = "RVE",
   disabledPanels = [],
   showIconTitles = true,
 }) => {
@@ -289,7 +288,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center justify-between w-full">
               <h3 className="text-base font-base text-sidebar-foreground">
-                {activePanel ? getPanelTitle(activePanel) : ""}
+                {activePanel ? getPanelTitle(activePanel) : ""} 
               </h3>
               {selectedOverlayId !== null && (
                 <Button
