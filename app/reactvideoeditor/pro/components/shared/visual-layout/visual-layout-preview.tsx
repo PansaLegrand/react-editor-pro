@@ -89,7 +89,7 @@ export const VisualLayoutPreview: React.FC<VisualLayoutPreviewProps> = ({
         
         {/* Layout Name - Added top border for visual separation */}
         <div className="text-center w-full pt-1 border-t border-border/30">
-          <div className="text-[9px] text-muted-foreground font-medium leading-tight px-1">
+          <div className="text-[9px] text-muted-foreground font-light leading-tight px-1">
             {layout.name}
           </div>
         </div>

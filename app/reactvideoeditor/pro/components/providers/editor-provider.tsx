@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect } from "react";
 import { EditorProvider as EditorContextProvider, EditorContextProps } from "../../contexts/editor-context";
 import { useOverlays } from "../../hooks/use-overlays";
 import { useVideoPlayer } from "../../hooks/use-video-player";
-import { useHistory } from "../../hooks/use-history";
+// Removed useHistory import - Timeline now manages its own history
 import { useCompositionDuration } from "../../hooks/use-composition-duration";
 import { useAutosave } from "../../hooks/use-autosave";
 import { useAspectRatio } from "../../hooks/use-aspect-ratio";
@@ -11,6 +11,7 @@ import { Overlay, CaptionStyles } from "../../types";
 import { useRendering } from "../../hooks/use-rendering";
 import { useRenderer } from "../../contexts/renderer-context";
 import { PlayerRef } from "@remotion/player";
+import { TIMELINE_CONSTANTS } from "../advanced-timeline/constants";
 
 interface EditorProviderProps {
   children: React.ReactNode;
@@ -18,7 +19,6 @@ interface EditorProviderProps {
   defaultOverlays?: Overlay[];
   autoSaveInterval?: number;
   fps?: number;
-  onAutosaveDetected?: (timestamp: number) => void;
   onSaving?: (saving: boolean) => void;
   onSaved?: (timestamp: number) => void;
   
@@ -62,7 +62,6 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
   defaultOverlays = [],
   autoSaveInterval = 10000,
   fps = 30,
-  onAutosaveDetected,
   onSaving,
   onSaved,
   
@@ -101,6 +100,9 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
     setOverlays,
     selectedOverlayId,
     setSelectedOverlayId,
+    // Multi-select support
+    selectedOverlayIds,
+    setSelectedOverlayIds,
     changeOverlay,
     addOverlay,
     deleteOverlay,
@@ -118,8 +120,11 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
   const [playbackRate, setPlaybackRate] = useState(1);
   const [showAlignmentGuides, setShowAlignmentGuides] = useState(true);
   const [backgroundColor, setBackgroundColor] = useState("white");
+  const [trackHeight, setTrackHeight] = useState(TIMELINE_CONSTANTS.TRACK_HEIGHT);
+  const [timelineItemHeight, setTimelineItemHeight] = useState(TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT);
   const { durationInFrames, durationInSeconds } = useCompositionDuration(overlays, fps);
-  const { undo, redo, canUndo, canRedo } = useHistory(overlays, setOverlays);
+  
+  
   const { aspectRatio, setAspectRatio, playerDimensions, updatePlayerDimensions, getAspectRatioDimensions } = useAspectRatio();
 
   // Set up rendering functionality
@@ -141,6 +146,7 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
   const [state, setState] = useState<any>({
     overlays,
     selectedOverlayId,
+    selectedOverlayIds,
     aspectRatio,
     playbackRate,
     durationInFrames,
@@ -152,17 +158,29 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
     setState({
       overlays,
       selectedOverlayId,
+      selectedOverlayIds,
       aspectRatio,
       playbackRate,
       durationInFrames,
       currentFrame,
     });
-  }, [overlays, selectedOverlayId, aspectRatio, playbackRate, durationInFrames, currentFrame]);
+  }, [overlays, selectedOverlayId, selectedOverlayIds, aspectRatio, playbackRate, durationInFrames, currentFrame]);
 
   // Autosave functionality
-  const { saveState, loadState } = useAutosave(projectId, state, {
+  const { saveState, isInitialLoadComplete } = useAutosave(projectId, state, {
     interval: autoSaveInterval,
-    ...(onAutosaveDetected && { onAutosaveDetected }),
+    onLoad: (loadedState) => {
+      // Apply loaded state to editor automatically
+      if (loadedState.overlays) {
+        setOverlays(loadedState.overlays);
+      }
+      if (loadedState.aspectRatio) {
+        setAspectRatio(loadedState.aspectRatio);
+      }
+      if (loadedState.playbackRate) {
+        setPlaybackRate(loadedState.playbackRate);
+      }
+    },
     onSave: () => {
       if (onSaving) onSaving(false);
       if (onSaved) onSaved(Date.now());
@@ -179,29 +197,6 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
       if (onSaving) onSaving(false);
     }
   }, [saveState, onSaving, onSaved]);
-
-  // Recovery function to load and apply saved state
-  const recoverProject = useCallback(async () => {
-    try {
-      const loadedState = await loadState();
-      if (loadedState) {
-        // Apply loaded state to editor
-        if (loadedState.overlays) {
-          setOverlays(loadedState.overlays);
-        }
-        if (loadedState.aspectRatio) {
-          setAspectRatio(loadedState.aspectRatio);
-        }
-        if (loadedState.playbackRate) {
-          setPlaybackRate(loadedState.playbackRate);
-        }
-      }
-      return loadedState;
-    } catch (error) {
-      console.error('Failed to recover project:', error);
-      return null;
-    }
-  }, [loadState, setOverlays, setAspectRatio, setPlaybackRate]);
 
   // Timeline click handler
   const handleTimelineClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -237,6 +232,9 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
     overlays,
     selectedOverlayId,
     setSelectedOverlayId,
+    // Multi-select support
+    selectedOverlayIds,
+    setSelectedOverlayIds,
     changeOverlay,
     setOverlays,
 
@@ -279,12 +277,6 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
     // Timeline
     deleteOverlaysByRow,
 
-    // History
-    undo,
-    redo,
-    canUndo,
-    canRedo,
-
     // Style management
     updateOverlayStyles,
 
@@ -293,7 +285,6 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
 
     // Autosave
     saveProject,
-    recoverProject,
 
     // Render type (extracted from renderer)
     renderType,
@@ -322,6 +313,14 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
     // Settings
     backgroundColor,
     setBackgroundColor,
+    
+    // Timeline Height Settings
+    trackHeight,
+    setTrackHeight,
+    timelineItemHeight,
+    setTimelineItemHeight,
+    
+    isInitialLoadComplete, // Add this to context
   };
 
   return (

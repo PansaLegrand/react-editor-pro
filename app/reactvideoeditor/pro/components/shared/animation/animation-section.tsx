@@ -63,7 +63,7 @@ export const AnimationSection: React.FC<AnimationSectionProps> = ({
         </CollapsibleTrigger>
         <CollapsibleContent>
           <div className="p-2 bg-sidebar border-t">
-            <div className="grid grid-cols-4 gap-3">{children}</div>
+            <div className="grid grid-cols-4 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">{children}</div>
           </div>
         </CollapsibleContent>
       </div>

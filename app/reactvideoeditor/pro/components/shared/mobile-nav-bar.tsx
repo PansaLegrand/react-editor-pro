@@ -199,7 +199,7 @@ export function MobileNavBar() {
 
   return (
     <>
-      <div className="md:hidden flex flex-col border-t border bg-background/95 dark:bg-background/30 backdrop-blur-sm">
+      <div className="md:hidden flex flex-col border-t border bg-background/95 dark:bg-background/30 relative">
         <div className="relative flex-1 flex">
           {/* Left fade gradient to indicate scrollable content */}
           {showScrollIndicator && (
@@ -208,7 +208,7 @@ export function MobileNavBar() {
 
           <div
             ref={scrollableRef}
-            className={`flex-1 flex items-center overflow-x-auto scrollbar-hide px-1 py-2 overflow-auto gap-1.5 relative`}
+            className={`flex-1 flex items-center justify-evenly overflow-x-auto scrollbar-hide px-1 py-2 overflow-auto relative`}
             style={{
               scrollbarWidth: "none",
               msOverflowStyle: "none",
@@ -221,7 +221,7 @@ export function MobileNavBar() {
                     <button
                       data-panel={item.panel}
                       onClick={() => handleItemClick(item)}
-                      className={`rounded flex flex-col items-center px-2 py-1.5
+                      className={`rounded flex flex-col items-center flex-1 py-1.5
                       ${
                         clickedItemId === item.title
                           ? "scale-95 opacity-80"
@@ -229,8 +229,8 @@ export function MobileNavBar() {
                       }
                       ${
                                           activePanel === item.panel
-                    ? "bg-secondary text-primary shadow-sm"
-                    : "text-primary hover:bg-accent"
+                    ? "bg-secondary text-secondary-foreground"
+                    : "text-secondary-foreground hover:bg-accent"
                       } transition-all`}
                     >
                       <item.icon className="h-4 w-4" />
@@ -263,13 +263,6 @@ export function MobileNavBar() {
             <div className="absolute right-0 top-0 bottom-0 w-4 bg-gradient-to-l from-white/90 to-transparent dark:from-gray-900/90 z-10 pointer-events-none" />
           )}
         </div>
-
-        {/* Bottom swipe indicator for the pane */}
-        {isSheetOpen && (
-          <div className="absolute bottom-0 left-0 right-0 flex justify-center pb-1 pointer-events-none">
-            <div className="h-1 w-10 bg-card rounded-full opacity-50" />
-          </div>
-        )}
       </div>
 
       {/* Bottom Sheet for Mobile */}

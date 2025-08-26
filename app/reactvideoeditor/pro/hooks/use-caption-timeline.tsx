@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { CaptionOverlay } from "../types";
+import { format, addMilliseconds } from 'date-fns';
 
 /**
- * Formats milliseconds into a readable time string (MM:SS.mmm)
+ * Formats milliseconds into a readable time string (MM:SS.S)
  */
 export const formatTime = (ms: number): string => {
-  const totalSeconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  const milliseconds = ms % 1000;
-  return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}.${Math.floor(milliseconds / 100)}`;
+  const date = addMilliseconds(new Date(0), ms);
+  return format(date, 'mm:ss.S');
 };
 
 /**

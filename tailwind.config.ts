@@ -123,6 +123,7 @@ const config: Config = {
         "timeline-tick-hover": "var(--timeline-tick-hover)",
         "timeline-ghost": "var(--timeline-ghost)",
         "timeline-row": "var(--timeline-row)",
+        "timeline-item-selected-border": "var(--timeline-item-selected-border)",
         "video-overlay": {
           DEFAULT: "var(--video-overlay)",
           foreground: "var(--video-overlay-foreground)",
@@ -188,6 +189,9 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      borderColor: {
+        DEFAULT: "var(--border)",
       },
     },
   },

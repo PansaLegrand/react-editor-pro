@@ -43,6 +43,9 @@ Notice: Same structure as light.css, just different color values!
 
   --radius: 0.635rem;
 
+  /* === Border color for dark theme === */
+  --border: var(--base-800);
+
   /* === Video editor overlay colors === */
   --video-overlay: hsl(0 0% 0%); 
   --video-overlay-foreground: hsl(0 0% 100%);
@@ -54,10 +57,10 @@ Notice: Same structure as light.css, just different color values!
   --image-overlay-foreground: hsl(0 0% 100%);
   --caption-overlay: hsl(217 91% 60%);
   --caption-overlay-foreground: hsl(0 0% 100%);
-  --caption-item: hsl(213, 42%, 45%); 
-  --caption-item-foreground: hsl(0, 0%, 100%);
-  --caption-item-active: hsl(213, 49%, 35%);
-  --caption-item-active-foreground: hsl(0, 0%, 100%);
+  --caption-item: hsl(180, 1%, 17%); 
+  --caption-item-foreground: 	hsl(240, 0%, 42%);
+  --caption-item-active: 		hsl(217, 91%, 60%);
+  --caption-item-active-foreground: hsl(0, 0%, 92%);
   --sticker-overlay: hsl(0 84% 60%); 
   --sticker-overlay-foreground: hsl(0 0% 100%);
   --waveform-bar: hsl(54 91% 84%);

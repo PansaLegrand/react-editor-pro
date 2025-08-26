@@ -170,7 +170,7 @@ export function LocalMediaGallery({
         <div className="aspect-video relative">
           {file.type === "image" && (
             <img
-              src={file.thumbnail || file.path}
+              src={file.thumbnail || `/api/latest/local-media/serve/${file.path.startsWith('/') ? file.path.substring(1) : file.path}`}
               alt={file.name}
               className="w-full h-full object-cover bg-card"
             />
@@ -196,7 +196,7 @@ export function LocalMediaGallery({
 
         {/* Media info */}
         <div className="p-2.5">
-          <p className="text-sm font-medium truncate text-foreground">
+          <p className="text-sm font-light truncate text-foreground">
             {file.name}
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">

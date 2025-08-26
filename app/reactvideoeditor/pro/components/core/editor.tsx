@@ -2,9 +2,10 @@ import React from "react";
 import { EditorHeader, EditorHeaderProps } from "./editor-header";
 
 import { useEditorContext } from "../../contexts/editor-context";
-import { TimelineControls } from "../timeline/timeline-controls";
-import Timeline from "../timeline/timeline";
+
 import { VideoPlayer } from "./video-player";
+import { TimelineSection } from "./timeline-section";
+import { MobileNavBar } from "../shared/mobile-nav-bar";
 
 export interface EditorProps extends EditorHeaderProps {
   /** Whether to hide the theme toggle dropdown */
@@ -99,24 +100,27 @@ export const Editor: React.FC<EditorProps> = ({
    * These provide core functionality for the editor's features
    */
   const {
-    overlays, // Array of current overlay objects
-    selectedOverlayId, // ID of the currently selected overlay
-    setSelectedOverlayId, // Function to update selected overlay
-    isPlaying, // Current playback state
-    currentFrame, // Current frame position
     playerRef, // Reference to video player
-    togglePlayPause, // Function to toggle play/pause
-    formatTime, // Function to format time display
-    handleOverlayChange, // Function to handle overlay modifications
-    handleTimelineClick, // Function to handle timeline interaction
-    deleteOverlay, // Function to remove an overlay
-    duplicateOverlay, // Function to clone an overlay
-    splitOverlay, // Function to split an overlay at current position
-    durationInFrames, // Total duration in frames
-    setOverlays, // Function to update overlays
-    fps, // Frames per second
     disableMobileLayout, // Configuration for mobile layout
+    isInitialLoadComplete, // Loading state for autosave
   } = useEditorContext();
+
+  /**
+   * Show loading state until autosave check is complete
+   */
+   if (!isInitialLoadComplete) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-background p-6">
+        <div className="text-center ">
+          <div className="animate-spin rounded-full h-6 w-6 border-2 border-primary border-t-transparent mx-auto mb-3"></div>
+          <h3 className="text-lg font-light mb-2">Loading Editor</h3>
+          <p className="text-sm font-light">
+            Checking for saved work...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   /**
    * Mobile fallback UI
@@ -177,33 +181,16 @@ export const Editor: React.FC<EditorProps> = ({
         <VideoPlayer playerRef={playerRef} />
       </div>
 
-      <TimelineControls
-        isPlaying={isPlaying}
-        togglePlayPause={togglePlayPause}
-        currentFrame={currentFrame}
-        totalDuration={durationInFrames}
-        formatTime={formatTime}
-      />
+      <TimelineSection />
 
-      {/* Timeline Component */}
-      <Timeline
-        currentFrame={currentFrame}
-        overlays={overlays}
-        durationInFrames={durationInFrames}
-        selectedOverlayId={selectedOverlayId}
-        setSelectedOverlayId={setSelectedOverlayId}
-        onOverlayChange={handleOverlayChange}
-        onOverlayDelete={deleteOverlay}
-        onOverlayDuplicate={duplicateOverlay}
-        onSplitOverlay={splitOverlay}
-        setCurrentFrame={(frame) => {
-          if (playerRef.current) {
-            playerRef.current.seekTo(frame / fps);
-          }
-        }}
-        setOverlays={setOverlays}
-        onTimelineClick={handleTimelineClick}
-      />
+       {/* Mobile Navigation Bar
+       * Only shows on mobile devices (md:hidden)
+       * Improved scrollable design inspired by TimelineControls
+       * Horizontal scrolling with fade indicators for better UX
+       * Touch-friendly buttons with tooltips for content creation
+       * Placed at the bottom of the timeline for easy access
+       */}
+      <MobileNavBar />
     </div>
   );
 };

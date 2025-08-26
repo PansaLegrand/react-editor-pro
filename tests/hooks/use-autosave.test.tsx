@@ -1,16 +1,14 @@
 import { renderHook, act } from "@testing-library/react";
-import { useAutosave } from "../../components/editor/version-7.0.0/hooks/use-autosave";
+import { useAutosave } from "../../app/reactvideoeditor/pro/hooks/use-autosave";
 import {
   saveEditorState,
   loadEditorState,
-  hasAutosave,
-} from "../../components/editor/version-7.0.0/utils/indexdb-helper";
+} from "../../app/reactvideoeditor/pro/utils/general/indexdb-helper";
 
 // Mock the indexdb helper functions
-jest.mock("../../components/editor/version-7.0.0/utils/indexdb-helper", () => ({
+jest.mock("../../app/reactvideoeditor/pro/utils/general/indexdb-helper", () => ({
   saveEditorState: jest.fn(),
   loadEditorState: jest.fn(),
-  hasAutosave: jest.fn(),
 }));
 
 describe("useAutosave", () => {
@@ -27,70 +25,70 @@ describe("useAutosave", () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it("should check for existing autosave on mount", async () => {
-    const mockTimestamp = Date.now();
-    const onAutosaveDetected = jest.fn();
-    (hasAutosave as jest.Mock).mockResolvedValue(mockTimestamp);
+  it("should auto-load existing saved state on mount", async () => {
+    const mockState = { overlays: [], aspectRatio: "16:9" };
+    const onLoad = jest.fn();
+    (loadEditorState as jest.Mock).mockResolvedValue(mockState);
 
-    renderHook(() => useAutosave("test-project", {}, { onAutosaveDetected }));
+    renderHook(() => useAutosave("test-project", {}, { onLoad }));
 
     // Wait for the effect to run
     await act(async () => {});
 
-    expect(hasAutosave).toHaveBeenCalledWith("test-project");
-    expect(onAutosaveDetected).toHaveBeenCalledWith(mockTimestamp);
+    expect(loadEditorState).toHaveBeenCalledWith("test-project");
+    expect(onLoad).toHaveBeenCalledWith(mockState);
   });
 
-  it("should not check for autosave multiple times", async () => {
-    const mockTimestamp = Date.now();
-    const onAutosaveDetected = jest.fn();
-    (hasAutosave as jest.Mock).mockResolvedValue(mockTimestamp);
+  it("should not auto-load multiple times", async () => {
+    const mockState = { overlays: [], aspectRatio: "16:9" };
+    const onLoad = jest.fn();
+    (loadEditorState as jest.Mock).mockResolvedValue(mockState);
 
     const { rerender } = renderHook(() =>
-      useAutosave("test-project", {}, { onAutosaveDetected })
+      useAutosave("test-project", {}, { onLoad })
     );
 
     // Wait for the first effect to run
     await act(async () => {});
 
-    expect(hasAutosave).toHaveBeenCalledTimes(1);
-    expect(onAutosaveDetected).toHaveBeenCalledTimes(1);
+    expect(loadEditorState).toHaveBeenCalledTimes(1);
+    expect(onLoad).toHaveBeenCalledTimes(1);
 
-    // Rerender should not trigger another check
+    // Rerender should not trigger another load
     rerender();
     await act(async () => {});
 
-    expect(hasAutosave).toHaveBeenCalledTimes(1);
-    expect(onAutosaveDetected).toHaveBeenCalledTimes(1);
+    expect(loadEditorState).toHaveBeenCalledTimes(1);
+    expect(onLoad).toHaveBeenCalledTimes(1);
   });
 
-  it("should handle case when onAutosaveDetected is not provided but autosave exists", async () => {
-    const mockTimestamp = Date.now();
-    (hasAutosave as jest.Mock).mockResolvedValue(mockTimestamp);
+  it("should handle case when onLoad is not provided but saved state exists", async () => {
+    const mockState = { overlays: [], aspectRatio: "16:9" };
+    (loadEditorState as jest.Mock).mockResolvedValue(mockState);
 
     renderHook(() => useAutosave("test-project", {}));
 
     // Wait for the effect to run
     await act(async () => {});
 
-    expect(hasAutosave).toHaveBeenCalledWith("test-project");
-    // Should not throw error even though onAutosaveDetected is not provided
+    expect(loadEditorState).toHaveBeenCalledWith("test-project");
+    // Should not throw error even though onLoad is not provided
   });
 
-  it("should handle errors when checking for autosave", async () => {
+  it("should handle errors when auto-loading state", async () => {
     const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
-    const onAutosaveDetected = jest.fn();
-    (hasAutosave as jest.Mock).mockRejectedValue(new Error("Check failed"));
+    const onLoad = jest.fn();
+    (loadEditorState as jest.Mock).mockRejectedValue(new Error("Load failed"));
 
-    renderHook(() => useAutosave("test-project", {}, { onAutosaveDetected }));
+    renderHook(() => useAutosave("test-project", {}, { onLoad }));
 
     // Wait for the effect to run
     await act(async () => {});
 
-    expect(hasAutosave).toHaveBeenCalledWith("test-project");
-    expect(onAutosaveDetected).not.toHaveBeenCalled();
+    expect(loadEditorState).toHaveBeenCalledWith("test-project");
+    expect(onLoad).not.toHaveBeenCalled();
     expect(consoleErrorSpy).toHaveBeenCalledWith(
-      "Failed to check for autosave:",
+      "Failed to auto-load state:",
       expect.any(Error)
     );
 
@@ -217,7 +215,6 @@ describe("useAutosave", () => {
     const saveError = new Error("Save failed");
     const loadError = new Error("Load failed");
 
-    (hasAutosave as jest.Mock).mockResolvedValue(null);
     (saveEditorState as jest.Mock).mockRejectedValue(saveError);
     (loadEditorState as jest.Mock).mockRejectedValue(loadError);
 

@@ -7,6 +7,9 @@ export interface EditorContextProps {
   overlays: Overlay[]; // Array of all overlays in the editor
   selectedOverlayId: number | null; // Currently selected overlay's ID
   setSelectedOverlayId: any; // Function to select an overlay
+  // Multi-select support
+  selectedOverlayIds: number[]; // Array of currently selected overlay IDs
+  setSelectedOverlayIds: (ids: number[]) => void; // Function to set multiple selected overlays
   changeOverlay: (
     // Function to update overlay properties
     id: number,
@@ -53,12 +56,6 @@ export interface EditorContextProps {
   // Timeline
   deleteOverlaysByRow: (row: number) => void; // Delete overlays by row
 
-  // Add these new history-related props
-  undo: () => void;
-  redo: () => void;
-  canUndo: boolean;
-  canRedo: boolean;
-
   // New style management prop
   updateOverlayStyles: (
     overlayId: number,
@@ -70,7 +67,9 @@ export interface EditorContextProps {
 
   // Autosave functionality
   saveProject?: () => Promise<void>; // Manual save function
-  recoverProject?: () => Promise<any>; // Recovery function
+  
+  // Loading state
+  isInitialLoadComplete: boolean; // Whether the initial autosave check is complete
 
   // Add renderType to the context
   renderType: string;
@@ -107,6 +106,12 @@ export interface EditorContextProps {
   // Settings
   backgroundColor: string;
   setBackgroundColor: (color: string) => void;
+  
+  // Timeline Height Settings
+  trackHeight: number;
+  setTrackHeight: (height: number) => void;
+  timelineItemHeight: number;
+  setTimelineItemHeight: (height: number) => void;
 }
 
 // Create the context with undefined as default value

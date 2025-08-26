@@ -5,9 +5,34 @@
  */
 
 const DB_NAME = 'VideoEditorProDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const PROJECTS_STORE = 'projects';
 const AUTOSAVE_STORE = 'autosave';
+
+/**
+ * Clear the database completely (useful for development/debugging)
+ * @returns Promise that resolves when the database is cleared
+ */
+export const clearDatabase = (): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    const deleteRequest = indexedDB.deleteDatabase(DB_NAME);
+    
+    deleteRequest.onsuccess = () => {
+      console.log('Database cleared successfully');
+      resolve();
+    };
+    
+    deleteRequest.onerror = (event) => {
+      console.error('Error clearing database:', event);
+      reject('Error clearing database');
+    };
+    
+    deleteRequest.onblocked = () => {
+      console.warn('Database deletion blocked - close all tabs using this database');
+      reject('Database deletion blocked');
+    };
+  });
+};
 
 /**
  * Initialize the IndexedDB database
@@ -18,8 +43,15 @@ export const initDatabase = (): Promise<IDBDatabase> => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
 
     request.onerror = (event) => {
-      console.error('Error opening IndexedDB:', event);
-      reject('Error opening IndexedDB');
+      const error = (event.target as IDBOpenDBRequest).error;
+      console.error('Error opening IndexedDB:', error);
+      
+      // If it's a version error, provide more helpful information
+      if (error && error.name === 'VersionError') {
+        console.error('Database version conflict. Consider clearing the database or updating the version number.');
+      }
+      
+      reject(`Error opening IndexedDB: ${error?.message || 'Unknown error'}`);
     };
 
     request.onsuccess = (event) => {
@@ -183,6 +215,41 @@ export const hasAutosave = async (projectId: string): Promise<number | null> => 
     });
   } catch (error) {
     console.error('Failed to check autosave:', error);
+    throw error;
+  }
+};
+
+/**
+ * Get all autosave records
+ * @returns Promise that resolves with an array of all autosave records
+ */
+export const getAllAutosaves = async (): Promise<Array<{id: string, editorState: any, timestamp: number}>> => {
+  try {
+    const db = await initDatabase();
+    const transaction = db.transaction([AUTOSAVE_STORE], 'readonly');
+    const store = transaction.objectStore(AUTOSAVE_STORE);
+
+    return new Promise((resolve, reject) => {
+      const request = store.getAll();
+      
+      request.onsuccess = () => {
+        const results = request.result || [];
+        // Sort by timestamp descending (newest first)
+        results.sort((a, b) => b.timestamp - a.timestamp);
+        resolve(results);
+      };
+      
+      request.onerror = (event) => {
+        console.error('Error getting all autosaves:', event);
+        reject('Error getting all autosaves');
+      };
+      
+      transaction.oncomplete = () => {
+        db.close();
+      };
+    });
+  } catch (error) {
+    console.error('Failed to get all autosaves:', error);
     throw error;
   }
 };

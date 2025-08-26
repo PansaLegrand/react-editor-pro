@@ -38,6 +38,17 @@ export const LocalMediaPanel: React.FC = () => {
 
     let newOverlay: Overlay;
 
+    // Handle both server paths and blob URLs
+    let mediaSrc: string;
+    if (file.path.startsWith('blob:')) {
+      // Direct blob URL - use as-is
+      mediaSrc = file.path;
+    } else {
+      // Server path - convert to use the API route for better content-type handling
+      const apiPath = file.path.startsWith('/') ? file.path.substring(1) : file.path;
+      mediaSrc = `/api/latest/local-media/serve/${apiPath}`;
+    }
+
     if (file.type === "video") {
       newOverlay = {
         left: 0,
@@ -52,13 +63,13 @@ export const LocalMediaPanel: React.FC = () => {
         isDragging: false,
         type: OverlayType.VIDEO,
         content: file.thumbnail || "",
-        src: file.path,
+        src: mediaSrc, // Use the API route instead of direct path
         videoStartTime: 0,
         styles: {
           opacity: 1,
           zIndex: 100,
           transform: "none",
-          objectFit: "cover",
+          objectFit: "fill",
         },
       };
     } else if (file.type === "image") {
@@ -74,10 +85,10 @@ export const LocalMediaPanel: React.FC = () => {
         row,
         isDragging: false,
         type: OverlayType.IMAGE,
-        src: file.path,
-        content: file.path,
+        src: mediaSrc, // Use the API route instead of direct path
+        content: mediaSrc,
         styles: {
-          objectFit: "cover",
+          objectFit: "fill",
           animation: {
             enter: "fadeIn",
             exit: "fadeOut",
@@ -98,7 +109,7 @@ export const LocalMediaPanel: React.FC = () => {
         isDragging: false,
         type: OverlayType.SOUND,
         content: file.name,
-        src: file.path,
+        src: mediaSrc, // Use the API route instead of direct path
         styles: {
           volume: 1,
         },

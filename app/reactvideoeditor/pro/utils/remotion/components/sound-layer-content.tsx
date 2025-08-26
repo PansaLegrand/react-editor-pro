@@ -37,8 +37,12 @@ export const SoundLayerContent: React.FC<SoundLayerContentProps> = ({
   // Determine the audio source URL
   let audioSrc = overlay.src;
 
+  // If it's an API route, use toAbsoluteUrl to ensure proper domain
+  if (overlay.src.startsWith("/api/")) {
+    audioSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
+  }
   // If it's a relative URL and baseUrl is provided, use baseUrl
-  if (overlay.src.startsWith("/") && resolvedBaseUrl) {
+  else if (overlay.src.startsWith("/") && resolvedBaseUrl) {
     audioSrc = `${resolvedBaseUrl}${overlay.src}`;
   }
   // Otherwise use the toAbsoluteUrl helper for relative URLs

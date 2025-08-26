@@ -200,7 +200,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
       {/* First sidebar */}
       <Sidebar
         collapsible="none"
-        className="!w-[calc(var(--sidebar-width-icon)_+_1px)] border-r"
+        className="!w-[calc(var(--sidebar-width-icon)_+_1px)] border-r border-border "
       >
         <SidebarHeader>
           <SidebarMenu>
@@ -222,7 +222,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
-        <SidebarContent className="border-t">
+        <SidebarContent className="border-t border-border">
           <SidebarGroup className="pt-3">
             {navigationItems.map((item) => (
               <TooltipProvider key={item.title} delayDuration={0}>
@@ -251,7 +251,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
             ))}
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className="border-t">
+        <SidebarFooter className="border-t border-border  ">
           <SidebarMenu>
             <div className="flex items-center justify-center">
               <TooltipProvider delayDuration={0}>
@@ -284,7 +284,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
 
       {/* Second sidebar */}
       <Sidebar collapsible="none" className="hidden flex-1 md:flex bg-background">
-      <SidebarHeader className="gap-3.5 border-b px-4 py-3">
+      <SidebarHeader className="gap-3.5 border-b border-border px-4 py-3">
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center justify-between w-full">
               <h3 className="text-base font-base text-sidebar-foreground">

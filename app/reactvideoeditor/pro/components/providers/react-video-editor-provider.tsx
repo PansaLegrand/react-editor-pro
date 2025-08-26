@@ -22,7 +22,6 @@ export interface ReactVideoEditorProviderProps {
   autoSaveInterval?: number;
   fps?: number;
   renderer: VideoRenderer;
-  onAutosaveDetected?: (timestamp: number) => void;
   onSaving?: (saving: boolean) => void;
   onSaved?: (timestamp: number) => void;
   sidebarWidth?: string;
@@ -86,11 +85,10 @@ export const ReactVideoEditorProvider: React.FC<ReactVideoEditorProviderProps> =
   autoSaveInterval = 10000,
   fps = 30,
   renderer,
-  onAutosaveDetected,
   onSaving,
   onSaved,
-  sidebarWidth = "350px",
-  sidebarIconWidth = "3.75rem",
+  sidebarWidth = "16rem",
+  sidebarIconWidth = "3rem",
   
   // Player Configuration
   playerRef,
@@ -98,43 +96,36 @@ export const ReactVideoEditorProvider: React.FC<ReactVideoEditorProviderProps> =
   // API Configuration
   baseUrl,
   
-  // NEW: Adaptor Configuration
+  // Adaptor Configuration
   adaptors,
   
-  // Timeline Configuration with defaults
+  // Configuration props
   initialRows = 5,
   maxRows = 8,
-  
-  // Zoom Configuration with defaults
   zoomConstraints = {
     min: 0.2,
     max: 10,
     step: 0.1,
     default: 1,
   },
-  
-  // Snapping Configuration with defaults
   snappingConfig = {
     thresholdFrames: 1,
     enableVerticalSnapping: true,
   },
-  
-  // Feature Flags with defaults
   disableMobileLayout = false,
   disableVideoKeyframes = false,
   enablePushOnDrag = false,
-  
-  // Video Dimensions with defaults
   videoWidth = 1280,
   videoHeight = 720,
   
-  // Theme Configuration with defaults
+  // Theme Configuration
   availableThemes = [],
   selectedTheme,
   onThemeChange,
   showDefaultThemes = true,
+
   hideThemeToggle = false,
-  defaultTheme = 'light',
+  defaultTheme = 'dark',
 }) => {
   return (
     <UISidebarProvider
@@ -160,7 +151,6 @@ export const ReactVideoEditorProvider: React.FC<ReactVideoEditorProviderProps> =
               defaultOverlays={defaultOverlays}
               autoSaveInterval={autoSaveInterval}
               fps={fps}
-              {...(onAutosaveDetected && { onAutosaveDetected })}
               {...(onSaving && { onSaving })}
               {...(onSaved && { onSaved })}
               {...(playerRef && { playerRef })}

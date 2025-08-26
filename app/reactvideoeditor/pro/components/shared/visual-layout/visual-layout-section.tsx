@@ -32,7 +32,7 @@ export const VisualLayoutSection: React.FC<VisualLayoutSectionProps> = ({
       onOpenChange={onToggle}
       className="w-full mb-4 px-0 mx-0"
     >
-      <div className="border border-outline rounded-sm overflow-hidden">
+      <div className="border border-border rounded-sm overflow-hidden">
         <CollapsibleTrigger className="w-full flex justify-between items-center px-4 py-3 bg-card hover:bg-accent/50 duration-200 ease-out">
           <div className="flex items-center">
             <span className="font-light text-xs">
@@ -62,8 +62,8 @@ export const VisualLayoutSection: React.FC<VisualLayoutSectionProps> = ({
           </svg>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="p-2 bg-sidebar border-t">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 place-items-center">{children}</div>
+          <div className="p-2 bg-sidebar border-t border-border">
+            <div className="grid grid-cols-4 sm:grid-cols-3 gap-2 place-items-center">{children}</div>
           </div>
         </CollapsibleContent>
       </div>

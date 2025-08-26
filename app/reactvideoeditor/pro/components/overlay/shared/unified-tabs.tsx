@@ -212,7 +212,7 @@ export const UnifiedTabs: React.FC<UnifiedTabsProps> = (props) => {
                 <span className="text-[10px] opacity-70">({tab.count})</span>
               )}
               {tab.badge && (
-                <span className="text-[9px] ml-2 text-sidebar-accent-foreground font-medium bg-sidebar-accent/60 rounded-sm">
+                <span className="text-[9px] ml-2 text-sidebar-accent-foreground font-light bg-sidebar-accent/60 rounded-sm">
                   {tab.badge}
                 </span>
               )}

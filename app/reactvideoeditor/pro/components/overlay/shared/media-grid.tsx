@@ -45,8 +45,7 @@ export const MediaGrid = <T extends MediaItem>({
   mediaType,
   onItemClick,
   getThumbnailUrl,
-  getItemKey,
-  showSourceBadge = false,
+  getItemKey
 }: MediaGridProps<T>) => {
   // Get active tab display name for empty state
   const activeTabDisplayName = sourceResults.find(
@@ -74,7 +73,7 @@ export const MediaGrid = <T extends MediaItem>({
               />
               {/* Source Attribution Badge - only show if enabled and on "all" tab */}
               {/* {showSourceBadge && activeTab === "all" && (
-                <div className="absolute bottom-1.5 left-1.5 bg-muted text-muted-foreground text-[8px] px-1 py-0.5 rounded-sm font-medium">
+                <div className="absolute bottom-1.5 left-1.5 bg-muted text-muted-foreground text-[8px] px-1 py-0.5 rounded-sm font-light">
                   {item._sourceDisplayName}
                 </div>
               )} */}

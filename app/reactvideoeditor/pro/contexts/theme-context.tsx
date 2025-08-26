@@ -40,7 +40,7 @@ export interface ThemeProviderProps {
  * <ThemeProvider config={{
  *   availableThemes: [{id: 'purple', name: 'Purple', color: '#8b5cf6'}],
  *   hideThemeToggle: false,
- *   defaultTheme: 'light'
+ *   defaultTheme: 'dark'
  * }}>
  *   <EditorHeader />
  * </ThemeProvider>

@@ -65,10 +65,10 @@ const StickerPreview = memo(
         onMouseLeave={handleMouseLeave}
         className={`
           group relative w-full h-full
-          rounded-lg bg-muted/40 dark:bg-muted/40
-          border border-border/10 dark:border-border/10
-          hover:border-primary/20 dark:hover:border-primary/20
-          hover:bg-primary/5 dark:hover:bg-primary/5
+          rounded-lg bg-muted/40
+          border border-border
+          hover:border-secondary
+          hover:bg-accent/30
           transition-all duration-200 overflow-hidden
           ${template.config.isPro ? "relative" : ""}
         `}

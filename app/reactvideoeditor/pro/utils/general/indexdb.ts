@@ -11,7 +11,7 @@ import { isIndexedDBSupported } from './browser-check';
 
 // Database configuration
 const DB_NAME = 'VideoEditorDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // Increment version to handle blob storage
 const MEDIA_STORE = 'userMedia';
 
 // Media item interface
@@ -26,6 +26,7 @@ export interface UserMediaItem {
   thumbnail?: string;
   duration?: number;
   createdAt: number;
+  fileBlob?: Blob; // Store the actual file data for client-side storage
 }
 
 /**
@@ -222,6 +223,11 @@ export const clearUserMedia = async (userId: string): Promise<boolean> => {
       let deleteCount = 0;
       
       for (const item of mediaItems) {
+        // Revoke blob URL if it exists
+        if (item.serverPath && item.serverPath.startsWith('blob:')) {
+          URL.revokeObjectURL(item.serverPath);
+        }
+        
         const request = store.delete(item.id);
         
         request.onsuccess = () => {
@@ -253,5 +259,82 @@ export const clearUserMedia = async (userId: string): Promise<boolean> => {
       return false;
     }
     throw error;
+  }
+};
+
+/**
+ * Get a blob URL for a media item stored in IndexedDB
+ * This creates a new blob URL from the stored file data
+ */
+export const getMediaBlobUrl = async (id: string): Promise<string | null> => {
+  try {
+    const mediaItem = await getMediaItem(id);
+    if (!mediaItem || !mediaItem.fileBlob) {
+      return null;
+    }
+    
+    // Create a new blob URL from the stored blob
+    return URL.createObjectURL(mediaItem.fileBlob);
+  } catch (error) {
+    console.error('Error getting media blob URL:', error);
+    return null;
+  }
+};
+
+/**
+ * Update a media item's blob URL (useful when URLs need to be refreshed)
+ */
+export const refreshMediaBlobUrl = async (id: string): Promise<string | null> => {
+  try {
+    const db = await initDB();
+    
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction([MEDIA_STORE], 'readwrite');
+      const store = transaction.objectStore(MEDIA_STORE);
+      
+      const getRequest = store.get(id);
+      
+      getRequest.onsuccess = () => {
+        const mediaItem = getRequest.result as UserMediaItem;
+        
+        if (!mediaItem || !mediaItem.fileBlob) {
+          resolve(null);
+          return;
+        }
+        
+        // Revoke old URL if it exists
+        if (mediaItem.serverPath && mediaItem.serverPath.startsWith('blob:')) {
+          URL.revokeObjectURL(mediaItem.serverPath);
+        }
+        
+        // Create new blob URL
+        const newBlobUrl = URL.createObjectURL(mediaItem.fileBlob);
+        mediaItem.serverPath = newBlobUrl;
+        
+        // Update the item in the database
+        const putRequest = store.put(mediaItem);
+        
+        putRequest.onsuccess = () => {
+          resolve(newBlobUrl);
+        };
+        
+        putRequest.onerror = (event) => {
+          console.error('Error updating media item blob URL:', event);
+          resolve(null);
+        };
+      };
+      
+      getRequest.onerror = (event) => {
+        console.error('Error getting media item for URL refresh:', event);
+        reject(new Error('Failed to refresh blob URL'));
+      };
+      
+      transaction.oncomplete = () => {
+        db.close();
+      };
+    });
+  } catch (error) {
+    console.error('Error in refreshMediaBlobUrl:', error);
+    return null;
   }
 };

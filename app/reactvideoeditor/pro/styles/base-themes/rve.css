@@ -30,6 +30,9 @@
 
   --radius: 0.535rem;
 
+  /* === Border color for RVE theme === */
+  --border: var(--base-800);
+
   /* === Video editor overlay colors === */
   --video-overlay: hsl(0 0% 0%);
   --video-overlay-foreground: hsl(0 0% 100%);
@@ -42,9 +45,9 @@
   --caption-overlay: hsl(217 91% 60%);
   --caption-overlay-foreground: hsl(0 0% 100%);
   --caption-item: hsl(213, 42%, 45%); 
-  --caption-item-foreground: hsl(0, 0%, 100%);
-  --caption-item-active: hsl(213, 49%, 35%);
-  --caption-item-active-foreground: hsl(0, 0%, 100%);
+  --caption-item-foreground: 	hsl(216, 44%, 26%);
+  --caption-item-active: 		hsl(217, 91%, 60%);
+  --caption-item-active-foreground: hsl(224, 100%, 96%);
   --sticker-overlay: hsl(0 84% 60%);
   --sticker-overlay-foreground: hsl(0 0% 100%);
   --waveform-bar: hsl(54 91% 84%);
@@ -75,4 +78,7 @@
   --sidebar-accent-foreground: hsl(220 80% 85%);
   --sidebar-border: hsl(213 25% 25%);
   --sidebar-ring: hsl(215 65% 45%);
+  
+ /* === Timeline item borders === */
+ --timeline-item-selected-border: hsl(211 62.2% 92.7%);
 }

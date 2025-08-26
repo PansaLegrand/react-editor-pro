@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { DefaultSidebar } from "./shared/default-sidebar";
 import { SidebarInset } from "./ui/sidebar";
 import { Editor } from "./core/editor";
-import { AutosaveManager } from "./autosave/autosave-manager";
+import { AutosaveStatus } from "./autosave/autosave-status";
 import { OverlayType } from "../types";
 import { CustomTheme } from "../hooks/use-extended-theme-switcher";
 import { ReactVideoEditorProvider, ReactVideoEditorProviderProps } from "./providers/react-video-editor-provider";
@@ -11,7 +11,6 @@ import { ReactVideoEditorProvider, ReactVideoEditorProviderProps } from "./provi
 export interface ReactVideoEditorProps extends Omit<ReactVideoEditorProviderProps, 'children'> {
   showSidebar?: boolean;
   showAutosaveStatus?: boolean;
-  enableAutosaveRecovery?: boolean;
   className?: string;
   customSidebar?: React.ReactNode;
   /** Custom logo element for the default sidebar header */
@@ -39,7 +38,6 @@ export interface ReactVideoEditorProps extends Omit<ReactVideoEditorProviderProp
 export const ReactVideoEditor: React.FC<ReactVideoEditorProps> = ({
   showSidebar = true,
   showAutosaveStatus = true,
-  enableAutosaveRecovery = true,
   className,
   customSidebar,
   sidebarLogo,
@@ -51,22 +49,13 @@ export const ReactVideoEditor: React.FC<ReactVideoEditorProps> = ({
   onThemeChange,
   showDefaultThemes = true,
   hideThemeToggle = false,
-  defaultTheme = 'light',
-  onAutosaveDetected,
+  defaultTheme = 'dark',
   onSaving,
   onSaved,
   ...providerProps
 }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaveTime, setLastSaveTime] = useState<number | null>(null);
-  const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
-  const [autosaveTimestamp, setAutosaveTimestamp] = useState<number | null>(null);
-
-  const handleAutosaveDetected = (timestamp: number) => {
-    setAutosaveTimestamp(timestamp);
-    setShowRecoveryDialog(true);
-    onAutosaveDetected?.(timestamp);
-  };
 
   const handleSaving = (saving: boolean) => {
     setIsSaving(saving);
@@ -78,19 +67,9 @@ export const ReactVideoEditor: React.FC<ReactVideoEditorProps> = ({
     onSaved?.(timestamp);
   };
 
-  const handleRecoverAutosave = async () => {
-    setShowRecoveryDialog(false);
-  };
-
-  const handleDiscardAutosave = () => {
-    setShowRecoveryDialog(false);
-    setAutosaveTimestamp(null);
-  };
-
   return (
     <ReactVideoEditorProvider
       {...providerProps}
-      onAutosaveDetected={handleAutosaveDetected}
       onSaving={handleSaving}
       onSaved={handleSaved}
     >
@@ -106,18 +85,12 @@ export const ReactVideoEditor: React.FC<ReactVideoEditorProps> = ({
         />
       </SidebarInset>
 
-      <AutosaveManager
-        projectId={providerProps.projectId}
-        showStatus={showAutosaveStatus}
-        enableRecovery={enableAutosaveRecovery}
-        isSaving={isSaving}
-        lastSaveTime={lastSaveTime}
-        showRecoveryDialog={showRecoveryDialog}
-        autosaveTimestamp={autosaveTimestamp}
-        onRecover={handleRecoverAutosave}
-        onDiscard={handleDiscardAutosave}
-        onRecoveryDialogClose={() => setShowRecoveryDialog(false)}
-      />
+      {showAutosaveStatus && (
+        <AutosaveStatus
+          isSaving={isSaving}
+          lastSaveTime={lastSaveTime}
+        />
+      )}
       
     </ReactVideoEditorProvider>
   );

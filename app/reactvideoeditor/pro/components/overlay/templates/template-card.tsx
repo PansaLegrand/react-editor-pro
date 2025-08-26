@@ -33,7 +33,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
         </div>
         
         <div className="space-y-2">
-          <CardTitle className="text-sm text-foreground font-medium leading-tight">
+          <CardTitle className="text-sm text-foreground font-light leading-tight">
             {template.name}
           </CardTitle>
           <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">

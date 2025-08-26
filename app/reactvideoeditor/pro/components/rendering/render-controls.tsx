@@ -147,7 +147,7 @@ const RenderControls: React.FC<RenderControlsProps> = ({
                   <div className="flex flex-col">
                     <div className="text-xs text-primary">
                       {render.status === "error" ? (
-                        <span className="text-red-400 font-medium">
+                        <span className="text-red-400 font-light">
                           Render Failed
                         </span>
                       ) : (

@@ -37,10 +37,10 @@ export const CaptionItem = forwardRef<HTMLDivElement, CaptionItemProps>(
         className={cn(
           "group transition-all duration-200 rounded-sm",
           isActive
-            ? "bg-caption-overlay/10 text-foreground border border-caption-overlay"
+            ? "bg-caption-overlay/10  text-foreground border border-caption-overlay"
             : isUpcoming || isPast
-            ? "border bg-muted/40 text-muted-foreground opacity-70"
-            : "border bg-card text-card-foreground hover:bg-caption-item/5 hover:border-caption-item/50"
+            ? "border bg-caption-overlay/10 text-caption-item-foreground opacity-70"
+            : "border bg-muted text-muted-foreground hover:bg-caption-item/5 hover:border-caption-item/50"
         )}
       >
         <CardContent className="p-3 space-y-2 rounded-sm">

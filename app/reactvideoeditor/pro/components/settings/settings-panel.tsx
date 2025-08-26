@@ -5,6 +5,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { Separator } from "../ui/separator";
+import { SaveHistory } from "./save-history";
+import { TimelineHeightSettings } from "./timeline-height-settings";
 
 /**
  * Settings Panel Component
@@ -12,6 +14,7 @@ import { Separator } from "../ui/separator";
  * A panel that provides settings for the React Video Editor.
  * Currently includes:
  * 1. Background color setting for the video canvas
+ * 2. Timeline height size controls
  * 
  * Future settings can be added here such as:
  * - Canvas size/aspect ratio
@@ -30,7 +33,7 @@ export const SettingsPanel: React.FC = () => {
   return (
     <div className="p-2 space-y-6">
       <div className="space-y-4">
-        <h3 className="text-sm font-medium">Player</h3>
+        <h3 className="text-sm font-light">Player</h3>
         
         {/* Background Color Setting */}
         <div className="space-y-2">
@@ -42,7 +45,7 @@ export const SettingsPanel: React.FC = () => {
               <Popover>
                 <PopoverTrigger asChild>
                   <div
-                    className="h-8 w-8 rounded-md border cursor-pointer"
+                    className="h-8 w-8 rounded-md border border-border cursor-pointer"
                     style={{ backgroundColor }}
                   />
                 </PopoverTrigger>
@@ -97,7 +100,18 @@ export const SettingsPanel: React.FC = () => {
             />
           </div>
         </div>
-      </div>
+        </div>
+
+      
+      <Separator />
+
+      {/* Timeline Height Settings */}
+      <TimelineHeightSettings />
+
+      <Separator />
+
+      {/* Save History Section */}
+      <SaveHistory />
     </div>
   );
 };

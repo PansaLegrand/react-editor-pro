@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
 import { useAspectRatio } from "../../../hooks/use-aspect-ratio";
-import { useTimeline } from "../../../contexts/timeline-context";
 import { ClipOverlay, Overlay, OverlayType } from "../../../types";
 import { VideoDetails } from "./video-details";
 import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
@@ -45,16 +44,16 @@ export const VideoOverlayPanel: React.FC = () => {
   const { searchVideos, videoAdaptors } = useMediaAdaptors();
 
   const {
-    addOverlay,
     overlays,
-    durationInFrames,
     selectedOverlayId,
     changeOverlay,
+    currentFrame,
+    setOverlays,
+    setSelectedOverlayId,
   } = useEditorContext();
 
-  const { findNextAvailablePosition } = useTimelinePositioning();
+  const { addAtPlayhead } = useTimelinePositioning();
   const { getAspectRatioDimensions } = useAspectRatio();
-  const { visibleRows } = useTimeline();
   const [localOverlay, setLocalOverlay] = useState<Overlay | null>(null);
 
   useEffect(() => {
@@ -100,25 +99,24 @@ export const VideoOverlayPanel: React.FC = () => {
     video: StandardVideo & { _source: string; _sourceDisplayName: string }
   ) => {
     const { width, height } = getAspectRatioDimensions();
-
-    const { from, row } = findNextAvailablePosition(
+    const { from, row, updatedOverlays } = addAtPlayhead(
+      currentFrame,
       overlays,
-      visibleRows,
-      durationInFrames
+      'top'
     );
 
     // Use the appropriate adaptor to get the video URL
     const adaptor = videoAdaptors.find((a) => a.name === video._source);
     const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
 
-    const newOverlay: Overlay = {
+    // Create the new overlay without an ID (will be generated)
+    const newOverlay = {
       left: 0,
       top: 0,
       width,
       height,
       durationInFrames: 200,
       from,
-      id: Date.now(),
       rotation: 0,
       row,
       isDragging: false,
@@ -138,7 +136,13 @@ export const VideoOverlayPanel: React.FC = () => {
       },
     };
 
-    addOverlay(newOverlay);
+    // Update overlays with both the shifted overlays and the new overlay in a single operation
+    const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
+    const overlayWithId = { ...newOverlay, id: newId } as Overlay;
+    const finalOverlays = [...updatedOverlays, overlayWithId];
+    
+    setOverlays(finalOverlays);
+    setSelectedOverlayId(newId);
   };
 
   const handleUpdateOverlay = (updatedOverlay: Overlay) => {

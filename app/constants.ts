@@ -57,6 +57,18 @@ export const ENABLE_PUSH_ON_DRAG = false; // Set to false to disable pushing ite
 // Autosave configuration
 export const AUTO_SAVE_INTERVAL = 10000; // Autosave every 10 seconds
 
+// Overlay colors for timeline items
+export const OVERLAY_COLORS = {
+  TEXT: '#9E53E6', // blue
+  IMAGE: '#10b981', // green
+  VIDEO: '#8b5cf6', // purple
+  SOUND: '#f59e0b', // amber
+  CAPTION: '#6b7280', 
+  STICKER: '#ec4899', // pink
+  SHAPE: '#6b7280', // gray
+  DEFAULT: '#9ca3af', // gray
+} as const;
+
 export const DEFAULT_OVERLAYS: Overlay[] = [
   {
     left: 0,

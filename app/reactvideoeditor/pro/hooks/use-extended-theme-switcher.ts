@@ -53,7 +53,7 @@ const defaultThemes: CustomTheme[] = [
 export const useExtendedThemeSwitcher = ({
   customThemes = [],
   showDefaultThemes = true,
-  defaultTheme = 'light'
+  defaultTheme = 'dark'
 }: UseExtendedThemeSwitcherProps = {}): UseExtendedThemeSwitcherReturn => {
   // Start with default theme to avoid hydration issues
   const [currentTheme, setCurrentTheme] = useState<ExtendedThemeMode>(defaultTheme);

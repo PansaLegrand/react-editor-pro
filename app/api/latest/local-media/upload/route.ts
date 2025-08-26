@@ -5,13 +5,16 @@ import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
 /**
- * Handles media file uploads
+ * Handles media file uploads (Works in development, fails gracefully in production)
  * 
  * This API endpoint:
  * 1. Receives a file and user ID
  * 2. Creates a user directory if it doesn't exist
  * 3. Saves the file to the user's directory
  * 4. Returns the file path and ID
+ * 
+ * Note: This will fail in Vercel production due to read-only filesystem,
+ * which triggers the client-side fallback to blob storage.
  */
 export async function POST(request: NextRequest) {
   try {

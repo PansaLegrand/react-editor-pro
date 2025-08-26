@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   saveEditorState,
-  loadEditorState,
-  hasAutosave,
+  loadEditorState
 } from "../utils/general/indexdb-helper";
 
 interface AutosaveOptions {
@@ -21,11 +20,6 @@ interface AutosaveOptions {
    * Function to call when an autosave is saved
    */
   onSave?: () => void;
-
-  /**
-   * Function to call when an autosave is detected on initial load
-   */
-  onAutosaveDetected?: (timestamp: number) => void;
 }
 
 /**
@@ -41,31 +35,34 @@ export const useAutosave = (
   state: any,
   options: AutosaveOptions = {}
 ) => {
-  const { interval = 5000, onLoad, onSave, onAutosaveDetected } = options;
+  const { interval = 5000, onLoad, onSave } = options;
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const lastSavedStateRef = useRef<string>("");
   const [hasCheckedForAutosave, setHasCheckedForAutosave] = useState(false);
+  const [isInitialLoadComplete, setIsInitialLoadComplete] = useState(false);
 
-  // Check for existing autosave on mount, but only once
+  // Automatically load saved state on mount, but only once
   useEffect(() => {
-    const checkForAutosave = async () => {
+    const autoLoadState = async () => {
       if (hasCheckedForAutosave) return;
 
       try {
-        const timestamp = await hasAutosave(projectId);
-        if (timestamp && onAutosaveDetected) {
-          onAutosaveDetected(timestamp);
+        const loadedState = await loadEditorState(projectId);
+        if (loadedState && onLoad) {
+          onLoad(loadedState);
         }
         setHasCheckedForAutosave(true);
+        setIsInitialLoadComplete(true);
       } catch (error) {
-        console.error("Failed to check for autosave:", error);
+        console.error("Failed to auto-load state:", error);
         setHasCheckedForAutosave(true);
+        setIsInitialLoadComplete(true);
       }
     };
 
-    checkForAutosave();
-  }, [projectId, onAutosaveDetected, hasCheckedForAutosave]);
+    autoLoadState();
+  }, [projectId, onLoad, hasCheckedForAutosave]);
 
   // Set up autosave timer
   useEffect(() => {
@@ -129,5 +126,6 @@ export const useAutosave = (
   return {
     saveState,
     loadState,
+    isInitialLoadComplete,
   };
 };

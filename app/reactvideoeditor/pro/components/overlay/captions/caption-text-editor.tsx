@@ -22,7 +22,7 @@ export const CaptionTextEditor: React.FC<CaptionTextEditorProps> = ({
       className={cn(
         "w-full rounded-sm p-2.5 text-sm font-light focus:outline-none resize-none min-h-[60px] transition-all duration-200 placeholder:text-muted-foreground/60",
         isActive
-          ? "bg-caption-overlay/5 text-black border-0"
+          ? "bg-card text-foreground border-0"
           : "bg-card/50 text-card-foreground/20 border-0 hover:bg-caption-item/5 bg-card"
       )}
       placeholder={placeholder}

@@ -154,7 +154,7 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
           <div className="p-4">
             <div className="space-y-3">
               <div>
-                <h4 className="text-sm font-medium text-foreground mb-1">
+                <h4 className="text-sm font-light text-foreground mb-1">
                   Auto Captions
                 </h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">

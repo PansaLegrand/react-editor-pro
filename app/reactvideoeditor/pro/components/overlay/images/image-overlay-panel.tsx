@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
 import { useAspectRatio } from "../../../hooks/use-aspect-ratio";
-import { useTimeline } from "../../../contexts/timeline-context";  
+  
 import { ImageOverlay, Overlay, OverlayType } from "../../../types";
 import { ImageDetails } from "./image-details";
 import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
@@ -43,15 +43,15 @@ export const ImageOverlayPanel: React.FC = () => {
   }>>([]);
   const { searchImages, imageAdaptors } = useMediaAdaptors();
   const {
-    addOverlay,
     overlays,
-    durationInFrames,
     selectedOverlayId,
     changeOverlay,
+    currentFrame,
+    setOverlays,
+    setSelectedOverlayId,
   } = useEditorContext();
-  const { findNextAvailablePosition } = useTimelinePositioning();
+  const { addAtPlayhead } = useTimelinePositioning();
   const { getAspectRatioDimensions } = useAspectRatio();
-  const { visibleRows } = useTimeline();
   const [localOverlay, setLocalOverlay] = useState<Overlay | null>(null);
 
   useEffect(() => {
@@ -92,33 +92,33 @@ export const ImageOverlayPanel: React.FC = () => {
   };
 
   /**
-   * Adds a new image overlay to the editor
+   * Adds a new image overlay to the editor at the current playhead position
    * @param image - The selected image to add
-   * Creates a new overlay with default positioning and animation settings
+   * Creates a new overlay at the current playhead position and shifts existing overlays down
    */
   const handleAddImage = (image: ImageWithSource) => {
     const { width, height } = getAspectRatioDimensions();
-    const { from, row } = findNextAvailablePosition(
+    const { from, row, updatedOverlays } = addAtPlayhead(
+      currentFrame,
       overlays,
-      visibleRows,
-      durationInFrames
+      'top'
     );
 
-    const newOverlay: Overlay = {
+    // Create the new overlay without an ID (addOverlay will generate it)
+    const newOverlay = {
       left: 0,
       top: 0,
       width,
       height,
       durationInFrames: 200,
       from,
-      id: Date.now(),
       rotation: 0,
       row,
       isDragging: false,
       type: OverlayType.IMAGE,
       src: image.src['original'] || image.src['large'] || image.src['medium'] || image.src['small'] || '',
       styles: {
-        objectFit: "cover",
+        objectFit: "contain",
         animation: {
           enter: "fadeIn",
           exit: "fadeOut",
@@ -126,9 +126,13 @@ export const ImageOverlayPanel: React.FC = () => {
       },
     };
 
-    console.log(newOverlay);
-
-    addOverlay(newOverlay);
+    // Update overlays with both the shifted overlays and the new overlay in a single operation
+    const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
+    const overlayWithId = { ...newOverlay, id: newId } as Overlay;
+    const finalOverlays = [...updatedOverlays, overlayWithId];
+    
+    setOverlays(finalOverlays);
+    setSelectedOverlayId(newId);
   };
 
   /**

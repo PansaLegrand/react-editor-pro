@@ -3,8 +3,8 @@
  */
 
 import { renderHook } from "@testing-library/react";
-import { useTimelineShortcuts } from "../../components/editor/version-7.0.0/hooks/use-timeline-shortcuts";
-import { ZOOM_CONSTRAINTS } from "../../components/editor/version-7.0.0/constants";
+import { useTimelineShortcuts } from "../../app/reactvideoeditor/pro/components/advanced-timeline/hooks/use-timeline-shortcuts";
+import { ZOOM_CONSTRAINTS } from "../../app/reactvideoeditor/pro/components/advanced-timeline/constants";
 
 describe("useTimelineShortcuts", () => {
   // Mock functions

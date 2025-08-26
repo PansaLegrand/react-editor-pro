@@ -6,11 +6,21 @@
  */
 
 /**
- * Get the base URL from provided parameter or default to localhost:3000
+ * Get the base URL from provided parameter or default to current origin
  */
 export const getBaseUrl = (baseUrl?: string): string => {
-  // Use provided baseUrl or default to localhost:3000
-  return baseUrl || "http://localhost:3000";
+  // Use provided baseUrl if available
+  if (baseUrl) {
+    return baseUrl;
+  }
+  
+  // In browser, use the current origin
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  
+  // Fallback for SSR context
+  return "http://localhost:3000";
 };
 
 /**

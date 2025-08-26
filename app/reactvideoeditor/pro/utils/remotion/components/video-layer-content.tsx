@@ -60,30 +60,48 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
   // Determine the video source URL first
   let videoSrc = overlay.src;
   
+  console.log("VIDEO LAYER DEBUG - Original src:", overlay.src);
+  console.log("VIDEO LAYER DEBUG - Resolved baseUrl:", resolvedBaseUrl);
+  
+  // If it's an API route, use toAbsoluteUrl to ensure proper domain
+  if (overlay.src.startsWith("/api/")) {
+    videoSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
+    console.log("VIDEO LAYER DEBUG - Using toAbsoluteUrl for API route, final src:", videoSrc);
+  }
   // If it's a relative URL and baseUrl is provided, use baseUrl
-  if (overlay.src.startsWith("/") && resolvedBaseUrl) {
+  else if (overlay.src.startsWith("/") && resolvedBaseUrl) {
     videoSrc = `${resolvedBaseUrl}${overlay.src}`;
+    console.log("VIDEO LAYER DEBUG - Using baseUrl, final src:", videoSrc);
   }
   // Otherwise use the toAbsoluteUrl helper for relative URLs
   else if (overlay.src.startsWith("/")) {
     videoSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
+    console.log("VIDEO LAYER DEBUG - Using toAbsoluteUrl, final src:", videoSrc);
+  } else {
+    console.log("VIDEO LAYER DEBUG - Using original src (already absolute):", videoSrc);
   }
 
   useEffect(() => {
     console.log(`Preparing to load video: ${overlay.src}`);
+    console.log(`VIDEO LAYER DEBUG - Final video URL being used: ${videoSrc}`);
     const handle = delayRender("Loading video");
 
     // Create a video element to preload the video
     const video = document.createElement("video");
     video.src = videoSrc;
+    
+    console.log(`VIDEO LAYER DEBUG - Video element src set to: ${video.src}`);
 
     const handleLoadedMetadata = () => {
       console.log(`Video metadata loaded: ${overlay.src}`);
+      console.log(`VIDEO LAYER DEBUG - Video loaded successfully from: ${videoSrc}`);
       continueRender(handle);
     };
 
     const handleError = (error: ErrorEvent) => {
       console.error(`Error loading video ${overlay.src}:`, error);
+      console.error(`VIDEO LAYER DEBUG - Failed to load video from: ${videoSrc}`);
+      console.error(`VIDEO LAYER DEBUG - Video element error:`, video.error);
       continueRender(handle);
     };
 
@@ -96,7 +114,7 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
       // Ensure we don't leave hanging render delays
       continueRender(handle);
     };
-  }, [overlay.src]);
+  }, [overlay.src, videoSrc]);
 
   // Calculate if we're in the exit phase (last 30 frames)
   const isExitPhase = frame >= overlay.durationInFrames - 30;
