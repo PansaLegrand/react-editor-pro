@@ -87,7 +87,7 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
     setActivePanel, // Pass the setActivePanel function
   });
 
-  // Update timeline tracks when overlays change (but not during timeline updates)
+  // Update timeline tracks when overlays change (but not during drag operations)
   React.useEffect(() => {
     if (!isUpdatingFromTimelineRef.current) {
       // Only update if overlays have actually changed (deep comparison of key properties)

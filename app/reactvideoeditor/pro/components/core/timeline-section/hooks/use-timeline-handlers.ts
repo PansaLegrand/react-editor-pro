@@ -1,6 +1,7 @@
 import React from 'react';
 import { Overlay, OverlayType } from '../../../../types';
 import { TimelineTrack } from '../../../advanced-timeline/types';
+import useTimelineStore from '../../../advanced-timeline/stores/use-timeline-store';
 
 import { useTimelineTransforms } from './use-timeline-transforms';
 import { FPS } from '@/app/constants';
@@ -34,23 +35,29 @@ export const useTimelineHandlers = ({
   setActivePanel,
 }: UseTimelineHandlersProps) => {
   const { transformTracksToOverlays } = useTimelineTransforms();
+  const { isDragging } = useTimelineStore();
   
-  /** Ref to prevent circular updates between overlays and tracks */
+  /** Ref to prevent circular updates during drag operations */
   const isUpdatingFromTimelineRef = React.useRef(false);
 
   // Handler for when timeline tracks change
   const handleTracksChange = React.useCallback((newTracks: TimelineTrack[]) => {
-    // Set flag to prevent circular updates
-    isUpdatingFromTimelineRef.current = true;
+    // Prevent circular updates during drag operations
+    if (isDragging) {
+      isUpdatingFromTimelineRef.current = true;
+    }
     
     const newOverlays = transformTracksToOverlays(newTracks);
     setOverlays(newOverlays);
     
-    // Reset flag after a short delay to allow React to process the updates
-    setTimeout(() => {
-      isUpdatingFromTimelineRef.current = false;
-    }, 0);
-  }, [setOverlays, transformTracksToOverlays]);
+    // Reset flag immediately after update if we were dragging
+    if (isDragging) {
+      // Use a microtask to reset after React processes the update
+      Promise.resolve().then(() => {
+        isUpdatingFromTimelineRef.current = false;
+      });
+    }
+  }, [setOverlays, transformTracksToOverlays, isDragging]);
 
   // Handler for frame changes from timeline
   const handleTimelineFrameChange = React.useCallback((frame: number) => {
