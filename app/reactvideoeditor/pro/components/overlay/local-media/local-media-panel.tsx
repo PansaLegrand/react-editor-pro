@@ -65,6 +65,7 @@ export const LocalMediaPanel: React.FC = () => {
         content: file.thumbnail || "",
         src: mediaSrc, // Use the API route instead of direct path
         videoStartTime: 0,
+        mediaSrcDuration: file.duration, // Set the source media duration in seconds
         styles: {
           opacity: 1,
           zIndex: 100,
@@ -110,6 +111,7 @@ export const LocalMediaPanel: React.FC = () => {
         type: OverlayType.SOUND,
         content: file.name,
         src: mediaSrc, // Use the API route instead of direct path
+        mediaSrcDuration: file.duration, // Set the source media duration in seconds
         styles: {
           volume: 1,
         },

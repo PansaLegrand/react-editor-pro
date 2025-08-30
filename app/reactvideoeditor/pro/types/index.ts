@@ -117,6 +117,7 @@ export enum OverlayType {
     src: string;
     videoStartTime?: number;
     speed?: number;
+    mediaSrcDuration?: number; // in seconds - total duration of the source media file
     styles: BaseStyles & {
       objectFit?: "contain" | "cover" | "fill" | "none" | "scale-down";
       objectPosition?: string;
@@ -137,6 +138,7 @@ export enum OverlayType {
     content: string;
     src: string;
     startFromSound?: number;
+    mediaSrcDuration?: number; // in seconds - total duration of the source media file
     styles: BaseStyles & {
       volume?: number;
     };

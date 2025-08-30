@@ -11,6 +11,7 @@
 import { getUserId } from "./user-id";
 import { UserMediaItem, addMediaItem } from "./indexdb";
 import { MediaBunnyThumbnailService } from "../../services/media-bunny-thumbnail-service";
+import { getSrcDuration } from "../../hooks/use-src-duration";
 
 /**
  * Uploads a file with hybrid approach: server upload with blob fallback
@@ -18,9 +19,17 @@ import { MediaBunnyThumbnailService } from "../../services/media-bunny-thumbnail
  */
 export const uploadMediaFile = async (file: File): Promise<UserMediaItem> => {
   try {
-    // Generate thumbnail and get duration
+    // Generate thumbnail and get duration using new media-parser
     const thumbnail = await generateThumbnail(file);
-    const duration = await getMediaDuration(file);
+    let duration: number | undefined;
+    
+    try {
+      const result = await getSrcDuration(file);
+      duration = result.durationInSeconds;
+    } catch (error) {
+      console.warn("Failed to get duration with media-parser, falling back to legacy method:", error);
+      duration = await getMediaDuration(file);
+    }
 
     // Determine file type
     let fileType: "video" | "image" | "audio";

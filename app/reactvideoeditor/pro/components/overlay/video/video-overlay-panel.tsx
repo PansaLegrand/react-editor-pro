@@ -7,6 +7,7 @@ import { VideoDetails } from "./video-details";
 import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
 import { StandardVideo } from "../../../types/media-adaptors";
 import { MediaOverlayPanel } from "../shared/media-overlay-panel";
+import { getSrcDuration } from "../../../hooks/use-src-duration";
 
 /**
  * VideoOverlayPanel is a component that provides video search and management functionality.
@@ -95,7 +96,7 @@ export const VideoOverlayPanel: React.FC = () => {
     }
   };
 
-  const handleAddClip = (
+  const handleAddClip = async (
     video: StandardVideo & { _source: string; _sourceDisplayName: string }
   ) => {
     const { width, height } = getAspectRatioDimensions();
@@ -109,13 +110,25 @@ export const VideoOverlayPanel: React.FC = () => {
     const adaptor = videoAdaptors.find((a) => a.name === video._source);
     const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
 
+    // Get actual video duration using media-parser
+    let durationInFrames = 200; // fallback
+    let mediaSrcDuration: number | undefined;
+    
+    try {
+      const result = await getSrcDuration(videoUrl);
+      durationInFrames = result.durationInFrames;
+      mediaSrcDuration = result.durationInSeconds;
+    } catch (error) {
+      console.warn("Failed to get video duration, using fallback:", error);
+    }
+
     // Create the new overlay without an ID (will be generated)
     const newOverlay = {
       left: 0,
       top: 0,
       width,
       height,
-      durationInFrames: 200,
+      durationInFrames,
       from,
       rotation: 0,
       row,
@@ -124,6 +137,7 @@ export const VideoOverlayPanel: React.FC = () => {
       content: video.thumbnail,
       src: videoUrl,
       videoStartTime: 0,
+      mediaSrcDuration,
       styles: {
         opacity: 1,
         zIndex: 100,
@@ -136,6 +150,7 @@ export const VideoOverlayPanel: React.FC = () => {
       },
     };
 
+    console.log("newOverlay", newOverlay);
     // Update overlays with both the shifted overlays and the new overlay in a single operation
     const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
     const overlayWithId = { ...newOverlay, id: newId } as Overlay;

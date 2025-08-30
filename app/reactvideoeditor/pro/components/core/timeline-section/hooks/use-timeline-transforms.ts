@@ -50,8 +50,8 @@ export const useTimelineTransforms = () => {
           return {
             ...baseItem,
             mediaStart: videoStartTime,
-            ...(videoOverlay.duration && { 
-              mediaSrcDuration: videoOverlay.duration,
+            ...(videoOverlay.mediaSrcDuration && { 
+              mediaSrcDuration: videoOverlay.mediaSrcDuration,
               mediaEnd: videoStartTime + (overlay.durationInFrames / FPS)
             }),
           };
@@ -65,7 +65,7 @@ export const useTimelineTransforms = () => {
             ...baseItem,
             mediaStart: audioStartTime,
             mediaEnd: audioStartTime + (overlay.durationInFrames / FPS),
-            ...(audioOverlay.duration && { mediaSrcDuration: audioOverlay.duration }),
+            ...(audioOverlay.mediaSrcDuration && { mediaSrcDuration: audioOverlay.mediaSrcDuration }),
           };
         }
 
