@@ -1,17 +1,35 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { TIMELINE_CONSTANTS } from '../constants';
+import { useTimelineMarkers } from '../hooks/use-timeline-drag';
 
 interface TimelineMarkersProps {
   totalDuration: number;
   onTimeClick?: (timeInSeconds: number) => void;
   zoomScale?: number;
+  // New props for drag scrubbing
+  totalDurationInFrames?: number;
+  fps?: number;
+  onFrameChange?: (frame: number) => void;
+  onDragStateChange?: (isDragging: boolean) => void;
 }
 
 export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
   totalDuration,
   onTimeClick,
-  zoomScale = 1
+  zoomScale = 1,
+  totalDurationInFrames,
+  fps = 30,
+  onFrameChange,
+  onDragStateChange
 }) => {
+  const { handleMouseDown, handleTouchStart, handleClick } = useTimelineMarkers({
+    totalDuration,
+    totalDurationInFrames,
+    onTimeClick,
+    onFrameChange,
+    onDragStateChange
+  });
+
   const generateMarkers = () => {
     const markers = [];
     
@@ -82,23 +100,6 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
     return markers;
   };
 
-  const handleClick = useCallback(
-    (event: React.MouseEvent<HTMLDivElement>) => {
-      // Prevent event from bubbling up to timeline container (prevents marquee selection)
-      event.stopPropagation();
-      
-      const rect = event.currentTarget.getBoundingClientRect();
-      const clickX = event.clientX - rect.left;
-      const clickPosition = clickX / rect.width; // 0 to 1
-      const timeInSeconds = clickPosition * totalDuration;
-      
-      if (timeInSeconds >= 0 && timeInSeconds <= totalDuration) {
-        onTimeClick?.(Math.max(0, Math.min(totalDuration, timeInSeconds)));
-      }
-    },
-    [totalDuration, onTimeClick]
-  );
-
   return (
     <div
       className="relative bg-surface-elevated/95 border-b border-border cursor-pointer w-full"
@@ -107,6 +108,9 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
         minWidth: zoomScale >= 1.0 ? "100%" : "auto"
       }}
       onClick={handleClick}
+      onMouseDown={handleMouseDown}
+      onTouchStart={handleTouchStart}
+      data-timeline-container
     >
       {generateMarkers()}
     </div>

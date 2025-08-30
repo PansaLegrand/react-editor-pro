@@ -54,7 +54,7 @@ export const TimelineGhostElement: React.FC<TimelineGhostElementProps> = ({
         style={{
           left: floatingPosition?.x || 0,
           top: floatingPosition?.y || 0,
-          width: `${Math.max(ghostElement.width, 10)}px`,
+          width: `100px`,
           height: `${timelineItemHeight || TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT}px`,
           backgroundImage: BLUE_GRADIENT,
           willChange: "transform",

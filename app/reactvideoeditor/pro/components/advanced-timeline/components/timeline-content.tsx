@@ -434,6 +434,10 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
               onFrameChange?.(frame);
             }}
             zoomScale={zoomScale}
+            totalDurationInFrames={Math.ceil(viewportDuration * fps)}
+            fps={fps}
+            onFrameChange={onFrameChange}
+            onDragStateChange={setIsPlayheadDragging}
           />
         </div>
         
