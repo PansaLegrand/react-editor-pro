@@ -46,7 +46,7 @@ export const useSrcDuration = (
       
       try {
         let srcPath: string = '';
-        let reader: any = undefined;
+        const reader: any = undefined;
 
         // Handle File objects vs URL strings
         if (src instanceof File) {
@@ -144,7 +144,7 @@ export const getSrcDuration = async (
   const { fps = 30 } = options;
   
   let srcPath: string;
-  let reader: any = undefined;
+  const reader: any = undefined;
 
   // Handle File objects vs URL strings
   if (src instanceof File) {

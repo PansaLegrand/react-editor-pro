@@ -18,7 +18,6 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
   onTimeClick,
   zoomScale = 1,
   totalDurationInFrames,
-  fps = 30,
   onFrameChange,
   onDragStateChange
 }) => {
