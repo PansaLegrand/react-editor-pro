@@ -85,7 +85,7 @@ export const TimelineItemContent: React.FC<TimelineItemContentProps> = ({
     videoContentStart,
     videoContentEnd,
     {
-      thumbnailCount: Math.max(4, Math.floor(dimensions.width / 30)), // Increased density: one thumbnail every 30px instead of 60px
+      thumbnailCount: Math.max(4, Math.floor(dimensions.width / 30)), 
       thumbnailSize: Math.min(dimensions.height * 2, 120), // Size based on item height
       fps: data?.fps || 30
     }
