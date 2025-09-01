@@ -9,6 +9,7 @@ import { animationTemplates, getAnimationKey } from "../../../adaptors/default-a
 import { toAbsoluteUrl } from "../../general/url-helper";
 import { useEffect } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
+import { FPS } from "@/app/constants";
 
 /**
  * Interface defining the props for the VideoLayerContent component
@@ -50,7 +51,6 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
   overlay,
   baseUrl,
 }) => {
-  console.log("VIDEO LAYER CONTENT overlay", overlay);
   const frame = useCurrentFrame();
   const { baseUrl: contextBaseUrl } = useSafeEditorContext();
 
@@ -60,48 +60,34 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
   // Determine the video source URL first
   let videoSrc = overlay.src;
   
-  console.log("VIDEO LAYER DEBUG - Original src:", overlay.src);
-  console.log("VIDEO LAYER DEBUG - Resolved baseUrl:", resolvedBaseUrl);
-  
   // If it's an API route, use toAbsoluteUrl to ensure proper domain
   if (overlay.src.startsWith("/api/")) {
     videoSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
-    console.log("VIDEO LAYER DEBUG - Using toAbsoluteUrl for API route, final src:", videoSrc);
   }
   // If it's a relative URL and baseUrl is provided, use baseUrl
   else if (overlay.src.startsWith("/") && resolvedBaseUrl) {
     videoSrc = `${resolvedBaseUrl}${overlay.src}`;
-    console.log("VIDEO LAYER DEBUG - Using baseUrl, final src:", videoSrc);
   }
   // Otherwise use the toAbsoluteUrl helper for relative URLs
   else if (overlay.src.startsWith("/")) {
     videoSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
-    console.log("VIDEO LAYER DEBUG - Using toAbsoluteUrl, final src:", videoSrc);
   } else {
-    console.log("VIDEO LAYER DEBUG - Using original src (already absolute):", videoSrc);
   }
 
   useEffect(() => {
-    console.log(`Preparing to load video: ${overlay.src}`);
-    console.log(`VIDEO LAYER DEBUG - Final video URL being used: ${videoSrc}`);
     const handle = delayRender("Loading video");
 
     // Create a video element to preload the video
     const video = document.createElement("video");
     video.src = videoSrc;
     
-    console.log(`VIDEO LAYER DEBUG - Video element src set to: ${video.src}`);
 
     const handleLoadedMetadata = () => {
-      console.log(`Video metadata loaded: ${overlay.src}`);
-      console.log(`VIDEO LAYER DEBUG - Video loaded successfully from: ${videoSrc}`);
       continueRender(handle);
     };
 
     const handleError = (error: ErrorEvent) => {
       console.error(`Error loading video ${overlay.src}:`, error);
-      console.error(`VIDEO LAYER DEBUG - Failed to load video from: ${videoSrc}`);
-      console.error(`VIDEO LAYER DEBUG - Video element error:`, video.error);
       continueRender(handle);
     };
 
@@ -129,7 +115,6 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
       : {};
 
   // Apply exit animation only during exit phase
-  console.log("VIDEO LAYER CONTENT ENTER ANIMATION", enterAnimation);
 
   const exitAnimation =
     isExitPhase && overlay.styles.animation?.exit
@@ -163,12 +148,14 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
     justifyContent: "center",
   };
 
-
+  // Convert videoStartTime from seconds to frames for OffthreadVideo
+  const startFromFrames = Math.round((overlay.videoStartTime || 0) * FPS);
+  
   return (
     <div style={containerStyle}>
       <OffthreadVideo
         src={videoSrc}
-        startFrom={overlay.videoStartTime || 0}
+        startFrom={startFromFrames}
         style={videoStyle}
         volume={overlay.styles.volume ?? 1}
         playbackRate={overlay.speed ?? 1}

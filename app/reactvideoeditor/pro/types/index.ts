@@ -138,6 +138,7 @@ export enum OverlayType {
     content: string;
     src: string;
     startFromSound?: number;
+    videoDurationInFrames?: number;
     mediaSrcDuration?: number; // in seconds - total duration of the source media file
     styles: BaseStyles & {
       volume?: number;

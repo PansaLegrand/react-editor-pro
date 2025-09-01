@@ -47,6 +47,7 @@ export const useTimelineTransforms = () => {
         if (overlay.type === OverlayType.VIDEO) {
           const videoOverlay = overlay as any;
           const videoStartTime = typeof videoOverlay.videoStartTime === 'number' ? videoOverlay.videoStartTime : 0;
+          
           return {
             ...baseItem,
             mediaStart: videoStartTime,
@@ -61,6 +62,7 @@ export const useTimelineTransforms = () => {
         if (overlay.type === OverlayType.SOUND) {
           const audioOverlay = overlay as any;
           const audioStartTime = typeof audioOverlay.startFromSound === 'number' ? audioOverlay.startFromSound : 0;
+          
           return {
             ...baseItem,
             mediaStart: audioStartTime,
@@ -109,6 +111,7 @@ export const useTimelineTransforms = () => {
         if (item.data && typeof item.data === 'object') {
           // Use the original overlay data if available
           const originalOverlay = item.data as Overlay;
+          
           const updatedOverlay: Overlay = {
             ...originalOverlay,
             from: Math.round(item.start * FPS), // Convert seconds to frames
@@ -127,7 +130,8 @@ export const useTimelineTransforms = () => {
         }
       });
     });
-    
+   
+    console.error("OVERLAYS", overlays);
     return overlays;
   }, []);
 
