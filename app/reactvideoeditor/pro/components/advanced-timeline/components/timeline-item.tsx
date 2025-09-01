@@ -467,11 +467,11 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
           />
           
           {/* Debug label showing timing information */}
-          <div className="absolute top-0 left-0 right-0 bg-black/70 text-white text-[8px] px-1 py-0.5 font-mono leading-tight pointer-events-none">
+          {/* <div className="absolute top-0 left-0 right-0 bg-black/70 text-white text-[8px] px-1 py-0.5 font-mono leading-tight pointer-events-none">
             start:{item.start.toFixed(1)} end:{item.end.toFixed(1)} dur:{duration.toFixed(1)}
             {item.mediaStart !== undefined && ` mediaStart:${item.mediaStart.toFixed(1)}`}
             {item.mediaSrcDuration !== undefined && ` mediaSrc:${item.mediaSrcDuration.toFixed(1)}`}
-          </div>
+          </div> */}
        
           
           <TimelineItemSplitLine 

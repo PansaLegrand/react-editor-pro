@@ -364,7 +364,7 @@ export function useVideoThumbnailProcessor(
     return () => {
       activeOperationRef.current = null;
     };
-  }, [src, thumbnailSize]); // Note: Removed start, end, thumbnailCount from deps
+  }, [src, thumbnailSize, start, end]); // Note: Removed start, end, thumbnailCount from deps
 
   // Update thumbnailData when start, end, or thumbnailCount changes (without regenerating)
   useEffect(() => {
