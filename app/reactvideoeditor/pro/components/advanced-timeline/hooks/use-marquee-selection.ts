@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { TimelineTrack } from '../types';
 import { TIMELINE_CONSTANTS } from '../constants';
 
@@ -30,6 +30,9 @@ export const useMarqueeSelection = ({
     x: number;
     y: number;
   } | null>(null);
+
+  // Throttle marquee mouse move updates to improve performance
+  const marqueeThrottleRef = useRef<number | null>(null);
 
   const handleTimelineMouseDown = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -79,52 +82,64 @@ export const useMarqueeSelection = ({
         marqueeStartPoint &&
         !isContextMenuOpen
       ) {
-        const rect = timelineRef.current.getBoundingClientRect();
-        const currentMarqueeEndPoint = {
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-        };
-        setMarqueeEndPoint(currentMarqueeEndPoint);
-
-        // Calculate marquee rectangle
-        const marqueeRect = {
-          x1: Math.min(marqueeStartPoint.x, currentMarqueeEndPoint.x),
-          y1: Math.min(marqueeStartPoint.y, currentMarqueeEndPoint.y),
-          x2: Math.max(marqueeStartPoint.x, currentMarqueeEndPoint.x),
-          y2: Math.max(marqueeStartPoint.y, currentMarqueeEndPoint.y),
-        };
-
-        // Find items within marquee selection
-        const newlySelectedIds = new Set<string>();
-        const containerRect = timelineRef.current.getBoundingClientRect();
-        const containerWidth = containerRect.width;
-
-        tracks.forEach((track, trackIndex) => {
-          track.items.forEach((item) => {
-            // Calculate item position
-            const itemLeftPx = (item.start / totalDuration) * containerWidth;
-            const itemRightPx = (item.end / totalDuration) * containerWidth;
-            const itemTopPx = TIMELINE_CONSTANTS.MARKERS_HEIGHT + trackIndex * TIMELINE_CONSTANTS.TRACK_HEIGHT;
-            const itemBottomPx = itemTopPx + TIMELINE_CONSTANTS.TRACK_HEIGHT;
-
-            // Check if item overlaps with marquee
-            const xOverlaps = marqueeRect.x1 < itemRightPx && marqueeRect.x2 > itemLeftPx;
-            const yOverlaps = marqueeRect.y1 < itemBottomPx && marqueeRect.y2 > itemTopPx;
-
-            if (xOverlaps && yOverlaps) {
-              newlySelectedIds.add(item.id);
-            }
-          });
-        });
-
-        // Update selection if it changed
-        const currentSelectedIds = new Set(selectedItemIds);
-        if (
-          newlySelectedIds.size !== currentSelectedIds.size ||
-          !Array.from(newlySelectedIds).every((id) => currentSelectedIds.has(id))
-        ) {
-          onSelectedItemsChange(Array.from(newlySelectedIds));
+        // Cancel previous throttled call
+        if (marqueeThrottleRef.current) {
+          cancelAnimationFrame(marqueeThrottleRef.current);
         }
+        
+        // Throttle using requestAnimationFrame for smooth updates
+        marqueeThrottleRef.current = requestAnimationFrame(() => {
+          const rect = timelineRef.current?.getBoundingClientRect();
+          if (!rect) return;
+          
+          const currentMarqueeEndPoint = {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+          };
+          setMarqueeEndPoint(currentMarqueeEndPoint);
+
+          // Calculate marquee rectangle
+          const marqueeRect = {
+            x1: Math.min(marqueeStartPoint.x, currentMarqueeEndPoint.x),
+            y1: Math.min(marqueeStartPoint.y, currentMarqueeEndPoint.y),
+            x2: Math.max(marqueeStartPoint.x, currentMarqueeEndPoint.x),
+            y2: Math.max(marqueeStartPoint.y, currentMarqueeEndPoint.y),
+          };
+
+          // Find items within marquee selection
+          const newlySelectedIds = new Set<string>();
+          const containerRect = timelineRef.current?.getBoundingClientRect();
+          if (!containerRect) return;
+          
+          const containerWidth = containerRect.width;
+
+          tracks.forEach((track, trackIndex) => {
+            track.items.forEach((item) => {
+              // Calculate item position
+              const itemLeftPx = (item.start / totalDuration) * containerWidth;
+              const itemRightPx = (item.end / totalDuration) * containerWidth;
+              const itemTopPx = TIMELINE_CONSTANTS.MARKERS_HEIGHT + trackIndex * TIMELINE_CONSTANTS.TRACK_HEIGHT;
+              const itemBottomPx = itemTopPx + TIMELINE_CONSTANTS.TRACK_HEIGHT;
+
+              // Check if item overlaps with marquee
+              const xOverlaps = marqueeRect.x1 < itemRightPx && marqueeRect.x2 > itemLeftPx;
+              const yOverlaps = marqueeRect.y1 < itemBottomPx && marqueeRect.y2 > itemTopPx;
+
+              if (xOverlaps && yOverlaps) {
+                newlySelectedIds.add(item.id);
+              }
+            });
+          });
+
+          // Update selection if it changed
+          const currentSelectedIds = new Set(selectedItemIds);
+          if (
+            newlySelectedIds.size !== currentSelectedIds.size ||
+            !Array.from(newlySelectedIds).every((id) => currentSelectedIds.has(id))
+          ) {
+            onSelectedItemsChange(Array.from(newlySelectedIds));
+          }
+        });
       }
     },
     [
@@ -143,6 +158,13 @@ export const useMarqueeSelection = ({
     (e: React.MouseEvent<HTMLDivElement>) => {
       if (isMarqueeSelecting) {
         e.stopPropagation();
+        
+        // Cancel any pending throttled updates
+        if (marqueeThrottleRef.current) {
+          cancelAnimationFrame(marqueeThrottleRef.current);
+          marqueeThrottleRef.current = null;
+        }
+        
         setIsMarqueeSelecting(false);
         setMarqueeStartPoint(null);
         setMarqueeEndPoint(null);

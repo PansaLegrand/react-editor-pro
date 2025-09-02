@@ -4,7 +4,7 @@ import React from "react";
  * Props for the TimelineGhostMarker component.
  */
 interface TimelineGhostMarkerProps {
-  /** The position of the ghost marker as a percentage (0-100) */
+  /** The position of the ghost marker as a percentage (0-100) - DEPRECATED: Now uses CSS custom properties */
   position: number | null;
   
   /** Indicates whether a dragging action is currently in progress. */
@@ -33,24 +33,17 @@ interface TimelineGhostMarkerProps {
  * TimelineGhostMarker component displays a vertical line with a rectangular head on top to indicate a specific position.
  * It's typically used in editing interfaces to show potential insertion points, selections, or scrubbing positions.
  * 
- * This is adapted from the original GhostMarker to work with the advanced-timeline architecture
- * using props instead of Zustand store.
+ * PERFORMANCE OPTIMIZED: Now uses CSS custom properties for positioning to avoid React re-renders.
+ * Position is controlled via --ghost-marker-position and --ghost-marker-visible CSS custom properties.
  *
  * @param {TimelineGhostMarkerProps} props - The props for the TimelineGhostMarker component.
  * @returns {React.ReactElement | null} The rendered TimelineGhostMarker or null if it should not be displayed.
  */
 export const TimelineGhostMarker: React.FC<TimelineGhostMarkerProps> = ({
-  position,
   isDragging = false,
-  isContextMenuOpen = false,
   isScrubbing = false,
   isSplittingEnabled = false,
 }) => {
-  // Don't render when position is not set or when context menu is open
-  if (position === null || isContextMenuOpen) {
-    return null;
-  }
-
   // Hide when splitting mode is enabled
   if (isSplittingEnabled) {
     return null;
@@ -64,26 +57,29 @@ export const TimelineGhostMarker: React.FC<TimelineGhostMarkerProps> = ({
   // Different styling for scrubbing vs normal ghost marker
   const isScrubbingMarker = isScrubbing && !isDragging;
   const lineColor = isScrubbingMarker
-    ? "bg-blue-600"
-    : "bg-sky-500";
+    ? "bg-[var(--primary)]"
+    : "bg-[var(--primary)]";
   const headColor = isScrubbingMarker
-    ? "bg-blue-600"
-    : "bg-sky-500";
+    ? "bg-[var(--primary)]"
+    : "bg-[var(--primary)]";
 
   return (
     <div
       className="absolute top-0 pointer-events-none z-40"
       style={{
-        left: `${position}%`,
+        // Position controlled by CSS custom properties - NO REACT RE-RENDERS!
+        left: 'var(--ghost-marker-position, 0%)',
+        opacity: 'var(--ghost-marker-visible, 0)',
         transform: "translateX(-50%)",
         height: "100%",
         width: "24px", // Wider interaction area to match timeline marker
+        transition: 'opacity 0.1s ease-out', // Smooth show/hide
       }}
     >
       {/* Main marker line */}
       <div
         className={`absolute top-0 left-1/2 transform -translate-x-1/2 w-[2px] 
-          ${lineColor} shadow-lg`}
+          ${lineColor} `}
         style={{
           height: "100%",
         }}

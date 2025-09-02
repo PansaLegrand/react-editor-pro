@@ -11,7 +11,6 @@ interface TimelineTrackHandlesProps {
   enableTrackDrag?: boolean;
   enableMagneticTrack?: boolean;
   enableTrackDelete?: boolean;
-  trackHeight?: number; // Custom height for timeline tracks (default: from TIMELINE_CONSTANTS.TRACK_HEIGHT)
 }
 
 export const TimelineTrackHandles: React.FC<TimelineTrackHandlesProps> = ({
@@ -19,7 +18,6 @@ export const TimelineTrackHandles: React.FC<TimelineTrackHandlesProps> = ({
   onTrackReorder,
   onTrackDelete,
   onToggleMagnetic,
-  trackHeight,
 }) => {
   const dragIndexRef = useRef<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -101,7 +99,7 @@ export const TimelineTrackHandles: React.FC<TimelineTrackHandlesProps> = ({
               key={track.id}
               className={getTrackClasses()}
               style={{ 
-                height: `${trackHeight || TIMELINE_CONSTANTS.TRACK_HEIGHT}px`
+                height: `${TIMELINE_CONSTANTS.TRACK_HEIGHT}px`
               }}
               onDragOver={handleDragOver(index)}
               onDragLeave={handleDragLeave}

@@ -81,4 +81,9 @@
   
  /* === Timeline item borders === */
  --timeline-item-selected-border: hsl(211 62.2% 92.7%);
+
+  /* === Timeline resize handle colors === */
+  --timeline-handle-bg: hsl(208 18% 28%);
+  --timeline-handle-indicator: hsl(215 65% 76%);
+  --timeline-handle-hover: hsl(209 15% 35%);
 }

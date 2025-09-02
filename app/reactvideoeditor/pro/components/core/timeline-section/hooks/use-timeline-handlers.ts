@@ -1,10 +1,8 @@
 import React from 'react';
 import { Overlay, OverlayType } from '../../../../types';
 import { TimelineTrack } from '../../../advanced-timeline/types';
-import useTimelineStore from '../../../advanced-timeline/stores/use-timeline-store';
-
-import { useTimelineTransforms } from './use-timeline-transforms';
 import { FPS } from '@/app/constants';
+import { useTimelineTransforms } from './use-timeline-transforms';
 
 interface UseTimelineHandlersProps {
   overlays: Overlay[];
@@ -16,7 +14,8 @@ interface UseTimelineHandlersProps {
   splitOverlay: (id: number, splitFrame: number) => void;
   handleOverlayChange: (overlay: Overlay) => void;
   setOverlays: (overlays: Overlay[]) => void;
-  setActivePanel?: (panel: OverlayType) => void; // Add optional callback for setting active panel
+  setActivePanel: (panel: OverlayType) => void;
+  setIsOpen: (open: boolean) => void;
 }
 
 /**
@@ -33,31 +32,26 @@ export const useTimelineHandlers = ({
   handleOverlayChange,
   setOverlays,
   setActivePanel,
+  setIsOpen,
 }: UseTimelineHandlersProps) => {
   const { transformTracksToOverlays } = useTimelineTransforms();
-  const { isDragging } = useTimelineStore();
   
-  /** Ref to prevent circular updates during drag operations */
+  /** Ref to prevent circular updates between overlays and tracks */
   const isUpdatingFromTimelineRef = React.useRef(false);
 
   // Handler for when timeline tracks change
   const handleTracksChange = React.useCallback((newTracks: TimelineTrack[]) => {
-    // Prevent circular updates during drag operations
-    if (isDragging) {
-      isUpdatingFromTimelineRef.current = true;
-    }
+    // Set flag to prevent circular updates
+    isUpdatingFromTimelineRef.current = true;
     
     const newOverlays = transformTracksToOverlays(newTracks);
     setOverlays(newOverlays);
     
-    // Reset flag immediately after update if we were dragging
-    if (isDragging) {
-      // Use a microtask to reset after React processes the update
-      Promise.resolve().then(() => {
-        isUpdatingFromTimelineRef.current = false;
-      });
-    }
-  }, [setOverlays, transformTracksToOverlays, isDragging]);
+    // Reset flag after a short delay to allow React to process the updates
+    setTimeout(() => {
+      isUpdatingFromTimelineRef.current = false;
+    }, 0);
+  }, [setOverlays, transformTracksToOverlays]);
 
   // Handler for frame changes from timeline
   const handleTimelineFrameChange = React.useCallback((frame: number) => {
@@ -66,34 +60,56 @@ export const useTimelineHandlers = ({
     }
   }, [playerRef]);
 
+  // Helper function to set sidebar panel based on overlay type
+  const setSidebarForOverlay = React.useCallback((overlayId: number) => {
+    const overlay = overlays.find(o => o.id === overlayId);
+    if (overlay) {
+      // Set the appropriate sidebar panel based on overlay type
+      switch (overlay.type) {
+        case OverlayType.TEXT:
+          setActivePanel(OverlayType.TEXT);
+          break;
+        case OverlayType.VIDEO:
+          setActivePanel(OverlayType.VIDEO);
+          break;
+        case OverlayType.SOUND:
+          setActivePanel(OverlayType.SOUND);
+          break;
+        case OverlayType.STICKER:
+          setActivePanel(OverlayType.STICKER);
+          break;
+        case OverlayType.IMAGE:
+          setActivePanel(OverlayType.IMAGE);
+          break;
+        case OverlayType.CAPTION:
+          setActivePanel(OverlayType.CAPTION);
+          break;
+        case OverlayType.SHAPE:
+          // For shapes, we might want to show the image panel or create a dedicated shapes panel
+          // For now, let's use the image panel as it's the closest match
+          setActivePanel(OverlayType.IMAGE);
+          break;
+      }
+    }
+  }, [overlays, setActivePanel, setIsOpen]);
+
   // Handler for item selection (single item - for backward compatibility)
   const handleItemSelect = React.useCallback((itemId: string) => {
     const overlayId = parseInt(itemId, 10);
     setSelectedOverlayId(overlayId);
-    
-    // Set the active panel based on the overlay type
-    if (setActivePanel) {
-      const overlay = overlays.find(o => o.id === overlayId);
-      if (overlay) {
-        setActivePanel(overlay.type);
-      }
-    }
-  }, [setSelectedOverlayId, setActivePanel, overlays]);
+    setSidebarForOverlay(overlayId);
+  }, [setSelectedOverlayId, setSidebarForOverlay]);
 
   // Handler for multiselect changes
   const handleSelectedItemsChange = React.useCallback((itemIds: string[]) => {
-    const overlayIds = itemIds.map(id => parseInt(id, 10)).filter(id => !isNaN(id));
+    const overlayIds = itemIds.map(id => parseInt(id, 10));
     setSelectedOverlayIds(overlayIds);
     
-    // Set the active panel based on the overlay type if a single item is selected
-    if (setActivePanel && itemIds.length === 1) {
-      const overlayId = overlayIds[0];
-      const overlay = overlays.find(o => o.id === overlayId);
-      if (overlay) {
-        setActivePanel(overlay.type);
-      }
+    // Set sidebar panel for the first selected item
+    if (overlayIds.length > 0) {
+      setSidebarForOverlay(overlayIds[0]);
     }
-  }, [setSelectedOverlayIds, setActivePanel, overlays]);
+  }, [setSelectedOverlayIds, setSidebarForOverlay]);
 
   // Handler for item deletion
   const handleDeleteItems = React.useCallback((itemIds: string[]) => {

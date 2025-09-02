@@ -1,33 +1,151 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { TIMELINE_CONSTANTS } from '../constants';
-import { useTimelineMarkers } from '../hooks/use-timeline-drag';
 
 interface TimelineMarkersProps {
   totalDuration: number;
   onTimeClick?: (timeInSeconds: number) => void;
-  zoomScale?: number;
-  // New props for drag scrubbing
-  totalDurationInFrames?: number;
-  fps?: number;
-  onFrameChange?: (frame: number) => void;
   onDragStateChange?: (isDragging: boolean) => void;
+  zoomScale?: number;
 }
 
 export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
   totalDuration,
   onTimeClick,
-  zoomScale = 1,
-  totalDurationInFrames,
-  onFrameChange,
-  onDragStateChange
+  onDragStateChange,
+  zoomScale = 1
 }) => {
-  const { handleMouseDown, handleTouchStart, handleClick } = useTimelineMarkers({
-    totalDuration,
-    totalDurationInFrames,
-    onTimeClick,
-    onFrameChange,
-    onDragStateChange
-  });
+  const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!onTimeClick) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let hasMoved = false;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const deltaX = Math.abs(e.clientX - startX);
+      const deltaY = Math.abs(e.clientY - startY);
+      
+      // If mouse has moved more than 3 pixels, consider it a drag
+      if (deltaX > 3 || deltaY > 3) {
+        if (!hasMoved) {
+          hasMoved = true;
+          onDragStateChange?.(true);
+        }
+        
+        // Continue dragging - use the timeline markers container
+        const container = document.querySelector('.timeline-markers-container') as HTMLElement;
+        if (container) {
+          const rect = container.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const clickPosition = Math.max(0, Math.min(1, x / rect.width));
+          const timeInSeconds = clickPosition * totalDuration;
+          onTimeClick?.(Math.max(0, Math.min(totalDuration, timeInSeconds)));
+        }
+      }
+    };
+
+    const handleMouseUp = (e: MouseEvent) => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+      
+      if (!hasMoved) {
+        // This was a click, not a drag
+        const container = document.querySelector('.timeline-markers-container') as HTMLElement;
+        if (container) {
+          const rect = container.getBoundingClientRect();
+          const clickX = e.clientX - rect.left;
+          const clickPosition = clickX / rect.width;
+          const timeInSeconds = clickPosition * totalDuration;
+          
+          if (timeInSeconds >= 0 && timeInSeconds <= totalDuration) {
+            onTimeClick?.(Math.max(0, Math.min(totalDuration, timeInSeconds)));
+          }
+        }
+      }
+      
+      onDragStateChange?.(false);
+    };
+
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+  }, [onTimeClick, totalDuration, onDragStateChange]);
+
+  // Touch event handlers for mobile
+  const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    if (!onTimeClick) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+
+    const touch = e.touches[0];
+    if (!touch) return;
+
+    const startX = touch.clientX;
+    const startY = touch.clientY;
+
+    // Add haptic feedback
+    if ('vibrate' in navigator) {
+      navigator.vibrate(10);
+    }
+
+    let hasMoved = false;
+
+    const handleTouchMove = (e: TouchEvent) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      if (!touch) return;
+
+      const deltaX = Math.abs(touch.clientX - startX);
+      const deltaY = Math.abs(touch.clientY - startY);
+      
+      // If touch has moved more than 3 pixels, consider it a drag
+      if (deltaX > 3 || deltaY > 3) {
+        if (!hasMoved) {
+          hasMoved = true;
+          onDragStateChange?.(true);
+        }
+        
+        // Continue dragging
+        const container = document.querySelector('.timeline-markers-container') as HTMLElement;
+        if (container) {
+          const rect = container.getBoundingClientRect();
+          const x = touch.clientX - rect.left;
+          const clickPosition = Math.max(0, Math.min(1, x / rect.width));
+          const timeInSeconds = clickPosition * totalDuration;
+          onTimeClick?.(Math.max(0, Math.min(totalDuration, timeInSeconds)));
+        }
+      }
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      document.removeEventListener("touchmove", handleTouchMove);
+      document.removeEventListener("touchend", handleTouchEnd);
+      
+      if (!hasMoved && e.changedTouches[0]) {
+        // This was a tap, not a drag
+        const touch = e.changedTouches[0];
+        const container = document.querySelector('.timeline-markers-container') as HTMLElement;
+        if (container) {
+          const rect = container.getBoundingClientRect();
+          const clickX = touch.clientX - rect.left;
+          const clickPosition = clickX / rect.width;
+          const timeInSeconds = clickPosition * totalDuration;
+          
+          if (timeInSeconds >= 0 && timeInSeconds <= totalDuration) {
+            onTimeClick?.(Math.max(0, Math.min(totalDuration, timeInSeconds)));
+          }
+        }
+      }
+      
+      onDragStateChange?.(false);
+    };
+
+    document.addEventListener("touchmove", handleTouchMove, { passive: false });
+    document.addEventListener("touchend", handleTouchEnd);
+  }, [onTimeClick, totalDuration, onDragStateChange]);
 
   const generateMarkers = () => {
     const markers = [];
@@ -85,7 +203,7 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
           }}
         >
           <div
-            className={`w-px bg-timeline-tick ${isMajor ? 'h-3' : 'h-2'} ${time > totalDuration ? 'opacity-30' : ''}`}
+            className={`w-px bg-[var(--timeline-tick)] ${isMajor ? 'h-3' : 'h-2'} ${time > totalDuration ? 'opacity-30' : ''}`}
           />
           {shouldShowLabel && (
             <span className={`text-xs mt-1 select-none whitespace-nowrap ${time > totalDuration ? 'text-text-disabled opacity-60' : 'text-text-secondary'}`}>
@@ -106,10 +224,8 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
         height: `${TIMELINE_CONSTANTS.MARKERS_HEIGHT}px`,
         minWidth: zoomScale >= 1.0 ? "100%" : "auto"
       }}
-      onClick={handleClick}
       onMouseDown={handleMouseDown}
       onTouchStart={handleTouchStart}
-      data-timeline-container
     >
       {generateMarkers()}
     </div>

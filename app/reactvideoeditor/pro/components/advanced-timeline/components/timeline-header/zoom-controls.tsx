@@ -57,7 +57,7 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
               onClick={handleZoomOut}
               variant="ghost"
               size="icon"
-              className="h-8 w-8 sm:h-6 sm:w-6 text-gray-500 dark:text-zinc-400 hover:bg-gray-100/80 dark:hover:bg-gray-800/80"
+              className="h-8 w-8 sm:h-6 sm:w-6 text-[var(--text-secondary)] hover:bg-[var(--interactive-hover)]"
               disabled={zoomScale <= zoomConstraints.min}
               onTouchStart={(e) => e.preventDefault()}
               style={{ WebkitTapHighlightColor: 'transparent' }}
@@ -68,10 +68,10 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
           <TooltipContent
             side="top"
             sideOffset={5}
-            className="bg-white dark:bg-gray-900 text-xs px-2 py-1 rounded-md z-[9999] border border-gray-200 dark:border-gray-700"
+            className="bg-[var(--surface-elevated)] text-xs px-2 py-1 rounded-md z-[9999] border border-[var(--border)]"
             align="center"
           >
-            <span className="text-gray-700 dark:text-zinc-200">Zoom Out</span>
+            <span className="text-[var(--text-primary)]">Zoom Out</span>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -94,7 +94,7 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
               onClick={handleZoomIn}
               variant="ghost"
               size="icon"
-              className="h-8 w-8 sm:h-6 sm:w-6 text-gray-500 dark:text-zinc-400 hover:bg-gray-100/80 dark:hover:bg-gray-800/80"
+              className="h-8 w-8 sm:h-6 sm:w-6 text-[var(--text-secondary)] hover:bg-[var(--interactive-hover)]"
               disabled={zoomScale >= zoomConstraints.max}
               onTouchStart={(e) => e.preventDefault()}
               style={{ WebkitTapHighlightColor: 'transparent' }}
@@ -105,10 +105,10 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
           <TooltipContent
             side="top"
             sideOffset={5}
-            className="bg-white dark:bg-gray-900 text-xs px-2 py-1 rounded-md z-[9999] border border-gray-200 dark:border-gray-700"
+            className="bg-[var(--surface-elevated)] text-xs px-2 py-1 rounded-md z-[9999] border border-[var(--border)]"
             align="center"
           >
-            <span className="text-gray-700 dark:text-zinc-200">Zoom In</span>
+            <span className="text-[var(--text-primary)]">Zoom In</span>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -123,7 +123,7 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
               onClick={handleZoomReset}
               variant="ghost"
               size="icon"
-              className="h-8 w-8 sm:h-6 sm:w-6 text-gray-500 dark:text-zinc-400 hover:bg-gray-100/80 dark:hover:bg-gray-800/80"
+              className="h-8 w-8 sm:h-6 sm:w-6 text-[var(--text-secondary)] hover:bg-[var(--interactive-hover)]"
               disabled={zoomScale === zoomConstraints.default}
               onTouchStart={(e) => e.preventDefault()}
               style={{ WebkitTapHighlightColor: 'transparent' }}
@@ -134,10 +134,10 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
           <TooltipContent
             side="top"
             sideOffset={5}
-            className="bg-white dark:bg-gray-900 text-xs px-2 py-1 rounded-md z-[9999] border border-gray-200 dark:border-gray-700"
+            className="bg-[var(--surface-elevated)] text-xs px-2 py-1 rounded-md z-[9999] border border-[var(--border)]"
             align="center"
           >
-            <span className="text-gray-700 dark:text-zinc-200">Reset Zoom</span>
+            <span className="text-[var(--text-primary)]">Reset Zoom</span>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

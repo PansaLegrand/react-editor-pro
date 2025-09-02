@@ -3,12 +3,13 @@ import Timeline from '../../advanced-timeline/timeline';
 import { TimelineTrack } from '../../advanced-timeline/types';
 
 import { useEditorContext } from '../../../contexts/editor-context';
-import { useEditorSidebar } from '../../../contexts/sidebar-context';
+
 
 import { useTimelineTransforms } from './hooks/use-timeline-transforms';
 import { useTimelineHandlers } from './hooks/use-timeline-handlers';
-import { FPS } from '@/app/constants';      
 import { Overlay } from '../../../types';
+import { FPS } from '@/app/constants';
+import { useEditorSidebar } from '../../../contexts/sidebar-context';
 
 interface TimelineSectionProps {
   className?: string;
@@ -29,7 +30,7 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
   /** Ref to track last processed overlays to prevent unnecessary re-renders */
   const lastProcessedOverlaysRef = React.useRef<Overlay[]>([]);
 
-  /** Get required values from editor context */
+  /** Get editor context values */
   const {
     overlays,
     currentFrame,
@@ -51,13 +52,10 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
     // Add aspect ratio controls
     aspectRatio,
     setAspectRatio,
-    // Add timeline height controls
-    trackHeight,
-    timelineItemHeight,
   } = useEditorContext();
 
   // Get sidebar context for setting active panel
-  const { setActivePanel } = useEditorSidebar();
+  const { setActivePanel, setIsOpen } = useEditorSidebar();
 
   // Get transformation functions
   const { transformOverlaysToTracks } = useTimelineTransforms();
@@ -84,10 +82,11 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
     splitOverlay,
     handleOverlayChange,
     setOverlays,
-    setActivePanel, // Pass the setActivePanel function
+    setActivePanel,
+    setIsOpen,
   });
 
-  // Update timeline tracks when overlays change (but not during drag operations)
+  // Update timeline tracks when overlays change (but not during timeline updates)
   React.useEffect(() => {
     if (!isUpdatingFromTimelineRef.current) {
       // Only update if overlays have actually changed (deep comparison of key properties)
@@ -158,9 +157,7 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
         showUndoRedoControls={true}
         aspectRatio={aspectRatio}
         onAspectRatioChange={setAspectRatio}
-        showAspectRatioControls={true}
-        trackHeight={trackHeight}
-        timelineItemHeight={timelineItemHeight}
+        showAspectRatioControls={false}
       />
   );
 }; 

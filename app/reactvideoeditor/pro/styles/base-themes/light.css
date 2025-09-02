@@ -44,7 +44,7 @@ Notice: Same structure as dark.css, just different color values!
   --radius: 0.535rem;
 
   /* === Border color for light theme === */
-  --border: var(--base-300);
+  --border: var(--base-200);
 
   /* === Video editor overlay colors === */
   --video-overlay: hsl(0 0% 0%);
@@ -81,4 +81,9 @@ Notice: Same structure as dark.css, just different color values!
 
   /* === Timeline item borders === */
   --timeline-item-selected-border: hsl(0, 0%, 0%);
+
+  /* === Timeline resize handle colors === */
+  --timeline-handle-bg: hsl(240 8% 90.2%);
+  --timeline-handle-indicator: hsl(240 5.3% 26.1%);
+  --timeline-handle-hover: hsl(240 7.5% 84.3%);
 }

@@ -3,6 +3,7 @@ import { format, addSeconds } from 'date-fns';
 import { ZoomControls } from './zoom-controls';
 import { PlaybackControls } from './playback-controls';
 import { SplittingToggle } from './splitting-toggle';
+import { SplitAtSelectionButton } from './split-at-selection-button';
 import { UndoRedoControls } from './undo-redo-controls';
 import { AspectRatioDropdown } from './aspect-ratio-dropdown';
 import { AspectRatio } from '../../../../types';
@@ -24,9 +25,14 @@ interface TimelineHeaderProps {
   // Auto-remove empty tracks
   autoRemoveEmptyTracks?: boolean;
   onToggleAutoRemoveEmptyTracks?: (enabled: boolean) => void;
-  // Splitting mode
+  // Splitting mode (legacy - hidden)
   splittingEnabled?: boolean;
   onToggleSplitting?: (enabled: boolean) => void;
+  // Split at selection (new functionality)
+  onSplitAtSelection?: () => void;
+  hasSelectedItem?: boolean;
+  selectedItemsCount?: number;
+  showSplitAtSelection?: boolean;
   // Undo/Redo controls
   showUndoRedoControls?: boolean;
   canUndo?: boolean;
@@ -53,6 +59,10 @@ export const TimelineHeader: React.FC<TimelineHeaderProps> = ({
   setPlaybackRate,
   splittingEnabled = false,
   onToggleSplitting,
+  onSplitAtSelection,
+  hasSelectedItem = false,
+  selectedItemsCount = 0,
+  showSplitAtSelection = true,
   showUndoRedoControls = false,
   canUndo = false,
   canRedo = false,
@@ -69,7 +79,7 @@ export const TimelineHeader: React.FC<TimelineHeaderProps> = ({
 
   return (
     <div className="flex justify-between items-center border border-border bg-surface-elevated/95 px-3 py-2.5">
-      {/* Left section: Undo/Redo, Auto-remove toggle and Splitting toggle */}
+      {/* Left section: Undo/Redo and Split at Selection */}
       <div className="flex items-center gap-2 flex-1 justify-start">
         {showUndoRedoControls && onUndo && onRedo && (
           <UndoRedoControls
@@ -80,10 +90,20 @@ export const TimelineHeader: React.FC<TimelineHeaderProps> = ({
           />
         )}
      
-        {onToggleSplitting && (
+        {/* Legacy splitting toggle - hidden but kept for backward compatibility */}
+        {false && onToggleSplitting && (
           <SplittingToggle
             enabled={splittingEnabled}
-            onToggle={onToggleSplitting}
+            onToggle={onToggleSplitting!}
+          />
+        )}
+
+        {/* New split at selection button */}
+        {showSplitAtSelection && onSplitAtSelection && (
+          <SplitAtSelectionButton
+            onSplitAtSelection={onSplitAtSelection}
+            hasSelectedItem={hasSelectedItem}
+            selectedItemsCount={selectedItemsCount}
           />
         )}
       </div>

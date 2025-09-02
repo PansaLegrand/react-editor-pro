@@ -1,8 +1,8 @@
-
+import { Button } from '../../../ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../../ui/tooltip';
 import { FoldVertical } from 'lucide-react';
 import React from 'react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../../ui/tooltip';
-import { Button } from '../../../ui/button';
+
 
 
 interface AutoRemoveEmptyTracksToggleProps {

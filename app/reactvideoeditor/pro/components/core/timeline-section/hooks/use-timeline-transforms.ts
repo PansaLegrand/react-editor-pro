@@ -1,7 +1,7 @@
 import React from 'react';
 import { Overlay, OverlayType } from '../../../../types';
 import { TimelineTrack, TimelineItem } from '../../../advanced-timeline/types';
-import { FPS, OVERLAY_COLORS } from '@/app/constants';
+import { FPS } from '@/app/constants';
 
 /**
  * Hook to handle data transformation between overlays and timeline tracks
@@ -46,14 +46,15 @@ export const useTimelineTransforms = () => {
         // Add media timing properties for video overlays
         if (overlay.type === OverlayType.VIDEO) {
           const videoOverlay = overlay as any;
-          const videoStartTime = typeof videoOverlay.videoStartTime === 'number' ? videoOverlay.videoStartTime : 0;
+          const videoStartTimeFrames = typeof videoOverlay.videoStartTime === 'number' ? videoOverlay.videoStartTime : 0;
+          const videoStartTimeSeconds = videoStartTimeFrames / FPS; // Convert frames to seconds for timeline
           
           return {
             ...baseItem,
-            mediaStart: videoStartTime,
+            mediaStart: videoStartTimeSeconds,
             ...(videoOverlay.mediaSrcDuration && { 
               mediaSrcDuration: videoOverlay.mediaSrcDuration,
-              mediaEnd: videoStartTime + (overlay.durationInFrames / FPS)
+              mediaEnd: videoStartTimeSeconds + (overlay.durationInFrames / FPS)
             }),
           };
         }
@@ -61,12 +62,13 @@ export const useTimelineTransforms = () => {
         // Add media timing properties for audio overlays  
         if (overlay.type === OverlayType.SOUND) {
           const audioOverlay = overlay as any;
-          const audioStartTime = typeof audioOverlay.startFromSound === 'number' ? audioOverlay.startFromSound : 0;
+          const audioStartTimeFrames = typeof audioOverlay.startFromSound === 'number' ? audioOverlay.startFromSound : 0;
+          const audioStartTimeSeconds = audioStartTimeFrames / FPS; // Convert frames to seconds for timeline
           
           return {
             ...baseItem,
-            mediaStart: audioStartTime,
-            mediaEnd: audioStartTime + (overlay.durationInFrames / FPS),
+            mediaStart: audioStartTimeSeconds,
+            mediaEnd: audioStartTimeSeconds + (overlay.durationInFrames / FPS),
             ...(audioOverlay.mediaSrcDuration && { mediaSrcDuration: audioOverlay.mediaSrcDuration }),
           };
         }
@@ -121,9 +123,11 @@ export const useTimelineTransforms = () => {
 
           // Update media timing properties based on timeline item's mediaStart
           if (originalOverlay.type === OverlayType.VIDEO && item.mediaStart !== undefined) {
-            (updatedOverlay as any).videoStartTime = item.mediaStart;
+            // Convert mediaStart from seconds back to frames for videoStartTime
+            (updatedOverlay as any).videoStartTime = Math.round(item.mediaStart * FPS);
           } else if (originalOverlay.type === OverlayType.SOUND && item.mediaStart !== undefined) {
-            (updatedOverlay as any).startFromSound = item.mediaStart;
+            // Convert mediaStart from seconds back to frames for startFromSound
+            (updatedOverlay as any).startFromSound = Math.round(item.mediaStart * FPS);
           }
 
           overlays.push(updatedOverlay);
@@ -131,7 +135,6 @@ export const useTimelineTransforms = () => {
       });
     });
    
-    console.error("OVERLAYS", overlays);
     return overlays;
   }, []);
 
@@ -201,20 +204,20 @@ const mapOverlayTypeToTimelineType = (type: OverlayType): string => {
 const getOverlayColor = (type: OverlayType): string => {
   switch (type) {
     case OverlayType.TEXT:
-      return OVERLAY_COLORS.TEXT;
+      return '#3b82f6'; // blue
     case OverlayType.IMAGE:
-      return OVERLAY_COLORS.IMAGE;
+      return '#10b981'; // green
     case OverlayType.VIDEO:
-      return OVERLAY_COLORS.VIDEO;
+      return '#8b5cf6'; // purple
     case OverlayType.SOUND:
-      return OVERLAY_COLORS.SOUND;
+      return '#f59e0b'; // amber
     case OverlayType.CAPTION:
-      return OVERLAY_COLORS.CAPTION;
+      return '#ef4444'; // red
     case OverlayType.STICKER:
-      return OVERLAY_COLORS.STICKER;
+      return '#ec4899'; // pink
     case OverlayType.SHAPE:
-      return OVERLAY_COLORS.SHAPE;
+      return '#6b7280'; // gray
     default:
-      return OVERLAY_COLORS.DEFAULT;
+      return '#9ca3af'; // gray
   }
-}; 
+};

@@ -96,9 +96,6 @@ export interface TimelineProps {
   aspectRatio?: AspectRatio; // Current aspect ratio
   onAspectRatioChange?: (ratio: AspectRatio) => void; // Callback when aspect ratio changes
   showAspectRatioControls?: boolean; // Whether to show aspect ratio dropdown (default: false)
-  // Timeline height customization
-  trackHeight?: number; // Custom height for timeline tracks (default: from TIMELINE_CONSTANTS.TRACK_HEIGHT)
-  timelineItemHeight?: number; // Custom height for timeline items (default: from TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT)
 }
 
 // Timeline content area props
@@ -150,7 +147,4 @@ export interface TimelineContentProps {
   splittingEnabled?: boolean; // Whether splitting mode is enabled
   // Hide items during drag
   hideItemsOnDrag?: boolean; // Whether to hide selected timeline items during drag operations (default: false)
-  // Timeline height customization
-  trackHeight?: number; // Custom height for timeline tracks
-  timelineItemHeight?: number; // Custom height for timeline items
 } 

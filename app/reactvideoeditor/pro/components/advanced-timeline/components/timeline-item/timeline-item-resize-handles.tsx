@@ -36,11 +36,11 @@ export const TimelineItemResizeHandles: React.FC<TimelineItemResizeHandlesProps>
 
   const baseHandleClasses = `
     absolute top-0 bottom-0 z-50
-    bg-gray-400/20 backdrop-blur-sm
-    hover:bg-gray-400/30 
+    bg-[var(--timeline-handle-bg)] backdrop-blur-sm
+    hover:bg-[var(--timeline-handle-hover)] 
     ${isHovering || isSelected ? "opacity-100 " : "opacity-0 group-hover:opacity-100"}
     transition-all duration-200 ease-in-out
-    border-gray-400/30
+    border-[var(--border)]
   `.trim();
 
   const cursorStyle: React.CSSProperties = !isDragging 
@@ -58,8 +58,8 @@ export const TimelineItemResizeHandles: React.FC<TimelineItemResizeHandlesProps>
       >
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="space-x-0.5 flex ml-0">
-            <div className="w-[1px] h-4 bg-black rounded-full shadow-glow" />
-            <div className="w-[1px] h-4 bg-black rounded-full shadow-glow" />
+            <div className="w-[1px] h-4 bg-[var(--timeline-handle-indicator)] rounded-full shadow-glow" />
+            <div className="w-[1px] h-4 bg-[var(--timeline-handle-indicator)] rounded-full shadow-glow" />
           </div>
         </div>
       </div>
@@ -73,8 +73,8 @@ export const TimelineItemResizeHandles: React.FC<TimelineItemResizeHandlesProps>
       >
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="space-x-0.5 flex mr-0">
-            <div className="w-[1px] h-4 bg-black rounded-full shadow-glow" />
-            <div className="w-[1px] h-4 bg-black rounded-full shadow-glow" />
+            <div className="w-[1px] h-4 bg-[var(--timeline-handle-indicator)] rounded-full shadow-glow" />
+            <div className="w-[1px] h-4 bg-[var(--timeline-handle-indicator)] rounded-full shadow-glow" />
           </div>
         </div>
       </div>

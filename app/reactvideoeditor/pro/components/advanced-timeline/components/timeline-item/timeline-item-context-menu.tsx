@@ -41,7 +41,7 @@ export const TimelineItemContextMenu: React.FC<TimelineItemContextMenuProps> = (
         <>
           <ContextMenuSeparator />
           <ContextMenuItem onClick={onSplit}>
-            <span>Split at cursor</span>
+            <span>Split at playhead</span>
           </ContextMenuItem>
         </>
       )}

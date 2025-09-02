@@ -81,4 +81,9 @@ Notice: Same structure as light.css, just different color values!
 
   /* === Timeline item borders === */
   --timeline-item-selected-border: hsl(211 62.2% 92.7%);
+
+  /* === Timeline resize handle colors === */
+  --timeline-handle-bg: hsl(240 4.9% 16.1%);
+  --timeline-handle-indicator: hsl(240 10% 96.1%);
+  --timeline-handle-hover: hsl(240 5.2% 33.9%);
 }

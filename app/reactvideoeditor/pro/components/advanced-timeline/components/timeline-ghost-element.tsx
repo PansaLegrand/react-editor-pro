@@ -19,7 +19,6 @@ interface TimelineGhostElementProps {
     type?: string;
     label?: string;
   };
-  timelineItemHeight?: number; // Custom height for timeline items (default: from TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT)
 }
 
 // Pre-calculate gradients to avoid recalculation on each render
@@ -45,17 +44,16 @@ export const TimelineGhostElement: React.FC<TimelineGhostElementProps> = ({
   isFloating = false,
   floatingPosition,
   itemData,
-  timelineItemHeight,
 }) => {
   if (isFloating) {
     return (
       <div
-        className="fixed border border-gray-600 rounded-[3px] pointer-events-none  z-[9999] flex items-center justify-center"
+        className="fixed border border-[var(--border)] rounded-[3px] pointer-events-none  z-[9999] flex items-center justify-center"
         style={{
           left: floatingPosition?.x || 0,
           top: floatingPosition?.y || 0,
           width: `100px`,
-          height: `${timelineItemHeight || TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT}px`,
+          height: `${TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT}px`,
           backgroundImage: BLUE_GRADIENT,
           willChange: "transform",
           transform: "translate(-50%, -50%)",
@@ -82,7 +80,7 @@ export const TimelineGhostElement: React.FC<TimelineGhostElementProps> = ({
       style={{
         left: `${ghostElement.left}%`,
         width: `${Math.max(ghostElement.width, 1)}%`,
-        height: `${timelineItemHeight || TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT}px`,
+        height: `${TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT}px`,
         zIndex: 50,
         backgroundImage: isValidDrop ? BLUE_GRADIENT : RED_GRADIENT,
         willChange: "transform",

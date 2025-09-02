@@ -40,8 +40,6 @@ interface TimelineTrackProps {
   hideItemsOnDrag?: boolean; // Whether to hide selected timeline items during drag operations (default: false)
   currentFrame?: number; // Current playhead frame position
   fps?: number; // Frames per second for time conversion
-  trackHeight?: number; // Custom height for the track (default: from TIMELINE_CONSTANTS.TRACK_HEIGHT)
-  timelineItemHeight?: number; // Custom height for timeline items (default: from TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT)
 }
 
 export const TimelineTrack: React.FC<TimelineTrackProps> = ({
@@ -67,8 +65,6 @@ export const TimelineTrack: React.FC<TimelineTrackProps> = ({
   hideItemsOnDrag = false,
   currentFrame,
   fps = 30,
-  trackHeight,
-  timelineItemHeight,
 }) => {
   const { magneticPreview } = useTimelineStore();
 
@@ -105,9 +101,9 @@ export const TimelineTrack: React.FC<TimelineTrackProps> = ({
 
   return (
     <div 
-      className="track relative bg-timeline-row border-b border-secondary w-full transition-all duration-200 ease-in-out"
+      className="track relative bg-[var(--timeline-row)] border-b border-[var(--border)] w-full transition-all duration-200 ease-in-out"
       style={{ 
-        height: `${trackHeight || TIMELINE_CONSTANTS.TRACK_HEIGHT}px`,
+        height: `${TIMELINE_CONSTANTS.TRACK_HEIGHT}px`,
       }}
     >
       {shouldShowPreview ? (
@@ -139,7 +135,6 @@ export const TimelineTrack: React.FC<TimelineTrackProps> = ({
               splittingEnabled={splittingEnabled}
               currentFrame={currentFrame}
               fps={fps}
-              timelineItemHeight={timelineItemHeight}
             />
           );
         })
@@ -173,7 +168,6 @@ export const TimelineTrack: React.FC<TimelineTrackProps> = ({
               splittingEnabled={splittingEnabled}
               currentFrame={currentFrame}
               fps={fps}
-              timelineItemHeight={timelineItemHeight}
             />
           );
         })
@@ -202,7 +196,6 @@ export const TimelineTrack: React.FC<TimelineTrackProps> = ({
           trackCount={trackCount}
           isValidDrop={isValidDrop}
           isFloating={false}
-          timelineItemHeight={timelineItemHeight}
         />
       ))}
     </div>

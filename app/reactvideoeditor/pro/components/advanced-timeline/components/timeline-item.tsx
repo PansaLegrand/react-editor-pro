@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useCallback } from 'react';
 import { TimelineItem as TimelineItemType } from '../types';
 import { TIMELINE_CONSTANTS } from '../constants';
 
@@ -9,7 +9,6 @@ import {
   TimelineItemContextMenu,
 } from './timeline-item/';
 import { ContextMenu, ContextMenuTrigger } from '../../ui/context-menu';
-
 
 
 interface TimelineItemProps {
@@ -35,7 +34,6 @@ interface TimelineItemProps {
   splittingEnabled?: boolean; // Whether splitting mode is enabled
   currentFrame?: number; // Current playhead frame position
   fps?: number; // Frames per second for time conversion
-  timelineItemHeight?: number; // Custom height for the timeline item (default: from TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT)
 }
 
 export const TimelineItem: React.FC<TimelineItemProps> = ({ 
@@ -54,7 +52,6 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
   splittingEnabled = false,
   currentFrame,
   fps = 30,
-  timelineItemHeight,
 }) => {
   const itemRef = useRef<HTMLDivElement>(null);
   const duration = item.end - item.start;
@@ -70,10 +67,14 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
   const [isShowingVideoThumbnails, setIsShowingVideoThumbnails] = React.useState(false);
 
   // State to track context menu mouse position for splitting
-  const [contextMenuMousePosition, setContextMenuMousePosition] = React.useState<{ x: number; y: number } | null>(null);
+
 
   // Simplified touch state for immediate drag response
   const [touchStartPosition, setTouchStartPosition] = React.useState<{ x: number; y: number; time: number } | null>(null);
+
+  // Throttle ref for split position updates
+  const splitThrottleRef = useRef<number | null>(null);
+  const lastSplitPositionRef = useRef<number | null>(null);
 
   // Use simple percentage calculation since the container already handles zoom scaling
   const leftPercentage = (item.start / totalDuration) * 100;
@@ -247,8 +248,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
   const handleContextMenu = (e: React.MouseEvent) => {
     e.stopPropagation();
   
-    // Store the mouse position for potential splitting
-    setContextMenuMousePosition({ x: e.clientX, y: e.clientY });
+    // Mouse position no longer needed since we split at playhead position
   
     // If this item is not already selected, select it ONLY if it's not part of a multi-selection
     // When right-clicking on an unselected item, we should only select it and clear others
@@ -307,42 +307,59 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
   };
 
   const handleSplit = () => {
-    if (!onSplitItems || !contextMenuMousePosition || !itemRef.current) return;
+    if (!onSplitItems || !currentFrame || !fps) return;
     
-    // Calculate split position based on stored mouse position
-    const rect = itemRef.current.getBoundingClientRect();
-    const relativeX = contextMenuMousePosition.x - rect.left;
-    const itemWidth = rect.width;
-    const clickPercentage = Math.max(0, Math.min(1, relativeX / itemWidth));
-    const itemDuration = item.end - item.start;
-    const splitTime = item.start + (itemDuration * clickPercentage);
+    // Use current playhead position instead of mouse cursor
+    const currentTimeInSeconds = currentFrame / fps;
+    
+    // Check if the current playhead is within the item's time range
+    if (currentTimeInSeconds < item.start || currentTimeInSeconds > item.end) {
+      console.warn('Current playhead is not within the item\'s time range');
+      return;
+    }
     
     // Check minimum segment duration
     const minSegmentDuration = 0.016; // ~1 frame at 60fps
-    if (splitTime - item.start >= minSegmentDuration && item.end - splitTime >= minSegmentDuration) {
-      onSplitItems(item.id, splitTime);
+    const leftSegmentDuration = currentTimeInSeconds - item.start;
+    const rightSegmentDuration = item.end - currentTimeInSeconds;
+    
+    if (leftSegmentDuration >= minSegmentDuration && rightSegmentDuration >= minSegmentDuration) {
+      onSplitItems(item.id, currentTimeInSeconds);
     } else {
       console.warn('Split rejected: segments would be too small', {
-        leftSegment: splitTime - item.start,
-        rightSegment: item.end - splitTime,
+        leftSegment: leftSegmentDuration,
+        rightSegment: rightSegmentDuration,
         minRequired: minSegmentDuration
       });
     }
     
-    // Clear the stored mouse position
-    setContextMenuMousePosition(null);
+    // Mouse position no longer needed
   };
 
-  // Enhanced mouse move handler for splitting mode
-  const handleMouseMove = (e: React.MouseEvent) => {
+  // Enhanced mouse move handler for splitting mode (throttled)
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
     if (!splittingEnabled || !itemRef.current) return;
     
-    const rect = itemRef.current.getBoundingClientRect();
-    const relativeX = e.clientX - rect.left;
-    const percentage = Math.max(0, Math.min(100, (relativeX / rect.width) * 100)); // Allow full range 0-100%
+    // Cancel previous throttled call
+    if (splitThrottleRef.current) {
+      cancelAnimationFrame(splitThrottleRef.current);
+    }
     
-    setSplitPosition(percentage);
-  };
+    // Throttle using requestAnimationFrame for smooth updates
+    splitThrottleRef.current = requestAnimationFrame(() => {
+      if (!itemRef.current) return;
+      
+      const rect = itemRef.current.getBoundingClientRect();
+      const relativeX = e.clientX - rect.left;
+      const percentage = Math.max(0, Math.min(100, (relativeX / rect.width) * 100));
+      
+      // Only update if position has changed significantly (reduce unnecessary renders)
+      if (lastSplitPositionRef.current === null || Math.abs(percentage - lastSplitPositionRef.current) > 0.5) {
+        setSplitPosition(percentage);
+        lastSplitPositionRef.current = percentage;
+      }
+    });
+  }, [splittingEnabled]);
 
   // Handle resize handle mouse down events
   const handleResizeMouseDown = (e: React.MouseEvent<HTMLDivElement>, position: 'left' | 'right') => {
@@ -405,7 +422,15 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
   const handleMouseLeave = () => {
     setIsHovering(false);
     setIsHoveringItem(false);
+    
+    // Cancel any pending throttled updates
+    if (splitThrottleRef.current) {
+      cancelAnimationFrame(splitThrottleRef.current);
+      splitThrottleRef.current = null;
+    }
+    
     setSplitPosition(null);
+    lastSplitPositionRef.current = null;
   };
 
   // Determine context menu text based on selection
@@ -413,19 +438,21 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
   const deleteText = isMultiSelection ? `Delete ${selectedItemIds.length} items` : 'Delete';
   const duplicateText = isMultiSelection ? `Duplicate ${selectedItemIds.length} items` : 'Duplicate';
   
-  // Show split option only for single items (not multi-selection)
-  const showSplitOption = !isMultiSelection && !!onSplitItems;
+  // Show split option only for single items (not multi-selection) and when playhead is over the item
+  const isPlayheadOverItem = currentFrame && fps ? 
+    (currentFrame / fps >= item.start && currentFrame / fps <= item.end) : false;
+  const showSplitOption = !isMultiSelection && !!onSplitItems && isPlayheadOverItem;
 
   return (
     <ContextMenu onOpenChange={onContextMenuOpenChange}>
       <ContextMenuTrigger asChild>
         <div
           ref={itemRef}
-          className={`timeline-item group absolute top-1/2 transform -translate-y-1/2 rounded flex items-center justify-center text-xs font-light text-white shadow-sm hover:shadow-md transition-shadow select-none overflow-hidden touch-none ${getCursorStyle().className} ${isSelected ? 'border-2 border-timeline-item-selected-border' : 'border border-white/20'}`}
+          className={`timeline-item group absolute top-1/2 transform -translate-y-1/2 rounded flex items-center justify-center text-xs font-light text-white shadow-sm hover:shadow-md transition-shadow select-none overflow-hidden touch-none ${getCursorStyle().className} ${isSelected ? 'border-2 border-[var(--timeline-item-selected-border)]' : 'border border-white/20'}`}
           style={{
             left: `${leftPercentage}%`,
             width: `${widthPercentage}%`,
-            height: `${timelineItemHeight || TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT}px`,
+            height: `${TIMELINE_CONSTANTS.TRACK_ITEM_HEIGHT}px`,
             backgroundColor: isShowingVideoThumbnails ? 'transparent' : (item.color || '#3b82f6'),
             opacity: isDragging  ? 0.5 : 1,
             userSelect: 'none',
@@ -466,11 +493,9 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
             fps={fps}
           />
           
-          {/* Debug label showing timing information */}
-          {/* <div className="absolute top-0 left-0 right-0 bg-black/70 text-white text-[8px] px-1 py-0.5 font-mono leading-tight pointer-events-none">
-            start:{item.start.toFixed(1)} end:{item.end.toFixed(1)} dur:{duration.toFixed(1)}
-            {item.mediaStart !== undefined && ` mediaStart:${item.mediaStart.toFixed(1)}`}
-            {item.mediaSrcDuration !== undefined && ` mediaSrc:${item.mediaSrcDuration.toFixed(1)}`}
+          {/* Debug label */}
+          {/* <div className="absolute top-0 left-0 bg-black/80 text-white text-[8px] px-1 py-0.5 rounded-br z-10 pointer-events-none">
+            S:{item.start.toFixed(2)} E:{item.end.toFixed(2)} D:{duration.toFixed(2)} MS:{item.mediaStart?.toFixed(2) || 'N/A'} ME:{item.mediaEnd?.toFixed(2) || 'N/A'} MD:{item.mediaStart !== undefined && item.mediaEnd !== undefined ? (item.mediaEnd - item.mediaStart).toFixed(2) : 'N/A'}
           </div> */}
        
           

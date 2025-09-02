@@ -79,9 +79,6 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
   aspectRatio,
   onAspectRatioChange,
   showAspectRatioControls = false,
-  // Timeline height props
-  trackHeight,
-  timelineItemHeight,
 }, ref) => {
   const timelineRef = useRef<HTMLDivElement>(null);
   
@@ -201,6 +198,73 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
     handleExternalItemMove(itemId, newStart, newEnd, newTrackId);
   }, [internalItemMove, handleExternalItemMove]);
 
+  // Helper function to check if playhead is over the selected item
+  const isPlayheadOverSelectedItem = useCallback(() => {
+    if (selectedItemIds.length !== 1) return false;
+
+    const selectedItemId = selectedItemIds[0];
+    const currentTimeInSeconds = currentFrame / fps;
+    
+    // Find the selected item across all tracks
+    for (const track of tracks) {
+      const item = track.items.find(item => item.id === selectedItemId);
+      if (item) {
+        // Check if the current playhead is within the item's time range
+        return currentTimeInSeconds >= item.start && currentTimeInSeconds <= item.end;
+      }
+    }
+    return false;
+  }, [selectedItemIds, currentFrame, fps, tracks]);
+
+  // Handler for splitting selected item at current playhead position
+  const handleSplitAtSelection = useCallback(() => {
+    if (selectedItemIds.length !== 1) {
+      console.warn('Split at selection requires exactly one selected item');
+      return;
+    }
+
+    const selectedItemId = selectedItemIds[0];
+    const currentTimeInSeconds = currentFrame / fps;
+    
+    // Find the selected item across all tracks
+    let selectedItem = null;
+    for (const track of tracks) {
+      const item = track.items.find(item => item.id === selectedItemId);
+      if (item) {
+        selectedItem = item;
+        break;
+      }
+    }
+
+    if (!selectedItem) {
+      console.warn('Selected item not found in tracks');
+      return;
+    }
+
+    // Check if the current playhead is within the item's time range
+    if (currentTimeInSeconds < selectedItem.start || currentTimeInSeconds > selectedItem.end) {
+      console.warn('Current playhead is not within the selected item\'s time range');
+      return;
+    }
+
+    // Check minimum segment duration (same as existing splitting logic)
+    const minSegmentDuration = 0.016; // ~1 frame at 60fps
+    const leftSegmentDuration = currentTimeInSeconds - selectedItem.start;
+    const rightSegmentDuration = selectedItem.end - currentTimeInSeconds;
+
+    if (leftSegmentDuration < minSegmentDuration || rightSegmentDuration < minSegmentDuration) {
+      console.warn('Split rejected: segments would be too small', {
+        leftSegment: leftSegmentDuration,
+        rightSegment: rightSegmentDuration,
+        minRequired: minSegmentDuration
+      });
+      return;
+    }
+
+    // Perform the split
+    handleExternalItemSplit(selectedItemId, currentTimeInSeconds);
+  }, [selectedItemIds, currentFrame, fps, tracks, handleExternalItemSplit]);
+
   const handleCombinedItemResize = useCallback((itemId: string, newStart: number, newEnd: number) => {
     internalItemResize(itemId, newStart, newEnd);
     handleExternalItemResize(itemId, newStart, newEnd);
@@ -279,6 +343,10 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
         onToggleAutoRemoveEmptyTracks={handleEnhancedToggleAutoRemoveEmptyTracks}
         splittingEnabled={isSplittingEnabled}
         onToggleSplitting={handleToggleSplitting}
+        onSplitAtSelection={handleSplitAtSelection}
+        hasSelectedItem={selectedItemIds.length === 1 && isPlayheadOverSelectedItem()}
+        selectedItemsCount={selectedItemIds.length}
+        showSplitAtSelection={true}
         showUndoRedoControls={showUndoRedoControls}
         canUndo={canUndo}
         canRedo={canRedo}
@@ -300,7 +368,6 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
             enableTrackDrag={enableTrackDrag}
             enableMagneticTrack={enableMagneticTrack}
             enableTrackDelete={enableTrackDelete}
-            trackHeight={trackHeight}
           />
         </div>
         
@@ -334,8 +401,6 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
             onContextMenuOpenChange={handleContextMenuOpenChange}
             splittingEnabled={isSplittingEnabled}
             hideItemsOnDrag={effectiveHideItemsOnDrag}
-            trackHeight={trackHeight}
-            timelineItemHeight={timelineItemHeight}
           />
         </div>
       </div>

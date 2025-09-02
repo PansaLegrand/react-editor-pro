@@ -1,5 +1,7 @@
 import { TimelineItem } from '../types';
 
+const DURATION_TOLERANCE = 0.05; // Tolerance for floating point precision in duration comparisons (50ms)
+
 /**
  * Finds gaps between timeline items in a single track.
  * @param trackItems - Array of TimelineItem objects in the current track.
@@ -90,7 +92,7 @@ export const closeGapsInTrack = (
  * @returns The start position where the item would be placed in a magnetic track.
  */
 export const calculateMagneticDropPosition = (
-  trackItems: TimelineItem[],
+  trackItems: TimelineItem[]
 ): number => {
   if (trackItems.length === 0) return 0;
 
@@ -285,7 +287,8 @@ export const pushItemsDuringResize = (
         const maxAllowedDuration = item.mediaSrcDuration - mediaStartOffset;
         
         // If the proposed duration exceeds what's available in the source, clamp it
-        if (proposedDuration > maxAllowedDuration) {
+        // Use tolerance-based comparison to handle floating point precision issues
+        if (proposedDuration > maxAllowedDuration + DURATION_TOLERANCE) {
           validatedActualEnd = actualStart + maxAllowedDuration;
         }
       }

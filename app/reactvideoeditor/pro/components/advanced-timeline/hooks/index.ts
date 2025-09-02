@@ -9,5 +9,4 @@ export { useNewItemDrag, setCurrentNewItemDragType, getCurrentNewItemDragType, s
 export { useMarqueeSelection } from './use-marquee-selection';
 export { useTimelineHistory } from './use-timeline-history';
 export { useTimelineShortcuts } from './use-timeline-shortcuts';
-export { useVideoThumbnailProcessor, clearThumbnailCache, getThumbnailCacheStats } from './use-video-thumbnail-processor';
 export { useMobileDetection } from './use-mobile-detection'; 

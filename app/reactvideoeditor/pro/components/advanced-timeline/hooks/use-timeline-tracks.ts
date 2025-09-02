@@ -3,6 +3,8 @@ import { TimelineTrack, TimelineItem } from '../types';
 import { closeGapsInTrack, calculateMagneticInsertionPreview, pushItemsDuringResize, createNewItemWithIntelligentPositioning } from '../utils/gap-utils';
 import { frameToTime } from '../utils';
 
+const DURATION_TOLERANCE = 0.05; // Tolerance for floating point precision in duration comparisons (50ms)
+
 export interface UseTimelineTracksProps {
   initialTracks: TimelineTrack[];
   autoRemoveEmptyTracks: boolean;
@@ -316,7 +318,8 @@ export const useTimelineTracks = ({
                   const maxAllowedDuration = item.mediaSrcDuration - mediaStartOffset;
                   
                   // If the proposed duration exceeds what's available in the source, clamp it
-                  if (proposedDuration > maxAllowedDuration) {
+                  // Use tolerance-based comparison to handle floating point precision issues
+                  if (proposedDuration > maxAllowedDuration + DURATION_TOLERANCE) {
                     newEnd = newStart + maxAllowedDuration;
                   }
                 }

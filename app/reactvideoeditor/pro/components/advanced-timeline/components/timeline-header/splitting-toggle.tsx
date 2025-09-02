@@ -1,7 +1,8 @@
 import React from 'react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../../ui/tooltip';
+
 import { Scissors } from 'lucide-react';
-import { Button } from '../../../ui/button';
+import { Button } from '@/components/ui/button';  
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../../ui/tooltip';
 
 interface SplittingToggleProps {
   enabled: boolean;

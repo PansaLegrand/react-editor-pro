@@ -1,5 +1,5 @@
 import React from 'react';
-import { LetterText, Type } from 'lucide-react';
+import {  LetterText, Type } from 'lucide-react';
 import { TimelineItemLabel } from './timeline-item-label';
 import { useTimeline } from '../../../../../contexts/timeline-context';
 import { Caption } from '../../../../../types';

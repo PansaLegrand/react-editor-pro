@@ -2,7 +2,7 @@ import React from "react";
 
 import { Play, Pause } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../../ui/dropdown-menu";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@radix-ui/react-tooltip";
 
@@ -51,7 +51,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="min-w-[100px] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"
+            className="min-w-[100px] bg-[var(--surface-elevated)] border border-[var(--border)]"
             align="center"
           >
             {[0.25, 0.5, 1, 1.5, 2].map((speed) => (
@@ -84,9 +84,9 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
               style={{ WebkitTapHighlightColor: 'transparent' }}
             >
               {isPlaying ? (
-                <Pause className="h-2 w-2 text-foreground" />
+                <Pause className="h-4 w-4 text-foreground" />
               ) : (
-                <Play className="h-2 w-2 text-foreground" />
+                <Play className="h-4 w-4 text-foreground" />
               )}
             </Button>
           </TooltipTrigger>

@@ -25,6 +25,7 @@ interface UseTimelineDragAndDropProps {
 }
 
 const MIN_ITEM_DURATION = 0.1; // Minimum item duration in seconds
+const DURATION_TOLERANCE = 0.05; // Tolerance for floating point precision in duration comparisons (50ms)
 
 export const useTimelineDragAndDrop = ({
   totalDuration,
@@ -158,7 +159,8 @@ export const useTimelineDragAndDrop = ({
             
             const maxAllowedDuration = primaryItem.mediaSrcDuration - calculatedMediaStart;
             
-            if (targetDuration > maxAllowedDuration) {
+            // Use tolerance-based comparison to handle floating point precision issues
+            if (targetDuration > maxAllowedDuration + DURATION_TOLERANCE) {
               return { 
                 isValid: false, 
                 reason: `Cannot resize beyond source duration (${maxAllowedDuration.toFixed(1)}s available)` 

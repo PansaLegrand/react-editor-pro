@@ -27,7 +27,6 @@ export const TimelineItemContent: React.FC<TimelineItemContentProps> = ({
   start = 0,
   end = 0,
   mediaStart,
-  mediaEnd,
   isHovering = false, // Default to false
   itemId,
   onThumbnailDisplayChange,
@@ -71,12 +70,9 @@ export const TimelineItemContent: React.FC<TimelineItemContentProps> = ({
             : 0)) // Default to start of video if no content timing specified
     : 0;
     
+  // For videoContentEnd, always calculate based on timeline duration to ensure thumbnails refresh on resize
   const videoContentEnd = type === TrackItemType.VIDEO 
-    ? (mediaEnd !== undefined 
-        ? mediaEnd 
-        : (data?.endFromVideo !== undefined 
-            ? data.endFromVideo 
-            : (videoContentStart + (end - start)))) // Use clip duration from timeline if no content timing
+    ? (videoContentStart + (end - start)) // Always use timeline duration for content end
     : 0;
 
   // Generate thumbnail data for video items
@@ -85,7 +81,7 @@ export const TimelineItemContent: React.FC<TimelineItemContentProps> = ({
     videoContentStart,
     videoContentEnd,
     {
-      thumbnailCount: Math.max(4, Math.floor(dimensions.width / 30)), 
+      thumbnailCount: Math.max(4, Math.floor(dimensions.width / 30)), // Increased density: one thumbnail every 30px instead of 60px
       thumbnailSize: Math.min(dimensions.height * 2, 120), // Size based on item height
       fps: data?.fps || 30
     }

@@ -34,7 +34,6 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
   onNewItemDrop,
   timelineRef,
   ghostMarkerPosition,
-  isDragging: isDraggingProp,
   isContextMenuOpen,
   onMouseMove,
   onMouseLeave,
@@ -45,8 +44,6 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
   onContextMenuOpenChange,
   splittingEnabled = false,
   hideItemsOnDrag = false,
-  trackHeight,
-  timelineItemHeight,
 }) => {
   const currentTime = currentFrame / fps;
 
@@ -66,7 +63,7 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
   } = useTimelineStore();
 
   // Use store's isDragging state instead of prop
-  const isDragging = isDraggingProp || isDraggingStore || !!draggedItem;
+  const isDragging = isDraggingStore || !!draggedItem;
 
   // Set the timeline ref in the store
   useEffect(() => {
@@ -413,7 +410,10 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
         style={{
           ...getTimelineContentStyles(zoomScale),
           minHeight: 'fit-content',
-        }}
+          // Initialize CSS custom properties for ghost marker
+          '--ghost-marker-position': '0%',
+          '--ghost-marker-visible': '0',
+        } as React.CSSProperties}
         onMouseDown={handleMouseDown}
         onMouseMove={enhancedMouseMove}
         onMouseUp={handleMouseUp}
@@ -433,11 +433,8 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
               const frame = Math.round(timeInSeconds * fps);
               onFrameChange?.(frame);
             }}
-            zoomScale={zoomScale}
-            totalDurationInFrames={Math.ceil(viewportDuration * fps)}
-            fps={fps}
-            onFrameChange={onFrameChange}
             onDragStateChange={setIsPlayheadDragging}
+            zoomScale={zoomScale}
           />
         </div>
         
@@ -478,8 +475,6 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
                 hideItemsOnDrag={hideItemsOnDrag}
                 currentFrame={currentFrame}
                 fps={fps}
-                trackHeight={trackHeight}
-                timelineItemHeight={timelineItemHeight}
               />
             );
           })}
@@ -507,10 +502,6 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
           currentFrame={currentFrame}
           totalDurationInFrames={Math.ceil(viewportDuration * fps)}
           zoomScale={zoomScale}
-          isDragging={isPlayheadDragging}
-          splittingEnabled={splittingEnabled}
-          onFrameChange={onFrameChange}
-          onDragStateChange={setIsPlayheadDragging}
         />
         
         {/* Marquee Selection */}
@@ -547,7 +538,6 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
           isFloating={true}
           floatingPosition={floatingGhost.position}
           itemData={floatingGhost.itemData}
-          timelineItemHeight={timelineItemHeight}
         />,
         document.body
       )}
