@@ -164,6 +164,7 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     borderRadius: overlay.styles.borderRadius || "0px",
     boxShadow: overlay.styles.boxShadow || "none",
     border: overlay.styles.border || "none",
+    clipPath: overlay.styles.clipPath || "none",
     // Ensure transparent background when 3D effects are active to prevent white background
     backgroundColor: overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none" 
       ? "transparent" 

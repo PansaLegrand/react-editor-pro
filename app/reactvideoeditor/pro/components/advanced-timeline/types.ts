@@ -1,5 +1,5 @@
 // Timeline type definitions
-import { AspectRatio } from '../../types';
+import { AspectRatio, Overlay } from '../../types';
 
 export enum TrackItemType {
   TEXT = "text",
@@ -96,6 +96,8 @@ export interface TimelineProps {
   aspectRatio?: AspectRatio; // Current aspect ratio
   onAspectRatioChange?: (ratio: AspectRatio) => void; // Callback when aspect ratio changes
   showAspectRatioControls?: boolean; // Whether to show aspect ratio dropdown (default: false)
+  // Debug export
+  overlays?: Overlay[]; // Overlays data for debug export
 }
 
 // Timeline content area props

@@ -11,6 +11,7 @@ import {
   useTimelineShortcuts,
   useMobileDetection
 } from './hooks';
+import { useTimelineStore } from './stores';
 import { TimelineProps, TimelineRef } from './types';
 
 /**
@@ -78,12 +79,17 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
   // Aspect ratio props
   aspectRatio,
   onAspectRatioChange,
-  showAspectRatioControls = false,
+  showAspectRatioControls = true,
+  // Debug export
+  overlays = [],
 }, ref) => {
   const timelineRef = useRef<HTMLDivElement>(null);
   
   // Detect mobile devices to adjust UX behavior
   const { isMobile } = useMobileDetection();
+  
+  // Get drag state from timeline store
+  const { isDragging: timelineStoreDragging } = useTimelineStore();
   
   // On mobile devices, don't hide items during drag to maintain better UX
   const effectiveHideItemsOnDrag = isMobile ? false : hideItemsOnDrag;
@@ -124,7 +130,9 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
   } = useTimelineTracks({ 
     initialTracks, 
     autoRemoveEmptyTracks: isAutoRemoveEnabled, 
-    onTracksChange 
+    onTracksChange,
+    selectedItemIds,
+    onSelectedItemsChange
   });
 
   // Timeline history for undo/redo
@@ -133,7 +141,7 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
     redo: internalRedo,
     canUndo: internalCanUndo,
     canRedo: internalCanRedo,
-  } = useTimelineHistory(tracks, setTracks, onTracksChange);
+  } = useTimelineHistory(tracks, setTracks, onTracksChange, timelineStoreDragging);
 
   // Use parent undo/redo props if provided, otherwise use internal timeline history
   const undo = parentOnUndo || internalUndo;
@@ -355,6 +363,7 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
         aspectRatio={aspectRatio}
         onAspectRatioChange={onAspectRatioChange}
         showAspectRatioControls={showAspectRatioControls}
+        overlays={overlays}
       />
       
       {/* Tracks container */}

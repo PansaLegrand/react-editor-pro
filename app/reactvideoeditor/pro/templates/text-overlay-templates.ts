@@ -28,6 +28,7 @@ export interface TextOverlayTemplate {
     WebkitTextFillColor?: string;
     backdropFilter?: string;
     border?: string;
+    fontSizeScale?: number;
   };
 }
 

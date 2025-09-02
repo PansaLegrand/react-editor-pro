@@ -8,6 +8,94 @@ interface TimelineMarkersProps {
   zoomScale?: number;
 }
 
+// Helper function to format time properly for different durations
+const formatTime = (timeInSeconds: number, totalDuration: number): string => {
+  const hours = Math.floor(timeInSeconds / 3600);
+  const minutes = Math.floor((timeInSeconds % 3600) / 60);
+  const seconds = Math.round(timeInSeconds % 60);
+  
+  // For videos under 1 minute, show seconds only
+  if (totalDuration < 60) {
+    return `${Math.round(timeInSeconds * 10) / 10}s`;
+  }
+  
+  // For videos under 1 hour
+  if (totalDuration < 3600) {
+    // If it's exactly on a minute boundary, show just minutes
+    if (seconds === 0) {
+      return minutes === 0 ? '0s' : `${minutes}m`;
+    }
+    // If it's under 1 minute, show seconds only
+    if (minutes === 0) {
+      return `${seconds}s`;
+    }
+    // Otherwise show MM:SS format (professional standard)
+    return `${minutes}:${String(seconds).padStart(2, '0')}`;
+  }
+  
+  // For videos 1 hour or longer
+  if (hours > 0) {
+    // If it's exactly on an hour boundary
+    if (minutes === 0 && seconds === 0) {
+      return `${hours}h`;
+    }
+    // If it's on a minute boundary, use H:MM format
+    if (seconds === 0) {
+      return `${hours}:${String(minutes).padStart(2, '0')}`;
+    }
+    // Full H:MM:SS format for professional look
+    return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
+  
+  // Fallback
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+};
+
+// Industry-standard timeline intervals (in seconds)
+// These are the standard intervals used by professional video editors
+const TIMELINE_INTERVALS = [
+  0.1,    // 100ms - for frame-accurate editing
+  0.2,    // 200ms
+  0.5,    // 500ms
+  1,      // 1 second
+  2,      // 2 seconds  
+  5,      // 5 seconds
+  10,     // 10 seconds
+  15,     // 15 seconds
+  30,     // 30 seconds
+  60,     // 1 minute
+  120,    // 2 minutes
+  300,    // 5 minutes
+  600,    // 10 minutes
+  900,    // 15 minutes
+  1800,   // 30 minutes
+  3600,   // 1 hour
+];
+
+// Calculate the optimal interval based on zoom and duration
+const calculateOptimalInterval = (totalDuration: number, zoomScale: number): number => {
+  // Calculate how much time should be represented by each pixel
+  // Assuming a typical timeline width of ~1000px
+  const timelineWidthPx = 1000;
+  const timePerPixel = totalDuration / (timelineWidthPx * zoomScale);
+  
+  // We want major markers roughly every 80-120 pixels for good readability
+  const targetPixelSpacing = 100;
+  const targetTimeSpacing = timePerPixel * targetPixelSpacing;
+  
+  // Find the closest standard interval
+  let bestInterval = TIMELINE_INTERVALS[0];
+  for (const interval of TIMELINE_INTERVALS) {
+    if (interval >= targetTimeSpacing) {
+      bestInterval = interval;
+      break;
+    }
+    bestInterval = interval;
+  }
+  
+  return bestInterval;
+};
+
 export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
   totalDuration,
   onTimeClick,
@@ -150,66 +238,59 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
   const generateMarkers = () => {
     const markers = [];
     
-    // Calculate appropriate interval based on duration AND zoom level
-    // When zoomed in (higher zoomScale), show more granular markers
-    // When zoomed out (lower zoomScale), show less granular markers
-    const effectiveDuration = totalDuration / zoomScale;
+    // Get the optimal interval using industry standards
+    const interval = calculateOptimalInterval(totalDuration, zoomScale);
     
-    let interval: number;
-    if (effectiveDuration <= 5) {
-      interval = 0.5; // 0.5 second intervals for very zoomed in
-    } else if (effectiveDuration <= 10) {
-      interval = 1; // 1 second intervals
-    } else if (effectiveDuration <= 30) {
-      interval = 2; // 2 second intervals
-    } else if (effectiveDuration <= 60) {
-      interval = 5; // 5 second intervals
-    } else if (effectiveDuration <= 300) {
-      interval = 10; // 10 second intervals
-    } else if (effectiveDuration <= 1800) {
-      interval = 30; // 30 second intervals
+    // Calculate minor tick interval (usually 1/5 or 1/2 of major interval)
+    let minorInterval: number;
+    if (interval >= 60) {
+      minorInterval = interval / 5; // For minutes/hours, show 5 minor ticks
+    } else if (interval >= 10) {
+      minorInterval = interval / 5; // For 10s+, show 5 minor ticks  
+    } else if (interval >= 1) {
+      minorInterval = interval / 5; // For seconds, show 5 minor ticks
     } else {
-      interval = 60; // 1 minute intervals for longer durations
+      minorInterval = interval / 2; // For sub-second, show 2 minor ticks
     }
 
-    for (let time = 0; time <= totalDuration; time += interval) {
-      // Adjust major marker calculation based on interval
-      let majorMultiplier: number;
-      if (interval <= 0.5) {
-        majorMultiplier = 4; // Every 2 seconds when interval is 0.5s
-      } else if (interval <= 1) {
-        majorMultiplier = 5; // Every 5 seconds when interval is 1s
-      } else if (interval <= 2) {
-        majorMultiplier = 5; // Every 10 seconds when interval is 2s
-      } else if (interval <= 5) {
-        majorMultiplier = 2; // Every 10 seconds when interval is 5s
-      } else if (interval <= 10) {
-        majorMultiplier = 3; // Every 30 seconds when interval is 10s
-      } else {
-        majorMultiplier = 2; // Every 60 seconds when interval is 30s or 60s
+    // Generate minor ticks first
+    for (let time = 0; time <= totalDuration; time += minorInterval) {
+      const isMajor = Math.abs(time % interval) < 0.001; // Account for floating point precision
+      const positionPercentage = (time / totalDuration) * 100;
+
+      if (!isMajor) {
+        markers.push(
+          <div
+            key={`minor-${time}`}
+            className="absolute"
+            style={{
+              left: `${positionPercentage}%`,
+              transform: 'translateX(-50%)',
+            }}
+          >
+            <div className="w-px bg-gray-400 dark:bg-gray-400 h-1.5 opacity-60" />
+          </div>
+        );
       }
-      
-      const isMajor = time % (interval * majorMultiplier) === 0 || time === 0;
-      const shouldShowLabel = isMajor;
+    }
+
+    // Generate major ticks with labels
+    for (let time = 0; time <= totalDuration; time += interval) {
       const positionPercentage = (time / totalDuration) * 100;
 
       markers.push(
         <div
-          key={time}
+          key={`major-${time}`}
           className="absolute flex flex-col items-center"
           style={{
             left: `${positionPercentage}%`,
             transform: 'translateX(-50%)',
           }}
         >
-          <div
-            className={`w-px bg-[var(--timeline-tick)] ${isMajor ? 'h-3' : 'h-2'} ${time > totalDuration ? 'opacity-30' : ''}`}
-          />
-          {shouldShowLabel && (
-            <span className={`text-xs mt-1 select-none whitespace-nowrap ${time > totalDuration ? 'text-text-disabled opacity-60' : 'text-text-secondary'}`}>
-              {time < 60 ? `${Math.round(time * 10) / 10}s` : `${Math.floor(time / 60)}:${String(Math.round(time % 60)).padStart(2, '0')}`}
-            </span>
-          )}
+          <div className="w-px bg-gray-400 dark:bg-gray-400 h-3" />
+          <span className="text-xs mt-1 select-none whitespace-nowrap text-text-secondary">
+            {formatTime(time, totalDuration)}
+          </span>
         </div>
       );
     }
@@ -219,7 +300,7 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
 
   return (
     <div
-      className="relative bg-surface-elevated/95 border-b border-border cursor-pointer w-full"
+      className="relative bg-surface-elevated/95 border-b border-border cursor-pointer w-full timeline-markers-container"
       style={{ 
         height: `${TIMELINE_CONSTANTS.MARKERS_HEIGHT}px`,
         minWidth: zoomScale >= 1.0 ? "100%" : "auto"

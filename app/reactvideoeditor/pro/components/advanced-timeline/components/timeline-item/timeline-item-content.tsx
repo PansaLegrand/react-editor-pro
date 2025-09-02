@@ -65,8 +65,8 @@ export const TimelineItemContent: React.FC<TimelineItemContentProps> = ({
   const videoContentStart = type === TrackItemType.VIDEO 
     ? (mediaStart !== undefined 
         ? mediaStart 
-        : (data?.startFromVideo !== undefined 
-            ? data.startFromVideo 
+        : (data?.videoStartTime !== undefined 
+            ? data.videoStartTime 
             : 0)) // Default to start of video if no content timing specified
     : 0;
     

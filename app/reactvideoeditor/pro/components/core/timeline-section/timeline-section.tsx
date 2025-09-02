@@ -7,8 +7,8 @@ import { useEditorContext } from '../../../contexts/editor-context';
 
 import { useTimelineTransforms } from './hooks/use-timeline-transforms';
 import { useTimelineHandlers } from './hooks/use-timeline-handlers';
-import { Overlay } from '../../../types';
-import { FPS } from '@/app/constants';
+import { Overlay, TextOverlay, CaptionOverlay, OverlayType } from '../../../types';
+import { FPS } from '../../../../../constants';
 import { useEditorSidebar } from '../../../contexts/sidebar-context';
 
 interface TimelineSectionProps {
@@ -93,17 +93,43 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
       const hasChanged = overlays.length !== lastProcessedOverlaysRef.current.length ||
         overlays.some((overlay, index) => {
           const lastOverlay = lastProcessedOverlaysRef.current[index];
-          return !lastOverlay || 
-            overlay.id !== lastOverlay.id ||
-            overlay.from !== lastOverlay.from ||
-            overlay.durationInFrames !== lastOverlay.durationInFrames ||
-            overlay.row !== lastOverlay.row ||
-            overlay.type !== lastOverlay.type ||
-            overlay.width !== lastOverlay.width ||
-            overlay.height !== lastOverlay.height ||
-            overlay.left !== lastOverlay.left ||
-            overlay.top !== lastOverlay.top ||
-            overlay.isDragging !== lastOverlay.isDragging;
+          if (!lastOverlay) return true;
+          
+          // Check basic properties
+          if (overlay.id !== lastOverlay.id ||
+              overlay.from !== lastOverlay.from ||
+              overlay.durationInFrames !== lastOverlay.durationInFrames ||
+              overlay.row !== lastOverlay.row ||
+              overlay.type !== lastOverlay.type ||
+              overlay.width !== lastOverlay.width ||
+              overlay.height !== lastOverlay.height ||
+              overlay.left !== lastOverlay.left ||
+              overlay.top !== lastOverlay.top ||
+              overlay.isDragging !== lastOverlay.isDragging) {
+            return true;
+          }
+          
+          // Check text overlay specific properties
+          if (overlay.type === OverlayType.TEXT) {
+            const textOverlay = overlay as TextOverlay;
+            const lastTextOverlay = lastOverlay as TextOverlay;
+            if (textOverlay.content !== lastTextOverlay.content ||
+                JSON.stringify(textOverlay.styles || {}) !== JSON.stringify(lastTextOverlay.styles || {})) {
+              return true;
+            }
+          }
+          
+          // Check caption overlay specific properties
+          if (overlay.type === OverlayType.CAPTION) {
+            const captionOverlay = overlay as CaptionOverlay;
+            const lastCaptionOverlay = lastOverlay as CaptionOverlay;
+            if (JSON.stringify(captionOverlay.styles || {}) !== JSON.stringify(lastCaptionOverlay.styles || {}) ||
+                JSON.stringify(captionOverlay.captions || []) !== JSON.stringify(lastCaptionOverlay.captions || [])) {
+              return true;
+            }
+          }
+          
+          return false;
         });
       
       if (hasChanged) {
@@ -157,7 +183,8 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
         showUndoRedoControls={true}
         aspectRatio={aspectRatio}
         onAspectRatioChange={setAspectRatio}
-        showAspectRatioControls={false}
+        showAspectRatioControls={true}
+        overlays={overlays}
       />
   );
 }; 

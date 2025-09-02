@@ -77,8 +77,16 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
   showIconTitles = true,
 }) => {
   const { activePanel, setActivePanel, setIsOpen } = useEditorSidebar();
-  const { setSelectedOverlayId, selectedOverlayId } = useEditorContext();
+  const { setSelectedOverlayId, selectedOverlayId, overlays } = useEditorContext();
 
+  // Get the selected overlay to check its type
+  const selectedOverlay = selectedOverlayId !== null 
+    ? overlays.find(overlay => overlay.id === selectedOverlayId) 
+    : null;
+
+  // Only show back button if there's a selected overlay AND it matches the active panel type
+  const shouldShowBackButton = selectedOverlay && selectedOverlay.type === activePanel;
+  
   const getPanelTitle = (type: OverlayType): string => {
     switch (type) {
       case OverlayType.VIDEO:
@@ -290,7 +298,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
               <h3 className="text-base font-base text-sidebar-foreground">
                 {activePanel ? getPanelTitle(activePanel) : ""} 
               </h3>
-              {selectedOverlayId !== null && (
+              {shouldShowBackButton && (
                 <Button
                   variant="ghost"
                   size="icon"

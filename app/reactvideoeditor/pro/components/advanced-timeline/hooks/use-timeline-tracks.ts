@@ -9,6 +9,8 @@ export interface UseTimelineTracksProps {
   initialTracks: TimelineTrack[];
   autoRemoveEmptyTracks: boolean;
   onTracksChange?: (tracks: TimelineTrack[]) => void;
+  selectedItemIds?: string[]; // Currently selected item IDs
+  onSelectedItemsChange?: (itemIds: string[]) => void; // Callback when selection changes
 }
 
 export interface UseTimelineTracksReturn {
@@ -41,7 +43,9 @@ export interface UseTimelineTracksReturn {
 export const useTimelineTracks = ({ 
   initialTracks, 
   autoRemoveEmptyTracks, 
-  onTracksChange 
+  onTracksChange,
+  selectedItemIds = [],
+  onSelectedItemsChange
 }: UseTimelineTracksProps): UseTimelineTracksReturn => {
   const [tracks, setTracks] = useState<TimelineTrack[]>(initialTracks);
   const [isAutoRemoveEnabled, setIsAutoRemoveEnabled] = useState<boolean>(autoRemoveEmptyTracks);
@@ -509,9 +513,36 @@ export const useTimelineTracks = ({
     });
   }, [onTracksChange]);
 
+  // Helper method to clear selection for items in a deleted track
+  const clearSelectionForDeletedTrack = useCallback((trackToDelete: TimelineTrack) => {
+    if (!trackToDelete || selectedItemIds.length === 0 || !onSelectedItemsChange) {
+      return;
+    }
+    const itemsInDeletedTrack = trackToDelete.items.map(item => item.id);
+    const selectedItemsInDeletedTrack = selectedItemIds.filter(itemId => 
+      itemsInDeletedTrack.includes(itemId)
+    );
+    
+    // If any selected items are in the deleted track, clear them from selection
+    if (selectedItemsInDeletedTrack.length > 0) {
+      const remainingSelectedItems = selectedItemIds.filter(itemId => 
+        !itemsInDeletedTrack.includes(itemId)
+      );
+      onSelectedItemsChange(remainingSelectedItems);
+    }
+  }, [selectedItemIds, onSelectedItemsChange]);
+
   // Track deletion
   const handleTrackDelete = useCallback((trackId: string) => {
     setTracks(prev => {
+      // Find the track being deleted to check if it contains selected items
+      const trackToDelete = prev.find(t => t.id === trackId);
+      
+      // Clear selection for any items in the track being deleted
+      if (trackToDelete) {
+        clearSelectionForDeletedTrack(trackToDelete);
+      }
+      
       const newTracks = prev.filter(t => t.id !== trackId);
       
       // Apply auto-remove empty tracks logic (but always keep at least one track)
@@ -527,7 +558,7 @@ export const useTimelineTracks = ({
       onTracksChange?.(updatedTracks);
       return updatedTracks;
     });
-  }, [onTracksChange, removeEmptyTracks]);
+  }, [onTracksChange, removeEmptyTracks, clearSelectionForDeletedTrack]);
 
   // Toggle magnetic (magic) on a track
   const handleToggleMagnetic = useCallback((trackId: string) => {

@@ -114,7 +114,6 @@ export const Main: React.FC<MainProps> = ({
       <SortedOutlines
         selectedOverlayId={selectedOverlayId}
         overlays={overlays}
-        setSelectedOverlayId={setSelectedOverlayId}
         changeOverlay={changeOverlay}
         alignmentGuides={alignmentGuides}
       />

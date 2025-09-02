@@ -9,7 +9,7 @@ import { animationTemplates, getAnimationKey } from "../../../adaptors/default-a
 import { toAbsoluteUrl } from "../../general/url-helper";
 import { useEffect } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
-import { FPS } from "@/app/constants";
+import { FPS } from "../../../../../constants";
 
 /**
  * Interface defining the props for the VideoLayerContent component
@@ -134,6 +134,7 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
     filter: overlay.styles.filter || "none",
     boxShadow: overlay.styles.boxShadow || "none",
     border: overlay.styles.border || "none",
+    clipPath: overlay.styles.clipPath || "none",
     ...(isExitPhase ? exitAnimation : enterAnimation),
   };
 

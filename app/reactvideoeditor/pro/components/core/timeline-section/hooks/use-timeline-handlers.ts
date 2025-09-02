@@ -1,7 +1,7 @@
 import React from 'react';
 import { Overlay, OverlayType } from '../../../../types';
 import { TimelineTrack } from '../../../advanced-timeline/types';
-import { FPS } from '@/app/constants';
+import { FPS } from '../../../../../../constants';
 import { useTimelineTransforms } from './use-timeline-transforms';
 
 interface UseTimelineHandlersProps {
@@ -47,10 +47,10 @@ export const useTimelineHandlers = ({
     const newOverlays = transformTracksToOverlays(newTracks);
     setOverlays(newOverlays);
     
-    // Reset flag after a short delay to allow React to process the updates
+    // Reset flag after a longer delay to prevent race conditions with debounced text panel updates
     setTimeout(() => {
       isUpdatingFromTimelineRef.current = false;
-    }, 0);
+    }, 500); // Increased from 0 to 500ms to account for debounced updates
   }, [setOverlays, transformTracksToOverlays]);
 
   // Handler for frame changes from timeline

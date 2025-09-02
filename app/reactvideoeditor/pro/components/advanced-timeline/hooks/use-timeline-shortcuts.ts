@@ -15,7 +15,7 @@ interface UseTimelineShortcutsProps {
  * A custom hook that sets up keyboard shortcuts for timeline controls
  *
  * Keyboard shortcuts:
- * - Alt + Space: Play/Pause
+ * - Space: Play/Pause
  * - Cmd/Ctrl + Z: Undo
  * - Cmd/Ctrl + Shift + Z or Cmd/Ctrl + Y: Redo
  * - Alt + Plus/=: Zoom in
@@ -40,12 +40,22 @@ export const useTimelineShortcuts = ({
   setZoomScale,
 }: UseTimelineShortcutsProps) => {
   useHotkeys(
-    "alt+space",
+    "space",
     (e) => {
+      // Don't trigger if user is typing in a form element
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.isContentEditable ||
+        target.closest('[contenteditable="true"]')
+      ) {
+        return;
+      }
+      
       e.preventDefault();
       handlePlayPause();
-    },
-    { enableOnFormTags: true }
+    }
   );
 
   useHotkeys("meta+z, ctrl+z", (e) => {

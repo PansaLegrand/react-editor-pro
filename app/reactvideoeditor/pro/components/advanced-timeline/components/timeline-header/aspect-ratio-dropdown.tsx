@@ -88,7 +88,7 @@ export const AspectRatioDropdown: React.FC<AspectRatioDropdownProps> = ({
             {currentOption && (
               <>
                 <currentOption.icon className={`h-3.5 w-3.5 ${currentOption.color}`} />
-                <span className="font-light text-xs">{currentOption.label}</span>
+                <span className="ext-text-primary font-light text-xs">{currentOption.label}</span>
               </>
             )}
           </div>

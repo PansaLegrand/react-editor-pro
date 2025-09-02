@@ -2,6 +2,7 @@ import React from "react";
 import { ImageOverlay } from "../../../types";
 import { AnimationSettings } from "../../shared/animation/animation-settings";
 import { VisualLayoutSettings } from "../../shared/visual-layout/visual-layout-settings";
+import { CropControls } from "../shared/crop-controls";
 
 /**
  * Props for the ImageSettingsPanel component
@@ -67,6 +68,17 @@ export const ImageSettingsPanel: React.FC<ImageSettingsPanelProps> = ({
 
   return (
     <div className="space-y-2">
+      {/* Crop Controls */}
+      <CropControls
+        cropEnabled={localOverlay.styles.cropEnabled}
+        cropX={localOverlay.styles.cropX}
+        cropY={localOverlay.styles.cropY}
+        cropWidth={localOverlay.styles.cropWidth}
+        cropHeight={localOverlay.styles.cropHeight}
+        clipPath={localOverlay.styles.clipPath}
+        onStyleChange={handleStyleChange}
+      />
+      
       <AnimationSettings
         selectedEnterAnimation={localOverlay.styles.animation?.enter || "none"}
         selectedExitAnimation={localOverlay.styles.animation?.exit || "none"}

@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "../../ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
+import { Slider } from "../../ui/slider";
 import ColorPicker from "react-best-gradient-color-picker";
 
 /**
@@ -22,6 +23,21 @@ const fonts = [
   { value: "font-retro", label: "VT323" },
   { value: "font-league-spartan", label: "League Spartan" },
   { value: "font-bungee-inline", label: "Bungee Inline" },
+];
+
+/**
+ * Font weight options
+ */
+const fontWeights = [
+  { value: "100", label: "Thin" },
+  { value: "200", label: "Extra Light" },
+  { value: "300", label: "Light" },
+  { value: "400", label: "Regular" },
+  { value: "500", label: "Medium" },
+  { value: "600", label: "Semi Bold" },
+  { value: "700", label: "Bold" },
+  { value: "800", label: "Extra Bold" },
+  { value: "900", label: "Black" },
 ];
 
 /**
@@ -74,37 +90,85 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
   localOverlay,
   handleStyleChange,
 }) => {
+
   return (
     <div className="space-y-2">
       {/* Typography Settings */}
-      <div className="space-y-2 rounded-md bg-sidebar p-2.5 border">
-        <div className="space-y-2">
-          <label className="text-xs text-muted-foreground/50">
-            Font Family
-          </label>
-          <Select
-            value={normalizeFontFamily(localOverlay.styles.fontFamily)}
-            onValueChange={(value) => handleStyleChange("fontFamily", value)}
-          >
-            <SelectTrigger className="w-full text-xs">
-              <SelectValue placeholder="Select a font" />
-            </SelectTrigger>
-            <SelectContent>
-              {fonts.map((font) => (
-                <SelectItem
-                  key={font.value}
-                  value={font.value}
-                  className={`${font.value} text-xs`}
-                >
-                  {font.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <div className="space-y-4 rounded-md bg-sidebar p-2.5 border">
+        <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-2">
+            <label className="text-xs text-muted-foreground/50">
+              Font Family
+            </label>
+            <Select
+              value={normalizeFontFamily(localOverlay.styles.fontFamily)}
+              onValueChange={(value) => handleStyleChange("fontFamily", value)}
+            >
+              <SelectTrigger className="w-full text-xs">
+                <SelectValue placeholder="Select a font" />
+              </SelectTrigger>
+              <SelectContent>
+                {fonts.map((font) => (
+                  <SelectItem
+                    key={font.value}
+                    value={font.value}
+                    className={`${font.value} text-xs`}
+                  >
+                    {font.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs text-muted-foreground/50">
+              Font Weight
+            </label>
+            <Select
+              value={localOverlay.styles.fontWeight || "400"}
+              onValueChange={(value) => handleStyleChange("fontWeight", value)}
+            >
+              <SelectTrigger className="w-full text-xs">
+                <SelectValue placeholder="Select weight" />
+              </SelectTrigger>
+              <SelectContent>
+                {fontWeights.map((weight) => (
+                  <SelectItem
+                    key={weight.value}
+                    value={weight.value}
+                    className="text-xs"
+                    style={{ fontWeight: weight.value }}
+                  >
+                    {weight.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="text-xs text-muted-foreground/50">
+              Font Size
+            </label>
+            <span className="text-xs text-muted-foreground">
+              {Math.round((localOverlay.styles.fontSizeScale || 1) * 100)}%
+            </span>
+          </div>
+          <Slider
+            value={[localOverlay.styles.fontSizeScale || 1]}
+            onValueChange={(value) => handleStyleChange("fontSizeScale", value[0])}
+            min={0.3}
+            max={3}
+            step={0.1}
+            className="w-full"
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <div className="space-y-2">
+          <div className="space-y-4">
             <label className="text-xs text-muted-foreground/50">Alignment</label>
             <ToggleGroup
               type="single"

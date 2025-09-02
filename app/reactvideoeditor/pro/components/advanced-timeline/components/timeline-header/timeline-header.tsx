@@ -7,6 +7,7 @@ import { SplitAtSelectionButton } from './split-at-selection-button';
 import { UndoRedoControls } from './undo-redo-controls';
 import { AspectRatioDropdown } from './aspect-ratio-dropdown';
 import { AspectRatio } from '../../../../types';
+import { Overlay } from '../../../../types';
 
 interface TimelineHeaderProps {
   totalDuration: number;
@@ -43,6 +44,8 @@ interface TimelineHeaderProps {
   aspectRatio?: AspectRatio;
   onAspectRatioChange?: (ratio: AspectRatio) => void;
   showAspectRatioControls?: boolean;
+  // Debug export
+  overlays?: Overlay[];
 }
 
 export const TimelineHeader: React.FC<TimelineHeaderProps> = ({
@@ -70,12 +73,46 @@ export const TimelineHeader: React.FC<TimelineHeaderProps> = ({
   onRedo,
   aspectRatio = "16:9",
   onAspectRatioChange,
-  showAspectRatioControls = false,
+  showAspectRatioControls = true,
+  // overlays = [],
 }) => {
   const formatTime = (timeInSeconds: number) => {
     const date = addSeconds(new Date(0), timeInSeconds);
     return format(date, 'm:ss.SS');
   };
+
+  // Debug export function
+  // const exportOverlaysAsTemplate = () => {
+  //   const template = {
+  //     id: `debug-export-${Date.now()}`,
+  //     name: "Debug Export",
+  //     description: "Debug export of current overlays",
+  //     createdAt: new Date().toISOString(),
+  //     updatedAt: new Date().toISOString(),
+  //     createdBy: {
+  //       id: "debug-user",
+  //       name: "Debug User"
+  //     },
+  //     category: "Debug",
+  //     tags: ["debug", "export"],
+  //     duration: totalDuration,
+  //     aspectRatio: aspectRatio,
+  //     overlays: overlays
+  //   };
+
+  //   // Create and download JSON file
+  //   const dataStr = JSON.stringify(template, null, 2);
+  //   const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+  //   const exportFileDefaultName = `debug-overlays-${Date.now()}.json`;
+    
+  //   const linkElement = document.createElement('a');
+  //   linkElement.setAttribute('href', dataUri);
+  //   linkElement.setAttribute('download', exportFileDefaultName);
+  //   linkElement.click();
+
+  //   // Also log to console for easy copying
+  //   console.log('Exported overlays:', template);
+  // };
 
   return (
     <div className="flex justify-between items-center border border-border bg-surface-elevated/95 px-3 py-2.5">
@@ -106,6 +143,17 @@ export const TimelineHeader: React.FC<TimelineHeaderProps> = ({
             selectedItemsCount={selectedItemsCount}
           />
         )}
+
+        {/* Debug Export Button - Comment out this section to hide */}
+        {/* {true && (
+          <button
+            onClick={exportOverlaysAsTemplate}
+            className="px-3 py-1.5 text-xs bg-orange-500 hover:bg-orange-600 text-white rounded-md font-medium transition-colors"
+            title="Export overlays as JSON template (Debug)"
+          >
+            Debug Export
+          </button>
+        )} */}
       </div>
 
       {/* Center section: Playback controls */}

@@ -9,6 +9,7 @@ import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
 import { SoundDetails } from "./sound-details";
 import { UnifiedTabs } from "../shared/unified-tabs";
 import SoundCard, { AudioWithSource } from "./sound-card";
+import { getSrcDuration } from "../../../hooks/use-src-duration";
 
 
 
@@ -147,7 +148,7 @@ const SoundsOverlayPanel: React.FC = () => {
    *
    * @param {AudioWithSource} sound - The audio track to add to the timeline
    */
-  const handleAddToTimeline = (sound: AudioWithSource) => {
+  const handleAddToTimeline = async (sound: AudioWithSource) => {
     // Check if the sound has a valid URL
     if (!sound.file || sound.file.trim() === '') {
       console.error('Cannot add sound to timeline: No URL provided for sound', sound.title);
@@ -163,6 +164,20 @@ const SoundsOverlayPanel: React.FC = () => {
       'bottom'
     );
 
+    // Get actual audio duration using media-parser
+    let durationInFrames = sound.duration * 30; // fallback to existing calculation
+    let mediaSrcDuration: number | undefined;
+    
+    try {
+      const result = await getSrcDuration(sound.file);
+      durationInFrames = result.durationInFrames;
+      mediaSrcDuration = result.durationInSeconds;
+    } catch (error) {
+      console.warn("Failed to get audio duration, using fallback:", error);
+      // Use the duration from the sound object as fallback
+      mediaSrcDuration = sound.duration;
+    }
+
     // Create the sound overlay configuration without an ID (will be generated)
     const newSoundOverlay = {
       type: OverlayType.SOUND,
@@ -177,7 +192,8 @@ const SoundsOverlayPanel: React.FC = () => {
       height: 100,
       rotation: 0,
       isDragging: false,
-      durationInFrames: sound.duration * 30, // 30fps
+      durationInFrames,
+      mediaSrcDuration,
       styles: {
         opacity: 1,
       },

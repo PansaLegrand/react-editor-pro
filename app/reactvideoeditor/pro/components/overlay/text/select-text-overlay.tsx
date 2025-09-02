@@ -43,8 +43,8 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
     const newOverlay: Omit<TextOverlay, "id"> = {
       left: 100,
       top: 100,
-      width: 300,
-      height: 50,
+      width: 500,
+      height: 180,
       durationInFrames: 90,
       from,
       row,
@@ -54,11 +54,12 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
       content: option.content ?? "Testing",
       styles: {
         ...option.styles,
-        fontSize: "3rem",
+        // Remove hardcoded fontSize to let dynamic calculation work
         opacity: 1,
         zIndex: 1,
         transform: "none",
         textAlign: option.styles.textAlign as "left" | "center" | "right",
+        fontSizeScale: 1, // Default scale factor
       },
     };
 

@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 import { DefaultSidebar } from "./shared/default-sidebar";
 import { SidebarInset } from "./ui/sidebar";
 import { Editor } from "./core/editor";
+import { VideoPlayer } from "./core/video-player";
 import { AutosaveStatus } from "./autosave/autosave-status";
 import { OverlayType } from "../types";
 import { CustomTheme } from "../hooks/use-extended-theme-switcher";
 import { ReactVideoEditorProvider, ReactVideoEditorProviderProps } from "./providers/react-video-editor-provider";
+import { PlayerRef } from "@remotion/player";
 
 export interface ReactVideoEditorProps extends Omit<ReactVideoEditorProviderProps, 'children'> {
   showSidebar?: boolean;
@@ -33,6 +35,8 @@ export interface ReactVideoEditorProps extends Omit<ReactVideoEditorProviderProp
   hideThemeToggle?: boolean | undefined;
   /** Default theme to use when theme toggle is hidden */
   defaultTheme?: string | undefined;
+  /** Whether to render in player-only mode (no editor UI) */
+  isPlayerOnly?: boolean;
 }
 
 export const ReactVideoEditor: React.FC<ReactVideoEditorProps> = ({
@@ -52,10 +56,12 @@ export const ReactVideoEditor: React.FC<ReactVideoEditorProps> = ({
   defaultTheme = 'dark',
   onSaving,
   onSaved,
+  isPlayerOnly = false,
   ...providerProps
 }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaveTime, setLastSaveTime] = useState<number | null>(null);
+  const playerRef = useRef<PlayerRef>(null);
 
   const handleSaving = (saving: boolean) => {
     setIsSaving(saving);
@@ -67,31 +73,72 @@ export const ReactVideoEditor: React.FC<ReactVideoEditorProps> = ({
     onSaved?.(timestamp);
   };
 
+  // Set up mobile viewport height handling for player-only mode
+  useEffect(() => {
+    if (!isPlayerOnly) return;
+    
+    const handleResize = () => {
+      // Set CSS custom property for viewport height to use instead of h-screen
+      const vh = window.innerHeight * 0.01;
+      document.documentElement.style.setProperty("--vh", `${vh}px`);
+    };
+
+    // Initial call
+    handleResize();
+
+    // Handle orientation changes and resizes
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", () => {
+      setTimeout(handleResize, 100); // Small delay for mobile browsers
+    });
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleResize);
+    };
+  }, [isPlayerOnly]);
+
   return (
     <ReactVideoEditorProvider
       {...providerProps}
       onSaving={handleSaving}
       onSaved={handleSaved}
+      playerRef={playerRef}
     >
-      {showSidebar && (customSidebar || <DefaultSidebar logo={sidebarLogo} footerText={sidebarFooterText || "RVE"} disabledPanels={disabledPanels || []} showIconTitles={showIconTitles} />)}
-      <SidebarInset className={className}>
-        <Editor 
-          availableThemes={availableThemes}
-          selectedTheme={selectedTheme}
-          onThemeChange={onThemeChange}
-          showDefaultThemes={showDefaultThemes}
-          hideThemeToggle={hideThemeToggle}
-          defaultTheme={defaultTheme}
-        />
-      </SidebarInset>
+      {isPlayerOnly ? (
+        // Player-only mode: Simple fullscreen video player
+        <div 
+          className="w-full bg-black flex items-center justify-center"
+          style={{
+            height: "calc(var(--vh, 1vh) * 100)",
+            maxHeight: "-webkit-fill-available" /* Safari fix */,
+          }}
+        >
+          <VideoPlayer playerRef={playerRef} isPlayerOnly={true} />
+        </div>
+      ) : (
+        // Editor mode: Full editor interface with sidebar
+        <>
+          {showSidebar && (customSidebar || <DefaultSidebar logo={sidebarLogo} footerText={sidebarFooterText || "RVE"} disabledPanels={disabledPanels || []} showIconTitles={showIconTitles} />)}
+          <SidebarInset className={className}>
+            <Editor 
+              availableThemes={availableThemes}
+              selectedTheme={selectedTheme}
+              onThemeChange={onThemeChange}
+              showDefaultThemes={showDefaultThemes}
+              hideThemeToggle={hideThemeToggle}
+              defaultTheme={defaultTheme}
+            />
+          </SidebarInset>
 
-      {showAutosaveStatus && (
-        <AutosaveStatus
-          isSaving={isSaving}
-          lastSaveTime={lastSaveTime}
-        />
+          {showAutosaveStatus && (
+            <AutosaveStatus
+              isSaving={isSaving}
+              lastSaveTime={lastSaveTime}
+            />
+          )}
+        </>
       )}
-      
     </ReactVideoEditorProvider>
   );
 }; 

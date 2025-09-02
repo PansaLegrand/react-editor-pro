@@ -6,11 +6,11 @@ import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { Separator } from "../ui/separator";
 import { SaveHistory } from "./save-history";
-import { TimelineHeightSettings } from "./timeline-height-settings";
 
 /**
  * Settings Panel Component
  *
+ * 
  * A panel that provides settings for the React Video Editor.
  * Currently includes:
  * 1. Background color setting for the video canvas
@@ -106,9 +106,9 @@ export const SettingsPanel: React.FC = () => {
       <Separator />
 
       {/* Timeline Height Settings */}
-      <TimelineHeightSettings />
+      {/* <TimelineHeightSettings /> */}
 
-      <Separator />
+      {/* <Separator /> */}
 
       {/* Save History Section */}
       <SaveHistory />

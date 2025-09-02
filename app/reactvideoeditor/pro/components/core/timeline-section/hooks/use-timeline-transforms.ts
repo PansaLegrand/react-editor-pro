@@ -1,7 +1,7 @@
 import React from 'react';
 import { Overlay, OverlayType } from '../../../../types';
 import { TimelineTrack, TimelineItem } from '../../../advanced-timeline/types';
-import { FPS } from '@/app/constants';
+import { FPS } from '../../../../../../constants';
 
 /**
  * Hook to handle data transformation between overlays and timeline tracks
@@ -46,8 +46,7 @@ export const useTimelineTransforms = () => {
         // Add media timing properties for video overlays
         if (overlay.type === OverlayType.VIDEO) {
           const videoOverlay = overlay as any;
-          const videoStartTimeFrames = typeof videoOverlay.videoStartTime === 'number' ? videoOverlay.videoStartTime : 0;
-          const videoStartTimeSeconds = videoStartTimeFrames / FPS; // Convert frames to seconds for timeline
+          const videoStartTimeSeconds = typeof videoOverlay.videoStartTime === 'number' ? videoOverlay.videoStartTime : 0;
           
           return {
             ...baseItem,
@@ -62,8 +61,7 @@ export const useTimelineTransforms = () => {
         // Add media timing properties for audio overlays  
         if (overlay.type === OverlayType.SOUND) {
           const audioOverlay = overlay as any;
-          const audioStartTimeFrames = typeof audioOverlay.startFromSound === 'number' ? audioOverlay.startFromSound : 0;
-          const audioStartTimeSeconds = audioStartTimeFrames / FPS; // Convert frames to seconds for timeline
+          const audioStartTimeSeconds = typeof audioOverlay.startFromSound === 'number' ? audioOverlay.startFromSound : 0;
           
           return {
             ...baseItem,
@@ -123,8 +121,8 @@ export const useTimelineTransforms = () => {
 
           // Update media timing properties based on timeline item's mediaStart
           if (originalOverlay.type === OverlayType.VIDEO && item.mediaStart !== undefined) {
-            // Convert mediaStart from seconds back to frames for videoStartTime
-            (updatedOverlay as any).videoStartTime = Math.round(item.mediaStart * FPS);
+            // Keep mediaStart in seconds for videoStartTime (video-layer-content.tsx expects seconds)
+            (updatedOverlay as any).videoStartTime = item.mediaStart;
           } else if (originalOverlay.type === OverlayType.SOUND && item.mediaStart !== undefined) {
             // Convert mediaStart from seconds back to frames for startFromSound
             (updatedOverlay as any).startFromSound = Math.round(item.mediaStart * FPS);

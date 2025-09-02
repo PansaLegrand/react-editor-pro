@@ -53,6 +53,9 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
           <DropdownMenuContent
             className="min-w-[100px] bg-[var(--surface-elevated)] border border-[var(--border)]"
             align="center"
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+            }}
           >
             {[0.25, 0.5, 1, 1.5, 2].map((speed) => (
               <DropdownMenuItem
@@ -98,11 +101,8 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
           >
             <div className="flex items-center gap-1">
               <span className="text-foreground">
-                {isPlaying ? "Pause" : "Play"}
+                {isPlaying ? "Pause Video" : "Play Video"}
               </span>
-              <kbd className="px-1 py-0.5 text-[10px] font-mono bg-muted text-muted-foreground border-border rounded-md">
-                ⌥ Space
-              </kbd>
             </div>
           </TooltipContent>
         </Tooltip>
