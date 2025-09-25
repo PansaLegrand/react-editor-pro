@@ -2,8 +2,6 @@
 
 import React from 'react';
 
-
-
 import { HttpRenderer } from './reactvideoeditor/pro/utils/http-renderer';
 import { ReactVideoEditor } from './reactvideoeditor/pro/components/react-video-editor';
 import { createPexelsVideoAdaptor } from './reactvideoeditor/pro/adaptors/pexels-video-adaptor';

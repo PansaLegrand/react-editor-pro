@@ -1,7 +1,7 @@
 import React from 'react';
 import {  LetterText, Type } from 'lucide-react';
 import { TimelineItemLabel } from './timeline-item-label';
-import { useTimeline } from '../../../../../contexts/timeline-context';
+import useZoomStore from '../../../stores/use-zoom-store';
 import { Caption } from '../../../../../types';
 import { BaseItemContentProps } from '../timeline-item-content-factory';
 
@@ -32,7 +32,8 @@ export const CaptionItemContent: React.FC<CaptionItemContentProps> = ({
   currentFrame,
   fps = 30,
 }) => {
-  const { zoomScale } = useTimeline();
+  const { zoomState } = useZoomStore();
+  const zoomScale = zoomState.scale;
   
   // Calculate duration and frame information
   const durationInSeconds = end - start;

@@ -3,7 +3,6 @@ import { SidebarProvider as UISidebarProvider } from "../ui/sidebar";
 import { EditorProvider } from "./editor-provider";
 import { RendererProvider } from "../../contexts/renderer-context";
 import { LocalMediaProvider } from "../../contexts/local-media-context";
-import { TimelineProvider } from "../../contexts/timeline-context";
 import { SidebarProvider as EditorSidebarProvider } from "../../contexts/sidebar-context";
 import { MediaAdaptorProvider } from "../../contexts/media-adaptor-context";
 import { ThemeProvider } from "../../contexts/theme-context";
@@ -164,11 +163,9 @@ export const ReactVideoEditorProvider: React.FC<ReactVideoEditorProviderProps> =
               videoHeight={videoHeight}
             >
                 <LocalMediaProvider>
-                    <TimelineProvider>
                       <EditorSidebarProvider>
                         {children}
                       </EditorSidebarProvider>
-                    </TimelineProvider>
                 </LocalMediaProvider>
             </EditorProvider>
           </ThemeProvider>
