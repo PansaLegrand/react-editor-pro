@@ -2,9 +2,7 @@ import React from "react";
 import { SidebarProvider as UISidebarProvider } from "../ui/sidebar";
 import { EditorProvider } from "./editor-provider";
 import { RendererProvider } from "../../contexts/renderer-context";
-import { AssetLoadingProvider } from "../../contexts/asset-loading-context";
 import { LocalMediaProvider } from "../../contexts/local-media-context";
-import { KeyframeProvider } from "../../contexts/keyframe-context";
 import { TimelineProvider } from "../../contexts/timeline-context";
 import { SidebarProvider as EditorSidebarProvider } from "../../contexts/sidebar-context";
 import { MediaAdaptorProvider } from "../../contexts/media-adaptor-context";
@@ -165,17 +163,13 @@ export const ReactVideoEditorProvider: React.FC<ReactVideoEditorProviderProps> =
               videoWidth={videoWidth}
               videoHeight={videoHeight}
             >
-              <AssetLoadingProvider>
                 <LocalMediaProvider>
-                  <KeyframeProvider>
                     <TimelineProvider>
                       <EditorSidebarProvider>
                         {children}
                       </EditorSidebarProvider>
                     </TimelineProvider>
-                  </KeyframeProvider>
                 </LocalMediaProvider>
-              </AssetLoadingProvider>
             </EditorProvider>
           </ThemeProvider>
         </MediaAdaptorProvider>
