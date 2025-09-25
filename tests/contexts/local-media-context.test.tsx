@@ -3,30 +3,23 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import {
   LocalMediaProvider,
   useLocalMedia,
-} from "@/components/editor/version-7.0.0/contexts/local-media-context";
-import {
-  getUserMediaItems,
-  deleteMediaItem,
-  clearUserMedia,
-} from "@/components/editor/version-7.0.0/utils/indexdb";
-import {
-  uploadMediaFile,
-  deleteMediaFile,
-} from "@/components/editor/version-7.0.0/utils/media-upload";
-import { LocalMediaFile } from "@/components/editor/version-7.0.0/types";
+} from "@/app/reactvideoeditor/pro/contexts/local-media-context";
+import { LocalMediaFile } from "@/app/reactvideoeditor/pro/types";
+import { getUserMediaItems, deleteMediaItem, clearUserMedia } from "@/app/reactvideoeditor/pro/utils/general/indexdb";
+import { uploadMediaFile, deleteMediaFile } from "@/app/reactvideoeditor/pro/utils/general/media-upload";
 
 // Mock all utility functions
-jest.mock("@/components/editor/version-7.0.0/utils/user-id", () => ({
+jest.mock("@/app/reactvideoeditor/pro/utils/general/user-id", () => ({
   getUserId: jest.fn(() => "test-user-id"),
 }));
 
-jest.mock("@/components/editor/version-7.0.0/utils/indexdb", () => ({
+jest.mock("@/app/reactvideoeditor/pro/utils/general/indexdb", () => ({
   getUserMediaItems: jest.fn(),
   deleteMediaItem: jest.fn(),
   clearUserMedia: jest.fn(),
 }));
 
-jest.mock("@/components/editor/version-7.0.0/utils/media-upload", () => ({
+jest.mock("@/app/reactvideoeditor/pro/utils/general/media-upload", () => ({
   uploadMediaFile: jest.fn(),
   deleteMediaFile: jest.fn(),
 }));
