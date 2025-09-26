@@ -11,7 +11,6 @@ import {
 import { Slider } from "../../ui/slider";
 import { Toggle } from "../../ui/toggle";
 import { AnimationSettings } from "../../shared/animation/animation-settings";
-import { CropControls } from "../shared/crop-controls";
 
 const SPEED_OPTIONS = [
   { value: 0.25, label: "0.25x" },
@@ -175,17 +174,6 @@ export const VideoSettingsPanel: React.FC<VideoSettingsPanelProps> = ({
           </Select>
         </div>
       </div>
-
-      {/* Crop Controls */}
-      <CropControls
-        cropEnabled={localOverlay?.styles?.cropEnabled}
-        cropX={localOverlay?.styles?.cropX}
-        cropY={localOverlay?.styles?.cropY}
-        cropWidth={localOverlay?.styles?.cropWidth}
-        cropHeight={localOverlay?.styles?.cropHeight}
-        clipPath={localOverlay?.styles?.clipPath}
-        onStyleChange={handleStyleChange}
-      />
 
       {/* Animation Settings - Using the new AnimationSettings component */}
       <AnimationSettings

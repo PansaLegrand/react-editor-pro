@@ -2,6 +2,7 @@ import React from "react";
 import { ImageOverlay } from "../../../types";
 import { MediaFilterPresetSelector } from "../common/media-filter-preset-selector";
 import { MediaPaddingControls } from "../common/media-padding-controls";
+import { CropControls } from "../shared/crop-controls";
 import { Slider } from "../../ui/slider";
 
 /**
@@ -39,6 +40,17 @@ export const ImageStylePanel: React.FC<ImageStylePanelProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Crop Controls */}
+      <CropControls
+        cropEnabled={localOverlay?.styles?.cropEnabled}
+        cropX={localOverlay?.styles?.cropX}
+        cropY={localOverlay?.styles?.cropY}
+        cropWidth={localOverlay?.styles?.cropWidth}
+        cropHeight={localOverlay?.styles?.cropHeight}
+        clipPath={localOverlay?.styles?.clipPath}
+        onStyleChange={handleStyleChange}
+      />
+
       {/* Appearance Settings */}
       <div className="space-y-4 rounded-md bg-muted/50 p-4 border border-border">
         <h3 className="text-sm font-light text-foreground">Appearance</h3>
