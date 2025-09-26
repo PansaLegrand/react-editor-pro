@@ -25,12 +25,7 @@ interface CropControlsProps {
   }) => void;
 }
 
-/**
- * Generates a CSS clipPath for cropping
- */
-const generateClipPath = (x: number, y: number, width: number, height: number): string => {
-  return `inset(${y}% ${100 - x - width}% ${100 - y - height}% ${x}%)`;
-};
+
 
 /**
  * CropControls Component
@@ -41,10 +36,6 @@ const generateClipPath = (x: number, y: number, width: number, height: number): 
 export const CropControls: React.FC<CropControlsProps> = ({
   cropEnabled = false,
   cropX,
-  cropY,
-  cropWidth,
-  cropHeight,
-  clipPath,
   onStyleChange,
 }) => {
   /**
@@ -71,17 +62,14 @@ export const CropControls: React.FC<CropControlsProps> = ({
     };
 
     if (enabled) {
-      // If we have existing crop values, use them; otherwise set defaults
-      const defaultCropX = cropX ?? 10;
-      const defaultCropY = cropY ?? 10;
-      const defaultCropWidth = cropWidth ?? 80;
-      const defaultCropHeight = cropHeight ?? 80;
-      
-      updates.cropX = defaultCropX;
-      updates.cropY = defaultCropY;
-      updates.cropWidth = defaultCropWidth;
-      updates.cropHeight = defaultCropHeight;
-      updates.clipPath = generateClipPath(defaultCropX, defaultCropY, defaultCropWidth, defaultCropHeight);
+      // When enabling crop, initialize default values if they don't exist
+      // This ensures the crop handles appear at the edges when first enabled
+      if (cropX === undefined) {
+        updates.cropX = 0;
+        updates.cropY = 0;
+        updates.cropWidth = 100;
+        updates.cropHeight = 100;
+      }
     } else {
       // When disabling crop, keep both the crop values AND the clipPath
       // This preserves the cropping effect and settings for when they re-enable crop
@@ -101,7 +89,7 @@ export const CropControls: React.FC<CropControlsProps> = ({
           </h3>
         </div>
         <div className="flex items-center gap-2">
-          {(cropX !== undefined || clipPath) && (
+          {(cropX !== undefined && cropX !== 0) && (
             <button
               onClick={handleClearCrop}
               className="text-xs px-2.5 py-1.5 rounded-md transition-colors bg-muted/50 text-muted-foreground hover:bg-muted"

@@ -5,7 +5,7 @@ import { Overlay, OverlayType, ClipOverlay, ImageOverlay } from "../../types";
 import { RotateHandle } from "./rotate-handle";
 import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
 import { CropOverlay } from "./crop-overlay";
-import { generateClipPath } from "../../utils/crop-utils";
+import { getEffectiveCropDimensions } from "../../utils/crop-utils";
 import { useOverlaySelection } from "../../hooks/use-overlay-section";
 
 /**
@@ -55,22 +55,16 @@ export const SelectionOutline: React.FC<{
 
   // Handler for crop changes - for both video and image overlays
   const handleCropChange = useCallback(
-    (property: 'cropX' | 'cropY' | 'cropWidth' | 'cropHeight', value: number) => {
+    (updates: {
+      cropX?: number;
+      cropY?: number;
+      cropWidth?: number;
+      cropHeight?: number;
+      clipPath?: string;
+    }) => {
       if (overlay.type === OverlayType.VIDEO) {
         changeOverlay(overlay.id, (o) => {
           const videoOverlay = o as ClipOverlay;
-          const updates: Partial<ClipOverlay["styles"]> = {
-            [property]: value,
-          };
-          // Generate clipPath when crop values change
-          if (property === 'cropX' || property === 'cropY' || property === 'cropWidth' || property === 'cropHeight') {
-            const cropX = property === 'cropX' ? value : (videoOverlay.styles.cropX || 0);
-            const cropY = property === 'cropY' ? value : (videoOverlay.styles.cropY || 0);
-            const cropWidth = property === 'cropWidth' ? value : (videoOverlay.styles.cropWidth || 100);
-            const cropHeight = property === 'cropHeight' ? value : (videoOverlay.styles.cropHeight || 100);
-            
-            updates.clipPath = generateClipPath(cropX, cropY, cropWidth, cropHeight);
-          }
           return {
             ...videoOverlay,
             styles: {
@@ -82,18 +76,6 @@ export const SelectionOutline: React.FC<{
       } else if (overlay.type === OverlayType.IMAGE) {
         changeOverlay(overlay.id, (o) => {
           const imageOverlay = o as ImageOverlay;
-          const updates: Partial<ImageOverlay["styles"]> = {
-            [property]: value,
-          };
-          // Generate clipPath when crop values change
-          if (property === 'cropX' || property === 'cropY' || property === 'cropWidth' || property === 'cropHeight') {
-            const cropX = property === 'cropX' ? value : (imageOverlay.styles.cropX || 0);
-            const cropY = property === 'cropY' ? value : (imageOverlay.styles.cropY || 0);
-            const cropWidth = property === 'cropWidth' ? value : (imageOverlay.styles.cropWidth || 100);
-            const cropHeight = property === 'cropHeight' ? value : (imageOverlay.styles.cropHeight || 100);
-            
-            updates.clipPath = generateClipPath(cropX, cropY, cropWidth, cropHeight);
-          }
           return {
             ...imageOverlay,
             styles: {
@@ -108,6 +90,9 @@ export const SelectionOutline: React.FC<{
   );
 
   const style: React.CSSProperties = useMemo(() => {
+    // Get effective dimensions based on crop settings when crop is enabled
+    const effectiveDimensions = getEffectiveCropDimensions(overlay);
+    
     // Selection outlines should match layer stacking
     // But start at 1000 to be above content
     // e.g. row 4 = z-index 960, row 0 = z-index 1000
@@ -118,10 +103,10 @@ export const SelectionOutline: React.FC<{
     const zIndex = baseZIndex + selectionBoost;
 
     return {
-      width: Number.isFinite(overlay.width) ? overlay.width : 0,
-      height: Number.isFinite(overlay.height) ? overlay.height : 0,
-      left: overlay.left,
-      top: overlay.top,
+      width: Number.isFinite(effectiveDimensions.width) ? effectiveDimensions.width : 0,
+      height: Number.isFinite(effectiveDimensions.height) ? effectiveDimensions.height : 0,
+      left: effectiveDimensions.left,
+      top: effectiveDimensions.top,
       position: "absolute",
       outline:
         (hovered && !isDragging) || isSelected

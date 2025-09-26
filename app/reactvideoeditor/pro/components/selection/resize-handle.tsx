@@ -3,6 +3,7 @@ import { useCurrentScale } from "remotion";
 import { Overlay, OverlayType } from "../../types";
 import { useEditorContext } from "../../contexts/editor-context";
 import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
+import { getEffectiveCropDimensions } from "../../utils/crop-utils";
 
 const HANDLE_SIZE = 12;
 
@@ -108,6 +109,9 @@ export const ResizeHandle: React.FC<{
       const initialX = e.clientX;
       const initialY = e.clientY;
 
+      // Get effective dimensions for positioning and calculations
+      const effectiveDimensions = getEffectiveCropDimensions(overlay);
+
       const onPointerMove = (pointerMoveEvent: PointerEvent) => {
         const offsetX = (pointerMoveEvent.clientX - initialX) / scale;
         const offsetY = (pointerMoveEvent.clientY - initialY) / scale;
@@ -115,11 +119,27 @@ export const ResizeHandle: React.FC<{
         const isLeft = type === "top-left" || type === "bottom-left";
         const isTop = type === "top-left" || type === "top-right";
 
-        // Calculate the intended resize without snapping
-        const intendedNewWidth = overlay.width + (isLeft ? -offsetX : offsetX);
-        const intendedNewHeight = overlay.height + (isTop ? -offsetY : offsetY);
-        const intendedNewLeft = overlay.left + (isLeft ? offsetX : 0);
-        const intendedNewTop = overlay.top + (isTop ? offsetY : 0);
+        // Calculate the intended resize on effective dimensions first
+        const intendedNewEffectiveWidth = effectiveDimensions.width + (isLeft ? -offsetX : offsetX);
+        const intendedNewEffectiveHeight = effectiveDimensions.height + (isTop ? -offsetY : offsetY);
+        const intendedNewEffectiveLeft = effectiveDimensions.left + (isLeft ? offsetX : 0);
+        const intendedNewEffectiveTop = effectiveDimensions.top + (isTop ? offsetY : 0);
+
+        // Calculate scale factors
+        const scaleX = intendedNewEffectiveWidth / effectiveDimensions.width;
+        const scaleY = intendedNewEffectiveHeight / effectiveDimensions.height;
+
+        // Apply scale to original dimensions
+        const intendedNewWidth = overlay.width * scaleX;
+        const intendedNewHeight = overlay.height * scaleY;
+        
+        // Calculate new position to maintain the relationship between
+        // effective and original position
+        const effectiveOffsetX = effectiveDimensions.left - overlay.left;
+        const effectiveOffsetY = effectiveDimensions.top - overlay.top;
+        
+        const intendedNewLeft = intendedNewEffectiveLeft - (effectiveOffsetX * scaleX);
+        const intendedNewTop = intendedNewEffectiveTop - (effectiveOffsetY * scaleY);
 
         // Create a temporary overlay with the intended size/position for alignment calculations
         const tempOverlay = {
@@ -134,43 +154,46 @@ export const ResizeHandle: React.FC<{
         // Update alignment guides based on current resize position
         alignmentGuides.updateGuides(tempOverlay, allOverlays);
 
-        // Calculate snap position for the resized overlay
-        const snapPosition = alignmentGuides.calculateSnapPosition(tempOverlay, allOverlays);
-
         setOverlay(overlay.id, (i) => {
-          // Start with the intended dimensions
-          let finalWidth = Math.max(1, Math.round(intendedNewWidth));
-          let finalHeight = Math.max(1, Math.round(intendedNewHeight));
-          let finalLeft = Math.round(intendedNewLeft);
-          let finalTop = Math.round(intendedNewTop);
-
-          // For resize operations, we need to snap based on which edges are being moved
-          // Create the final overlay bounds based on the snapped position
-          const snappedOverlay = {
-            ...tempOverlay,
-            left: snapPosition.left,
-            top: snapPosition.top,
-          };
-
-          // Apply snapping based on resize handle type
-          if (isLeft) {
-            // Left edge resize: snap the left edge, adjust width accordingly
-            finalLeft = Math.round(snapPosition.left);
-            finalWidth = Math.max(1, Math.round((overlay.left + overlay.width) - finalLeft));
+          // For image and video overlays, maintain aspect ratio
+          const shouldMaintainAspectRatio = overlay.type === OverlayType.IMAGE || overlay.type === OverlayType.VIDEO;
+          
+          let finalWidth, finalHeight, finalLeft, finalTop;
+          
+          if (shouldMaintainAspectRatio) {
+            // Use the scale factors we calculated earlier
+            finalWidth = Math.max(1, Math.round(overlay.width * scaleX));
+            finalHeight = Math.max(1, Math.round(overlay.height * scaleY));
+            
+            // Use uniform scaling (pick the smaller scale to maintain aspect ratio)
+            const uniformScale = Math.min(scaleX, scaleY);
+            finalWidth = Math.max(1, Math.round(overlay.width * uniformScale));
+            finalHeight = Math.max(1, Math.round(overlay.height * uniformScale));
+            
+            // Recalculate position based on uniform scale
+            const newEffectiveWidth = effectiveDimensions.width * uniformScale;
+            const newEffectiveHeight = effectiveDimensions.height * uniformScale;
+            
+            // Adjust position based on which corner is being dragged
+            if (type === "top-left") {
+              finalLeft = Math.round(effectiveDimensions.left + effectiveDimensions.width - newEffectiveWidth - (effectiveOffsetX * uniformScale));
+              finalTop = Math.round(effectiveDimensions.top + effectiveDimensions.height - newEffectiveHeight - (effectiveOffsetY * uniformScale));
+            } else if (type === "top-right") {
+              finalLeft = Math.round(effectiveDimensions.left - (effectiveOffsetX * uniformScale));
+              finalTop = Math.round(effectiveDimensions.top + effectiveDimensions.height - newEffectiveHeight - (effectiveOffsetY * uniformScale));
+            } else if (type === "bottom-left") {
+              finalLeft = Math.round(effectiveDimensions.left + effectiveDimensions.width - newEffectiveWidth - (effectiveOffsetX * uniformScale));
+              finalTop = Math.round(effectiveDimensions.top - (effectiveOffsetY * uniformScale));
+            } else { // bottom-right
+              finalLeft = Math.round(effectiveDimensions.left - (effectiveOffsetX * uniformScale));
+              finalTop = Math.round(effectiveDimensions.top - (effectiveOffsetY * uniformScale));
+            }
           } else {
-            // Right edge resize: keep left position, adjust width to reach snap point
-            finalLeft = overlay.left;
-            finalWidth = Math.max(1, Math.round(snapPosition.left + snappedOverlay.width - overlay.left));
-          }
-
-          if (isTop) {
-            // Top edge resize: snap the top edge, adjust height accordingly
-            finalTop = Math.round(snapPosition.top);
-            finalHeight = Math.max(1, Math.round((overlay.top + overlay.height) - finalTop));
-          } else {
-            // Bottom edge resize: keep top position, adjust height to reach snap point
-            finalTop = overlay.top;
-            finalHeight = Math.max(1, Math.round(snapPosition.top + snappedOverlay.height - overlay.top));
+            // For other overlay types, allow free resizing
+            finalWidth = Math.max(1, Math.round(intendedNewWidth));
+            finalHeight = Math.max(1, Math.round(intendedNewHeight));
+            finalLeft = Math.round(intendedNewLeft);
+            finalTop = Math.round(intendedNewTop);
           }
 
           return {
