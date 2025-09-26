@@ -3,11 +3,11 @@
  */
 
 import { renderHook } from "@testing-library/react";
-import { useOverlayOverlapCheck } from "../../components/editor/version-7.0.0/hooks/use-overlay-overlap-check";
+import { useOverlayOverlapCheck } from "@/app/reactvideoeditor/pro/hooks/use-overlay-overlap-check";
 import {
   Overlay,
   OverlayType,
-} from "../../components/editor/version-7.0.0/types";
+} from "@/app/reactvideoeditor/pro/types";
 
 describe("useOverlayOverlapCheck", () => {
   // Helper function to create mock overlays for testing

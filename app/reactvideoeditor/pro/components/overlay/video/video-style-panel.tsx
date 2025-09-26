@@ -2,7 +2,15 @@ import React from "react";
 import { ClipOverlay } from "../../../types";
 import { MediaFilterPresetSelector } from "../common/media-filter-preset-selector";
 import { MediaPaddingControls } from "../common/media-padding-controls";
+import { CropControls } from "../shared/crop-controls";
 import { Slider } from "../../ui/slider";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../ui/select";
 
 /**
  * Props for the VideoStylePanel component
@@ -37,26 +45,41 @@ export const VideoStylePanel: React.FC<VideoStylePanelProps> = ({
   handleStyleChange,
 }) => {
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
+      {/* Crop Controls */}
+      <CropControls
+        cropEnabled={localOverlay?.styles?.cropEnabled}
+        cropX={localOverlay?.styles?.cropX}
+        cropY={localOverlay?.styles?.cropY}
+        cropWidth={localOverlay?.styles?.cropWidth}
+        cropHeight={localOverlay?.styles?.cropHeight}
+        clipPath={localOverlay?.styles?.clipPath}
+        onStyleChange={handleStyleChange}
+      />
+
       {/* Appearance Settings */}
       <div className="space-y-4 rounded-md bg-card p-4 border">
-        <h3 className="text-sm font-medium text-foreground">Appearance</h3>
+        <h3 className="text-sm font-light text-foreground">Appearance</h3>
 
         <div className="space-y-2">
           <label className="text-xs">
             Fit
           </label>
-          <select
+          <Select
             value={localOverlay?.styles?.objectFit ?? "cover"}
-            onChange={(e) =>
-              handleStyleChange({ objectFit: e.target.value as any })
+            onValueChange={(value) =>
+              handleStyleChange({ objectFit: value as any })
             }
-            className="w-full bg-background border rounded-md text-xs p-2 hover:border transition-colors text-primary"
           >
-            <option value="cover">Cover</option>
-            <option value="contain">Contain</option>
-            <option value="fill">Fill</option>
-          </select>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Select fit" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="cover">Cover</SelectItem>
+              <SelectItem value="contain">Contain</SelectItem>
+              <SelectItem value="fill">Fill</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Filter Preset Selector */}

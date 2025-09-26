@@ -37,7 +37,7 @@
     --warning-foreground: hsl(0 0% 98%);
     --info: hsl(198.6 88.7% 48.4%);
     --info-foreground: hsl(0 0% 98%);
-    --border: var(--base-200);
+    --border: var(--base-300);
 
     --input: hsl(0 0% 100%);
     --ring: var(--primary-600);
@@ -84,7 +84,6 @@
     --popover: var(--base-900);
     --popover-foreground: var(--base-200);
     --primary: var(--primary-600);
-    --primary-foreground: 0 0% 100%;
     --primary-foreground: hsl(0 0% 100%);
     --secondary: var(--base-700);
     --secondary-foreground: var(--base-50);
@@ -198,9 +197,6 @@
 
 /* Base layer for global defaults */
 @layer base {
-  * {
-    @apply border-border;
-  }
 
   html,
   body {
@@ -246,7 +242,6 @@
   .font-bungee-inline {
     font-family: "Bungee Inline", cursive;
   }
-
   /* Scrollbar utilities */
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
@@ -257,3 +252,5 @@
     scrollbar-width: none;
   }
 }
+
+

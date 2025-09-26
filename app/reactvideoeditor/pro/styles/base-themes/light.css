@@ -43,6 +43,9 @@ Notice: Same structure as dark.css, just different color values!
 
   --radius: 0.535rem;
 
+  /* === Border color for light theme === */
+  --border: var(--base-200);
+
   /* === Video editor overlay colors === */
   --video-overlay: hsl(0 0% 0%);
   --video-overlay-foreground: hsl(0 0% 100%);
@@ -53,11 +56,11 @@ Notice: Same structure as dark.css, just different color values!
   --image-overlay: hsl(160 84% 39%);
   --image-overlay-foreground: hsl(0 0% 100%);
   --caption-overlay: hsl(217 91% 60%);
-  --caption-overlay-foreground: hsl(0 0% 100%);
-  --caption-item: hsl(213, 42%, 45%); 
-  --caption-item-foreground: hsl(0, 0%, 100%);
-  --caption-item-active: hsl(213, 49%, 35%);
-  --caption-item-active-foreground: hsl(0, 0%, 100%);
+  --caption-overlay-foreground: hsl(0, 64%, 53%);
+  --caption-item: hsl(216, 78%, 89%);
+  --caption-item-foreground: 		hsl(223, 73%, 69%);
+  --caption-item-active: 		hsl(217, 91%, 60%);
+  --caption-item-active-foreground: hsl(216, 78%, 27%);
   --sticker-overlay: hsl(0 84% 60%);
   --sticker-overlay-foreground: hsl(0 0% 100%);
   --waveform-bar: hsl(54 91% 84%);
@@ -78,4 +81,9 @@ Notice: Same structure as dark.css, just different color values!
 
   /* === Timeline item borders === */
   --timeline-item-selected-border: hsl(0, 0%, 0%);
+
+  /* === Timeline resize handle colors === */
+  --timeline-handle-bg: hsl(240 8% 90.2%);
+  --timeline-handle-indicator: hsl(240 5.3% 26.1%);
+  --timeline-handle-hover: hsl(240 7.5% 84.3%);
 }

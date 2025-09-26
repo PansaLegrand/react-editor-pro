@@ -20,6 +20,8 @@ interface MediaOverlayPanelProps<T extends MediaItem> {
   // Media data
   items: T[];
   isLoading: boolean;
+  isDurationLoading?: boolean;
+  loadingItemKey?: string | null;
   hasAdaptors: boolean;
   sourceResults: Array<{
     adaptorName: string;
@@ -56,6 +58,8 @@ export const MediaOverlayPanel = <T extends MediaItem>({
   onSearch,
   items,
   isLoading,
+  isDurationLoading = false,
+  loadingItemKey = null,
   hasAdaptors,
   sourceResults,
   onItemClick,
@@ -112,6 +116,8 @@ export const MediaOverlayPanel = <T extends MediaItem>({
             <MediaGrid
               items={filteredItems}
               isLoading={isLoading}
+              isDurationLoading={isDurationLoading}
+              loadingItemKey={loadingItemKey}
               hasAdaptors={hasAdaptors}
               hasSearched={hasSearched}
               activeTab={activeTab}

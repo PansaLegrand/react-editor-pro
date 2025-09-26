@@ -172,7 +172,7 @@ export const CaptionsOverlayPanel: React.FC = () => {
               {/* Divider */}
               <div className="relative flex items-center">
                 <div className="flex-grow border-t border-border"></div>
-                <span className="mx-4 px-3 py-1 text-xs font-medium text-muted-foreground bg-background border border-border rounded-full">
+                <span className="mx-4 px-3 py-1 text-xs font-light text-muted-foreground bg-background border border-border rounded-full">
                   or
                 </span>
                 <div className="flex-grow border-t border-border"></div>
@@ -182,7 +182,7 @@ export const CaptionsOverlayPanel: React.FC = () => {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <FileText className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-medium">Generate from Text</span>
+                  <span className="text-sm font-light">Generate from Text</span>
                 </div>
                 <Textarea
                   value={script}

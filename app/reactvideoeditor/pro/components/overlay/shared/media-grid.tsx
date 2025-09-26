@@ -12,6 +12,8 @@ interface MediaItem {
 interface MediaGridProps<T extends MediaItem> {
   items: T[];
   isLoading: boolean;
+  isDurationLoading?: boolean;
+  loadingItemKey?: string | null;
   hasAdaptors: boolean;
   hasSearched: boolean;
   activeTab: string;
@@ -38,6 +40,8 @@ interface MediaGridProps<T extends MediaItem> {
 export const MediaGrid = <T extends MediaItem>({
   items,
   isLoading,
+  isDurationLoading = false,
+  loadingItemKey = null,
   hasAdaptors,
   hasSearched,
   activeTab,
@@ -45,8 +49,7 @@ export const MediaGrid = <T extends MediaItem>({
   mediaType,
   onItemClick,
   getThumbnailUrl,
-  getItemKey,
-  showSourceBadge = false,
+  getItemKey
 }: MediaGridProps<T>) => {
   // Get active tab display name for empty state
   const activeTabDisplayName = sourceResults.find(
@@ -60,36 +63,45 @@ export const MediaGrid = <T extends MediaItem>({
   if (items.length > 0) {
     return (
       <div className="columns-2 sm:columns-2 gap-3 space-y-3 [&_[data-radix-scroll-area-viewport]]:!scrollbar-none">
-        {items.map((item) => (
-          <button
-            key={getItemKey(item)}
-            className="relative block w-full cursor-pointer border border-transparent rounded-sm overflow-hidden break-inside-avoid mb-3"
-            onClick={() => onItemClick(item)}
-          >
-            <div className="relative">
-              <img
-                src={getThumbnailUrl(item)}
-                alt={`${mediaType.slice(0, -1)} from ${item._sourceDisplayName}`}
-                className="w-full h-auto rounded-sm object-cover hover:opacity-60 transition-opacity duration-200"
-              />
-              {/* Source Attribution Badge - only show if enabled and on "all" tab */}
-              {/* {showSourceBadge && activeTab === "all" && (
-                <div className="absolute bottom-1.5 left-1.5 bg-muted text-muted-foreground text-[8px] px-1 py-0.5 rounded-sm font-medium">
-                  {item._sourceDisplayName}
-                </div>
-              )} */}
-              <div className="absolute inset-0 bg-background/20 opacity-0 hover:opacity-100 transition-opacity duration-200" />
-            </div>
-          </button>
-        ))}
+        {items.map((item) => {
+          const itemKey = getItemKey(item);
+          const isItemLoading = isDurationLoading && loadingItemKey === itemKey;
+          
+          return (
+            <button
+              key={itemKey}
+              className="relative block w-full cursor-pointer border border-transparent rounded-sm overflow-hidden break-inside-avoid mb-3"
+              onClick={() => !isItemLoading && onItemClick(item)}
+              disabled={isItemLoading}
+            >
+              <div className="relative">
+                <img
+                  src={getThumbnailUrl(item)}
+                  alt={`${mediaType.slice(0, -1)} from ${item._sourceDisplayName}`}
+                  className={`w-full h-auto rounded-sm object-cover transition-opacity duration-200 ${
+                    isItemLoading ? 'opacity-50' : 'hover:opacity-60'
+                  }`}
+                />
+                {/* Loading overlay for individual item */}
+                {isItemLoading && (
+                  <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
+                    <div className="w-6 h-6 border-2 border-secondary border-t-transparent rounded-full animate-spin" />
+                  </div>
+                )}
+                {!isItemLoading && (
+                  <div className="absolute inset-0 bg-background/20 opacity-0 hover:opacity-100 transition-opacity duration-200" />
+                )}
+              </div>
+            </button>
+          );
+        })}
       </div>
     );
   }
 
   // Determine empty state type
-  if (!hasAdaptors) {
+  if (!hasAdaptors)
     return <MediaEmptyState type="no-adaptors" mediaType={mediaType} />;
-  }
 
   if (hasSearched && sourceResults.length > 0) {
     return (

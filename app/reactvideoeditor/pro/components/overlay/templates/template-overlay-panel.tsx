@@ -43,7 +43,6 @@ export const TemplateOverlayPanel: React.FC = () => {
       
       try {
         const result = await getTemplateOverlays();
-        console.log("Templates loaded:", result.items);
         setTemplates(result.items);
         setSourceResults(result.sourceResults || []);
       } catch (err) {

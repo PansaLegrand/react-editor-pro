@@ -51,16 +51,26 @@ export const LocalMediaProvider: React.FC<{ children: React.ReactNode }> = ({
         const mediaItems = await getUserMediaItems(userId);
 
         // Convert IndexedDB items to LocalMediaFile format
-        const files: LocalMediaFile[] = mediaItems.map((item) => ({
-          id: item.id,
-          name: item.name,
-          type: item.type,
-          path: item.serverPath,
-          size: item.size,
-          lastModified: item.lastModified,
-          thumbnail: item.thumbnail || "",
-          duration: item.duration || 0,
-        }));
+        // Handle both server paths and blob URLs
+        const files: LocalMediaFile[] = mediaItems.map((item) => {
+          let itemPath = item.serverPath;
+          
+          // If this item has blob data, create a fresh blob URL to ensure it's valid
+          if (item.fileBlob) {
+            itemPath = URL.createObjectURL(item.fileBlob);
+          }
+          
+          return {
+            id: item.id,
+            name: item.name,
+            type: item.type,
+            path: itemPath,
+            size: item.size,
+            lastModified: item.lastModified,
+            thumbnail: item.thumbnail || "",
+            duration: item.duration || 0,
+          };
+        });
 
         setLocalMediaFiles(files);
       } catch (error) {
@@ -80,7 +90,7 @@ export const LocalMediaProvider: React.FC<{ children: React.ReactNode }> = ({
     async (file: File): Promise<LocalMediaFile | void> => {
       setIsLoading(true);
       try {
-        // Upload file to server and store in IndexedDB
+        // Upload file with hybrid approach (server upload with blob fallback)
         const mediaItem = await uploadMediaFile(file);
 
         // Convert to LocalMediaFile format

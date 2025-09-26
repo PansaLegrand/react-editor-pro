@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { useTimelineClick } from "../../components/editor/version-7.0.0/hooks/use-timeline-click";
+import { useTimelineClick } from "@/app/reactvideoeditor/pro/hooks/use-timeline-click";
 
 describe("useTimelineClick", () => {
   // Mock player ref

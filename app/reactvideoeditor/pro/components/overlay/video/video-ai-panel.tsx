@@ -5,7 +5,6 @@ import { Wand2, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import { useAICaptions } from "../../../hooks/use-ai-captions";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
-import { useTimeline } from "../../../contexts/timeline-context";
 
 /**
  * Props for the VideoAIPanel component
@@ -47,13 +46,13 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
   } = useAICaptions();
 
   const {
-    addOverlay,
     overlays,
-    durationInFrames
+    currentFrame,
+    setOverlays,
+    setSelectedOverlayId
   } = useEditorContext();
 
-  const { findNextAvailablePosition } = useTimelinePositioning();
-  const { visibleRows } = useTimeline();
+  const { addAtPlayhead } = useTimelinePositioning();
 
   const handleGenerateCaptions = async () => {
     if (!localOverlay.src) {
@@ -74,18 +73,21 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
         const totalDurationMs = lastCaption.endMs + 500; // Add small buffer
         const calculatedDurationInFrames = Math.ceil((totalDurationMs / 1000) * 30); // Assuming 30 FPS
 
-        // Find the best position for the new caption overlay
-        const position = findNextAvailablePosition(
+        // Add at playhead position
+        const { from, row, updatedOverlays } = addAtPlayhead(
+          currentFrame,
           overlays,
-          visibleRows,
-          durationInFrames
+          'top'
         );
+
+        // Generate ID
+        const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
 
         // Create new caption overlay
         const newCaptionOverlay: CaptionOverlay = {
-          id: Date.now(),
+          id: newId,
           type: OverlayType.CAPTION,
-          from: position.from,
+          from,
           durationInFrames: calculatedDurationInFrames,
           captions: captions,
           left: 230,
@@ -94,11 +96,13 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
           height: 269,
           rotation: 0,
           isDragging: false,
-          row: position.row,
+          row,
         };
 
-        // Add the caption overlay to the editor
-        addOverlay(newCaptionOverlay);
+        // Update overlays with both the shifted overlays and the new overlay in a single operation
+        const finalOverlays = [...updatedOverlays, newCaptionOverlay];
+        setOverlays(finalOverlays);
+        setSelectedOverlayId(newId);
       }
     } catch (error) {
       console.error("Failed to generate captions:", error);
@@ -154,7 +158,7 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
           <div className="p-4">
             <div className="space-y-3">
               <div>
-                <h4 className="text-sm font-medium text-foreground mb-1">
+                <h4 className="text-sm font-light text-foreground mb-1">
                   Auto Captions
                 </h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">

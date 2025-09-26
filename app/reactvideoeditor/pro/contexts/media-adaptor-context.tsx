@@ -63,9 +63,6 @@ export const MediaAdaptorProvider: React.FC<MediaAdaptorProviderProps> = ({
       animationAdaptors: adaptors?.animations || getDefaultAnimationAdaptors(),
     };
     
-    console.log('Resolved adaptors:', resolvedAdaptorsConfig);
-    console.log('Template adaptors:', resolvedAdaptorsConfig.templateAdaptors);
-    
     return resolvedAdaptorsConfig;
   }, [adaptors]);
 

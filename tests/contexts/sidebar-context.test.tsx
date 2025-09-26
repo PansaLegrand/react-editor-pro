@@ -2,13 +2,13 @@ import React from "react";
 import { act, renderHook } from "@testing-library/react";
 import {
   SidebarProvider,
-  useSidebar,
-} from "@/components/editor/version-7.0.0/contexts/sidebar-context";
-import { OverlayType } from "@/components/editor/version-7.0.0/types";
-import * as UISidebar from "@/components/ui/sidebar";
+  useEditorSidebar,
+} from "@/app/reactvideoeditor/pro/contexts/sidebar-context";
+import { OverlayType } from "@/app/reactvideoeditor/pro/types";
+import * as UISidebar from "@/app/reactvideoeditor/pro/components/ui/sidebar";
 
 // Mock the UI sidebar hook
-jest.mock("@/components/ui/sidebar", () => ({
+jest.mock("@/app/reactvideoeditor/pro/components/ui/sidebar", () => ({
   useSidebar: jest.fn(() => ({
     setOpen: jest.fn(),
   })),
@@ -25,18 +25,18 @@ describe("SidebarContext", () => {
 
   it("should throw error when used outside provider", () => {
     expect(() => {
-      renderHook(() => useSidebar());
-    }).toThrow("useSidebar must be used within a SidebarProvider");
+      renderHook(() => useEditorSidebar());
+    }).toThrow("useEditorSidebar must be used within a SidebarProvider");
   });
 
-  it("should initialize with TEXT as default active panel", () => {
-    const { result } = renderHook(() => useSidebar(), { wrapper });
-    expect(result.current.activePanel).toBe(OverlayType.TEXT);
+  it("should initialize with VIDEO as default active panel", () => {
+    const { result } = renderHook(() => useEditorSidebar(), { wrapper });
+    expect(result.current.activePanel).toBe(OverlayType.VIDEO);
   });
 
   describe("Panel Management", () => {
     it("should change active panel", () => {
-      const { result } = renderHook(() => useSidebar(), { wrapper });
+      const { result } = renderHook(() => useEditorSidebar(), { wrapper });
 
       act(() => {
         result.current.setActivePanel(OverlayType.IMAGE);
@@ -46,7 +46,7 @@ describe("SidebarContext", () => {
     });
 
     it("should handle multiple panel changes", () => {
-      const { result } = renderHook(() => useSidebar(), { wrapper });
+      const { result } = renderHook(() => useEditorSidebar(), { wrapper });
 
       // Change to IMAGE
       act(() => {
@@ -54,17 +54,17 @@ describe("SidebarContext", () => {
       });
       expect(result.current.activePanel).toBe(OverlayType.IMAGE);
 
-      // Change to VIDEO
-      act(() => {
-        result.current.setActivePanel(OverlayType.VIDEO);
-      });
-      expect(result.current.activePanel).toBe(OverlayType.VIDEO);
-
-      // Change back to TEXT
+      // Change to TEXT
       act(() => {
         result.current.setActivePanel(OverlayType.TEXT);
       });
       expect(result.current.activePanel).toBe(OverlayType.TEXT);
+
+      // Change back to VIDEO (default)
+      act(() => {
+        result.current.setActivePanel(OverlayType.VIDEO);
+      });
+      expect(result.current.activePanel).toBe(OverlayType.VIDEO);
     });
   });
 
@@ -75,7 +75,7 @@ describe("SidebarContext", () => {
         setOpen: mockSetOpen,
       }));
 
-      const { result } = renderHook(() => useSidebar(), { wrapper });
+      const { result } = renderHook(() => useEditorSidebar(), { wrapper });
 
       act(() => {
         result.current.setIsOpen(true);
@@ -96,7 +96,7 @@ describe("SidebarContext", () => {
         setOpen: mockSetOpen,
       }));
 
-      const { result } = renderHook(() => useSidebar(), { wrapper });
+      const { result } = renderHook(() => useEditorSidebar(), { wrapper });
 
       act(() => {
         result.current.setIsOpen(true);
@@ -116,7 +116,7 @@ describe("SidebarContext", () => {
         setOpen: mockSetOpen,
       }));
 
-      const { result } = renderHook(() => useSidebar(), { wrapper });
+      const { result } = renderHook(() => useEditorSidebar(), { wrapper });
 
       // Set initial panel
       act(() => {
@@ -146,7 +146,7 @@ describe("SidebarContext", () => {
         setOpen: mockSetOpen,
       }));
 
-      const { result } = renderHook(() => useSidebar(), { wrapper });
+      const { result } = renderHook(() => useEditorSidebar(), { wrapper });
 
       // Close sidebar
       act(() => {
@@ -155,10 +155,10 @@ describe("SidebarContext", () => {
 
       // Change panel while closed
       act(() => {
-        result.current.setActivePanel(OverlayType.VIDEO);
+        result.current.setActivePanel(OverlayType.TEXT);
       });
 
-      expect(result.current.activePanel).toBe(OverlayType.VIDEO);
+      expect(result.current.activePanel).toBe(OverlayType.TEXT);
       expect(mockSetOpen).toHaveBeenLastCalledWith(false);
     });
   });

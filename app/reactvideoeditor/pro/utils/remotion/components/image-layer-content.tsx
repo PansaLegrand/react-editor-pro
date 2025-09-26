@@ -164,6 +164,17 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     borderRadius: overlay.styles.borderRadius || "0px",
     boxShadow: overlay.styles.boxShadow || "none",
     border: overlay.styles.border || "none",
+    clipPath: overlay.styles.clipPath || "none",
+    // Ensure transparent background when 3D effects are active to prevent white background
+    backgroundColor: overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none" 
+      ? "transparent" 
+      : "transparent",
+    // Additional 3D rendering properties to prevent background issues
+    ...(overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none" && {
+      backfaceVisibility: "hidden" as any,
+      WebkitBackfaceVisibility: "hidden" as any,
+      transformOrigin: "center center",
+    }),
     // Combine transforms: base transform, 3D layout, micro-interaction, and animation
     transform: [
       overlay.styles.transform || "",
@@ -187,7 +198,10 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     width: "100%",
     height: "100%",
     padding: overlay.styles.padding || "0px",
-    backgroundColor: overlay.styles.paddingBackgroundColor || "transparent",
+    // Force transparent background when 3D effects are active to prevent white background
+    backgroundColor: overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none" 
+      ? "transparent" 
+      : overlay.styles.paddingBackgroundColor || "transparent",
     display: "flex", // Use flexbox for centering
     alignItems: "center",
     justifyContent: "center",
@@ -195,6 +209,11 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     zIndex: layout3DTransform.zIndex || overlay.styles.zIndex || "auto",
     // Ensure the container preserves 3D transforms
     transformStyle: layout3DTransform.transformStyle as any || "flat",
+    // Additional 3D rendering properties to ensure proper background handling
+    ...(overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none" && {
+      transformOrigin: "center center",
+      backfaceVisibility: "hidden" as any,
+    }),
     // Smooth transitions for container changes
     transition: "all 0.4s ease-out",
   };
@@ -202,8 +221,12 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
   // Determine the image source URL
   let imageSrc = overlay.src;
 
+  // If it's an API route, use toAbsoluteUrl to ensure proper domain
+  if (overlay.src.startsWith("/api/")) {
+    imageSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
+  }
   // If it's a relative URL and baseUrl is provided, use baseUrl
-  if (overlay.src.startsWith("/") && resolvedBaseUrl) {
+  else if (overlay.src.startsWith("/") && resolvedBaseUrl) {
     imageSrc = `${resolvedBaseUrl}${overlay.src}`;
   }
   // Otherwise use the toAbsoluteUrl helper for relative URLs

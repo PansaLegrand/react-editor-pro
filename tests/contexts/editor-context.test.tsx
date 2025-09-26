@@ -3,13 +3,13 @@ import { act, renderHook } from "@testing-library/react";
 import {
   EditorProvider,
   useEditorContext,
-} from "@/components/editor/version-7.0.0/contexts/editor-context";
+} from "@/app/reactvideoeditor/pro/contexts/editor-context";
 import {
   AspectRatio,
   CaptionStyles,
   OverlayType,
   TextOverlay,
-} from "@/components/editor/version-7.0.0/types";
+} from "@/app/reactvideoeditor/pro/types";
 
 describe("EditorContext", () => {
   // Mock values for the context provider
@@ -43,42 +43,105 @@ describe("EditorContext", () => {
   };
 
   const mockContextValue = {
+    // Overlay Management
     overlays: [defaultOverlay],
     selectedOverlayId: null,
     setSelectedOverlayId: jest.fn(),
+    selectedOverlayIds: [],
+    setSelectedOverlayIds: jest.fn(),
     changeOverlay: jest.fn(),
     setOverlays: jest.fn(),
+
+    // Player State
     isPlaying: false,
     currentFrame: 0,
     playerRef: mockPlayerRef,
     playbackRate: 1,
     setPlaybackRate: jest.fn(),
+
+    // Player Controls
     togglePlayPause: jest.fn(),
+    play: jest.fn(),
+    pause: jest.fn(),
+    seekTo: jest.fn(),
     formatTime: jest.fn(),
     handleTimelineClick: jest.fn(),
+
+    // Overlay Operations
     handleOverlayChange: jest.fn(),
     addOverlay: jest.fn(),
     deleteOverlay: jest.fn(),
     duplicateOverlay: jest.fn(),
     splitOverlay: jest.fn(),
+
+    // Video Dimensions and Aspect Ratio
     aspectRatio: "16:9" as AspectRatio,
     setAspectRatio: jest.fn(),
     playerDimensions: { width: 1920, height: 1080 },
     updatePlayerDimensions: jest.fn(),
     getAspectRatioDimensions: jest.fn(),
+
+    // Video Properties
     durationInFrames: 300,
     durationInSeconds: 10,
     renderMedia: jest.fn(),
     state: {},
+    renderState: {},
+
+    // Timeline
     deleteOverlaysByRow: jest.fn(),
-    undo: jest.fn(),
-    redo: jest.fn(),
-    canUndo: false,
-    canRedo: false,
+
+    // Style Management
     updateOverlayStyles: jest.fn(),
+
+    // Project Management
     resetOverlays: jest.fn(),
     saveProject: jest.fn(),
+
+    // Loading state
+    isInitialLoadComplete: true,
+
+    // Render type
     renderType: "ssr" as const,
+
+    // FPS
+    fps: 30,
+
+    // API Configuration
+    baseUrl: "http://localhost:3000",
+
+    // Configuration
+    initialRows: 5,
+    maxRows: 8,
+    zoomConstraints: {
+      min: 0.2,
+      max: 10,
+      step: 0.1,
+      default: 1,
+    },
+    snappingConfig: {
+      thresholdFrames: 1,
+      enableVerticalSnapping: true,
+    },
+    disableMobileLayout: false,
+    disableVideoKeyframes: false,
+    enablePushOnDrag: false,
+    videoWidth: 1280,
+    videoHeight: 720,
+
+    // Alignment Guides
+    showAlignmentGuides: true,
+    setShowAlignmentGuides: jest.fn(),
+
+    // Settings
+    backgroundColor: "white",
+    setBackgroundColor: jest.fn(),
+
+    // Timeline Height Settings
+    trackHeight: 60,
+    setTrackHeight: jest.fn(),
+    timelineItemHeight: 40,
+    setTimelineItemHeight: jest.fn(),
   };
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -111,9 +174,19 @@ describe("EditorContext", () => {
       expect(mockContextValue.setSelectedOverlayId).toHaveBeenCalledWith(1);
     });
 
+    it("should handle multi-overlay selection", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.setSelectedOverlayIds([1, 2, 3]);
+      });
+
+      expect(mockContextValue.setSelectedOverlayIds).toHaveBeenCalledWith([1, 2, 3]);
+    });
+
     it("should handle overlay changes", () => {
       const { result } = renderHook(() => useEditorContext(), { wrapper });
-      const updatedOverlay = { ...defaultOverlay, text: "Updated" };
+      const updatedOverlay = { ...defaultOverlay, content: "Updated" };
 
       act(() => {
         result.current.changeOverlay(1, updatedOverlay);
@@ -144,6 +217,26 @@ describe("EditorContext", () => {
 
       expect(mockContextValue.deleteOverlay).toHaveBeenCalledWith(1);
     });
+
+    it("should handle overlay duplication", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.duplicateOverlay(1);
+      });
+
+      expect(mockContextValue.duplicateOverlay).toHaveBeenCalledWith(1);
+    });
+
+    it("should handle overlay splitting", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.splitOverlay(1, 50);
+      });
+
+      expect(mockContextValue.splitOverlay).toHaveBeenCalledWith(1, 50);
+    });
   });
 
   describe("Player Controls", () => {
@@ -165,6 +258,36 @@ describe("EditorContext", () => {
       });
 
       expect(mockContextValue.togglePlayPause).toHaveBeenCalled();
+    });
+
+    it("should handle play action", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.play();
+      });
+
+      expect(mockContextValue.play).toHaveBeenCalled();
+    });
+
+    it("should handle pause action", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.pause();
+      });
+
+      expect(mockContextValue.pause).toHaveBeenCalled();
+    });
+
+    it("should handle seek to frame", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.seekTo(100);
+      });
+
+      expect(mockContextValue.seekTo).toHaveBeenCalledWith(100);
     });
   });
 
@@ -191,26 +314,45 @@ describe("EditorContext", () => {
         720
       );
     });
-  });
 
-  describe("History Management", () => {
-    it("should handle undo/redo operations", () => {
+    it("should get aspect ratio dimensions", () => {
       const { result } = renderHook(() => useEditorContext(), { wrapper });
 
       act(() => {
-        result.current.undo();
-        result.current.redo();
+        result.current.getAspectRatioDimensions();
       });
 
-      expect(mockContextValue.undo).toHaveBeenCalled();
-      expect(mockContextValue.redo).toHaveBeenCalled();
+      expect(mockContextValue.getAspectRatioDimensions).toHaveBeenCalled();
+    });
+  });
+
+  describe("Timeline Management", () => {
+    it("should handle deleting overlays by row", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.deleteOverlaysByRow(2);
+      });
+
+      expect(mockContextValue.deleteOverlaysByRow).toHaveBeenCalledWith(2);
+    });
+
+    it("should handle timeline click", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+      const mockEvent = { clientX: 100 } as React.MouseEvent<HTMLDivElement>;
+
+      act(() => {
+        result.current.handleTimelineClick(mockEvent);
+      });
+
+      expect(mockContextValue.handleTimelineClick).toHaveBeenCalledWith(mockEvent);
     });
   });
 
   describe("Style Management", () => {
     it("should handle overlay style updates", () => {
       const { result } = renderHook(() => useEditorContext(), { wrapper });
-      const newStyles: Partial<CaptionStyles> = { fontSize: "16px" };
+      const newStyles: Partial<CaptionStyles> = { fontSize: "18px", color: "#ff0000" };
 
       act(() => {
         result.current.updateOverlayStyles(1, newStyles);
@@ -242,6 +384,120 @@ describe("EditorContext", () => {
       });
 
       expect(mockContextValue.resetOverlays).toHaveBeenCalled();
+    });
+
+    it("should handle media rendering", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.renderMedia();
+      });
+
+      expect(mockContextValue.renderMedia).toHaveBeenCalled();
+    });
+  });
+
+  describe("Settings Management", () => {
+    it("should handle alignment guides toggle", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.setShowAlignmentGuides(false);
+      });
+
+      expect(mockContextValue.setShowAlignmentGuides).toHaveBeenCalledWith(false);
+    });
+
+    it("should handle background color changes", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.setBackgroundColor("#000000");
+      });
+
+      expect(mockContextValue.setBackgroundColor).toHaveBeenCalledWith("#000000");
+    });
+
+    it("should handle track height changes", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.setTrackHeight(80);
+      });
+
+      expect(mockContextValue.setTrackHeight).toHaveBeenCalledWith(80);
+    });
+
+    it("should handle timeline item height changes", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      act(() => {
+        result.current.setTimelineItemHeight(50);
+      });
+
+      expect(mockContextValue.setTimelineItemHeight).toHaveBeenCalledWith(50);
+    });
+  });
+
+  describe("Configuration Properties", () => {
+    it("should provide correct configuration values", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      expect(result.current.fps).toBe(30);
+      expect(result.current.renderType).toBe("ssr");
+      expect(result.current.initialRows).toBe(5);
+      expect(result.current.maxRows).toBe(8);
+      expect(result.current.videoWidth).toBe(1280);
+      expect(result.current.videoHeight).toBe(720);
+      expect(result.current.disableMobileLayout).toBe(false);
+      expect(result.current.disableVideoKeyframes).toBe(false);
+      expect(result.current.enablePushOnDrag).toBe(false);
+      expect(result.current.isInitialLoadComplete).toBe(true);
+    });
+
+    it("should provide correct zoom constraints", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      expect(result.current.zoomConstraints).toEqual({
+        min: 0.2,
+        max: 10,
+        step: 0.1,
+        default: 1,
+      });
+    });
+
+    it("should provide correct snapping configuration", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      expect(result.current.snappingConfig).toEqual({
+        thresholdFrames: 1,
+        enableVerticalSnapping: true,
+      });
+    });
+  });
+
+  describe("State Properties", () => {
+    it("should provide state and render state objects", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      expect(result.current.state).toEqual({});
+      expect(result.current.renderState).toEqual({});
+    });
+
+    it("should provide duration properties", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      expect(result.current.durationInFrames).toBe(300);
+      expect(result.current.durationInSeconds).toBe(10);
+    });
+
+    it("should provide player dimensions", () => {
+      const { result } = renderHook(() => useEditorContext(), { wrapper });
+
+      expect(result.current.playerDimensions).toEqual({
+        width: 1920,
+        height: 1080,
+      });
     });
   });
 });

@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
 import { useAspectRatio } from "../../../hooks/use-aspect-ratio";
-import { useTimeline } from "../../../contexts/timeline-context";
 import { ClipOverlay, Overlay, OverlayType } from "../../../types";
 import { VideoDetails } from "./video-details";
 import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
 import { StandardVideo } from "../../../types/media-adaptors";
 import { MediaOverlayPanel } from "../shared/media-overlay-panel";
+import { getSrcDuration } from "../../../hooks/use-src-duration";
+import { calculateIntelligentAssetSize, getAssetDimensions } from "../../../utils/asset-sizing";
 
 /**
  * VideoOverlayPanel is a component that provides video search and management functionality.
@@ -32,6 +33,8 @@ export const VideoOverlayPanel: React.FC = () => {
     Array<StandardVideo & { _source: string; _sourceDisplayName: string }>
   >([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDurationLoading, setIsDurationLoading] = useState(false);
+  const [loadingItemKey, setLoadingItemKey] = useState<string | null>(null);
   const [sourceResults, setSourceResults] = useState<
     Array<{
       adaptorName: string;
@@ -45,16 +48,16 @@ export const VideoOverlayPanel: React.FC = () => {
   const { searchVideos, videoAdaptors } = useMediaAdaptors();
 
   const {
-    addOverlay,
     overlays,
-    durationInFrames,
     selectedOverlayId,
     changeOverlay,
+    currentFrame,
+    setOverlays,
+    setSelectedOverlayId,
   } = useEditorContext();
 
-  const { findNextAvailablePosition } = useTimelinePositioning();
+  const { addAtPlayhead } = useTimelinePositioning();
   const { getAspectRatioDimensions } = useAspectRatio();
-  const { visibleRows } = useTimeline();
   const [localOverlay, setLocalOverlay] = useState<Overlay | null>(null);
 
   useEffect(() => {
@@ -96,49 +99,84 @@ export const VideoOverlayPanel: React.FC = () => {
     }
   };
 
-  const handleAddClip = (
+  const handleAddClip = async (
     video: StandardVideo & { _source: string; _sourceDisplayName: string }
   ) => {
-    const { width, height } = getAspectRatioDimensions();
+    const itemKey = getItemKey(video);
+    setIsDurationLoading(true);
+    setLoadingItemKey(itemKey);
 
-    const { from, row } = findNextAvailablePosition(
-      overlays,
-      visibleRows,
-      durationInFrames
-    );
+    try {
+      const canvasDimensions = getAspectRatioDimensions();
+      const assetDimensions = getAssetDimensions(video);
+      
+      // Use intelligent sizing if asset dimensions are available, otherwise fall back to canvas dimensions
+      const { width, height } = assetDimensions 
+        ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+        : canvasDimensions;
+      
+      const { from, row, updatedOverlays } = addAtPlayhead(
+        currentFrame,
+        overlays,
+        'top'
+      );
 
-    // Use the appropriate adaptor to get the video URL
-    const adaptor = videoAdaptors.find((a) => a.name === video._source);
-    const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
+      // Use the appropriate adaptor to get the video URL
+      const adaptor = videoAdaptors.find((a) => a.name === video._source);
+      const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
 
-    const newOverlay: Overlay = {
-      left: 0,
-      top: 0,
-      width,
-      height,
-      durationInFrames: 200,
-      from,
-      id: Date.now(),
-      rotation: 0,
-      row,
-      isDragging: false,
-      type: OverlayType.VIDEO,
-      content: video.thumbnail,
-      src: videoUrl,
-      videoStartTime: 0,
-      styles: {
-        opacity: 1,
-        zIndex: 100,
-        transform: "none",
-        objectFit: "cover",
-        animation: {
-          enter: "none",
-          exit: "none",
+      // Get actual video duration using media-parser
+      let durationInFrames = 200; // fallback
+      let mediaSrcDuration: number | undefined;
+      
+      try {
+        const result = await getSrcDuration(videoUrl);
+        durationInFrames = result.durationInFrames;
+        mediaSrcDuration = result.durationInSeconds;
+      } catch (error) {
+        console.warn("Failed to get video duration, using fallback:", error);
+      }
+
+      // Create the new overlay without an ID (will be generated)
+      const newOverlay = {
+        left: 0,
+        top: 0,
+        width,
+        height,
+        durationInFrames,
+        from,
+        rotation: 0,
+        row,
+        isDragging: false,
+        type: OverlayType.VIDEO,
+        content: video.thumbnail,
+        src: videoUrl,
+        videoStartTime: 0,
+        mediaSrcDuration,
+        styles: {
+          opacity: 1,
+          zIndex: 100,
+          transform: "none",
+          objectFit: "contain",
+          animation: {
+            enter: "none",
+            exit: "none",
+          },
         },
-      },
-    };
+      };
 
-    addOverlay(newOverlay);
+      console.log("newOverlay", newOverlay);
+      // Update overlays with both the shifted overlays and the new overlay in a single operation
+      const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
+      const overlayWithId = { ...newOverlay, id: newId } as Overlay;
+      const finalOverlays = [...updatedOverlays, overlayWithId];
+      
+      setOverlays(finalOverlays);
+      setSelectedOverlayId(newId);
+    } finally {
+      setIsDurationLoading(false);
+      setLoadingItemKey(null);
+    }
   };
 
   const handleUpdateOverlay = (updatedOverlay: Overlay) => {
@@ -161,6 +199,8 @@ export const VideoOverlayPanel: React.FC = () => {
       onSearch={handleSearch}
       items={videos}
       isLoading={isLoading}
+      isDurationLoading={isDurationLoading}
+      loadingItemKey={loadingItemKey}
       hasAdaptors={videoAdaptors.length > 0}
       sourceResults={sourceResults}
       onItemClick={handleAddClip}

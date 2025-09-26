@@ -2,7 +2,6 @@ import { useState, useCallback } from 'react';
 import { Caption, CaptionWord, CaptionOverlay, OverlayType } from '../types';
 import { useEditorContext } from '../contexts/editor-context';
 import { useTimelinePositioning } from './use-timeline-positioning';
-import { useTimeline } from '../contexts/timeline-context';
 
 interface SRTParseError {
   type: 'validation' | 'format' | 'timing' | 'encoding';
@@ -44,13 +43,13 @@ export const useCaptions = () => {
   });
 
   const {
-    addOverlay,
     overlays,
-    durationInFrames,
+    currentFrame,
+    setOverlays,
+    setSelectedOverlayId,
   } = useEditorContext();
 
-  const { findNextAvailablePosition } = useTimelinePositioning();
-  const { visibleRows } = useTimeline();
+  const { addAtPlayhead } = useTimelinePositioning();
 
   /**
    * Converts SRT timestamp format (HH:MM:SS,mmm) to milliseconds
@@ -414,17 +413,20 @@ export const useCaptions = () => {
     const totalDurationMs = lastCaption.endMs;
     const calculatedDurationInFrames = Math.ceil((totalDurationMs / 1000) * 30);
 
-    // Find position on timeline
-    const position = findNextAvailablePosition(
+    // Add at playhead position
+    const { from, row, updatedOverlays } = addAtPlayhead(
+      currentFrame,
       overlays,
-      visibleRows,
-      durationInFrames
+      'top'
     );
 
+    // Generate ID
+    const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
+
     const newCaptionOverlay: CaptionOverlay = {
-      id: Date.now(),
+      id: newId,
       type: OverlayType.CAPTION,
-      from: position.from,
+      from,
       durationInFrames: calculatedDurationInFrames,
       captions,
       left: 230,
@@ -433,12 +435,16 @@ export const useCaptions = () => {
       height: 269,
       rotation: 0,
       isDragging: false,
-      row: position.row,
+      row,
     };
 
-    addOverlay(newCaptionOverlay);
+    // Update overlays with both the shifted overlays and the new overlay in a single operation
+    const finalOverlays = [...updatedOverlays, newCaptionOverlay];
+    setOverlays(finalOverlays);
+    setSelectedOverlayId(newId);
+    
     return newCaptionOverlay;
-  }, [addOverlay, overlays, visibleRows, durationInFrames, findNextAvailablePosition]);
+  }, [addAtPlayhead, overlays, currentFrame, setOverlays, setSelectedOverlayId]);
 
   /**
    * Handles file upload and parsing

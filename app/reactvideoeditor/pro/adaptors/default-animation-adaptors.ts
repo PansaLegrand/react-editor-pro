@@ -184,7 +184,7 @@ export const animationTemplates: Record<string, AnimationTemplate> = {
   },
   slideUp: {
     key: "slide-up",
-    name: "Slide Up",
+    name: "Slide",
     preview: "Modern slide from bottom",
     enter: (frame) => ({
       transform: `translateY(${interpolate(frame, [0, 15], [30, 0], {

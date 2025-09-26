@@ -31,15 +31,14 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   }
 
   return (
-    <div className={`relative aspect-[16/5] w-full overflow-hidden rounded-sm border bg-background ${className}`}>
+    <div className={`relative aspect-[16/5]  overflow-hidden rounded-sm border bg-background ${className}`}>
       <img
         src={overlay.content}
         alt="Video preview"
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain"
         style={{
           filter: overlay.styles?.filter || 'none',
           opacity: overlay.styles?.opacity ?? 1,
-          objectFit: overlay.styles?.objectFit || 'cover'
         }}
       />
     </div>

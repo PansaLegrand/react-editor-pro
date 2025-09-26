@@ -9,6 +9,7 @@ import { animationTemplates, getAnimationKey } from "../../../adaptors/default-a
 import { toAbsoluteUrl } from "../../general/url-helper";
 import { useEffect } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
+import { FPS } from "../../../../../constants";
 
 /**
  * Interface defining the props for the VideoLayerContent component
@@ -50,7 +51,6 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
   overlay,
   baseUrl,
 }) => {
-  console.log("VIDEO LAYER CONTENT overlay", overlay);
   const frame = useCurrentFrame();
   const { baseUrl: contextBaseUrl } = useSafeEditorContext();
 
@@ -60,25 +60,29 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
   // Determine the video source URL first
   let videoSrc = overlay.src;
   
+  // If it's an API route, use toAbsoluteUrl to ensure proper domain
+  if (overlay.src.startsWith("/api/")) {
+    videoSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
+  }
   // If it's a relative URL and baseUrl is provided, use baseUrl
-  if (overlay.src.startsWith("/") && resolvedBaseUrl) {
+  else if (overlay.src.startsWith("/") && resolvedBaseUrl) {
     videoSrc = `${resolvedBaseUrl}${overlay.src}`;
   }
   // Otherwise use the toAbsoluteUrl helper for relative URLs
   else if (overlay.src.startsWith("/")) {
     videoSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
+  } else {
   }
 
   useEffect(() => {
-    console.log(`Preparing to load video: ${overlay.src}`);
     const handle = delayRender("Loading video");
 
     // Create a video element to preload the video
     const video = document.createElement("video");
     video.src = videoSrc;
+    
 
     const handleLoadedMetadata = () => {
-      console.log(`Video metadata loaded: ${overlay.src}`);
       continueRender(handle);
     };
 
@@ -96,7 +100,7 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
       // Ensure we don't leave hanging render delays
       continueRender(handle);
     };
-  }, [overlay.src]);
+  }, [overlay.src, videoSrc]);
 
   // Calculate if we're in the exit phase (last 30 frames)
   const isExitPhase = frame >= overlay.durationInFrames - 30;
@@ -111,7 +115,6 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
       : {};
 
   // Apply exit animation only during exit phase
-  console.log("VIDEO LAYER CONTENT ENTER ANIMATION", enterAnimation);
 
   const exitAnimation =
     isExitPhase && overlay.styles.animation?.exit
@@ -131,6 +134,7 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
     filter: overlay.styles.filter || "none",
     boxShadow: overlay.styles.boxShadow || "none",
     border: overlay.styles.border || "none",
+    clipPath: overlay.styles.clipPath || "none",
     ...(isExitPhase ? exitAnimation : enterAnimation),
   };
 
@@ -145,12 +149,14 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
     justifyContent: "center",
   };
 
-
+  // Convert videoStartTime from seconds to frames for OffthreadVideo
+  const startFromFrames = Math.round((overlay.videoStartTime || 0) * FPS);
+  
   return (
     <div style={containerStyle}>
       <OffthreadVideo
         src={videoSrc}
-        startFrom={overlay.videoStartTime || 0}
+        startFrom={startFromFrames}
         style={videoStyle}
         volume={overlay.styles.volume ?? 1}
         playbackRate={overlay.speed ?? 1}

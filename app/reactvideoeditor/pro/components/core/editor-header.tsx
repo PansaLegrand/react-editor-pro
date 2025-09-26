@@ -49,7 +49,7 @@ export interface EditorHeaderProps {
  *   availableThemes={[{id: 'purple', name: 'Purple', className: 'theme-purple'}]}
  *   onThemeChange={(theme) => console.log('Theme changed:', theme)}
  *   hideThemeToggle={false}
- *   defaultTheme="light"
+ *   defaultTheme="dark"
  * />
  * 
  * // Using ThemeProvider context (no props needed)
@@ -84,7 +84,7 @@ export function EditorHeader({
   const resolvedOnThemeChange = onThemeChange ?? themeConfig?.onThemeChange;
   const resolvedShowDefaultThemes = showDefaultThemes ?? themeConfig?.showDefaultThemes ?? true;
   const resolvedHideThemeToggle = hideThemeToggle ?? themeConfig?.hideThemeToggle ?? false;
-  const resolvedDefaultTheme = defaultTheme ?? themeConfig?.defaultTheme ?? 'light';
+  const resolvedDefaultTheme = defaultTheme ?? themeConfig?.defaultTheme ?? 'dark';
 
   // Use the theme switcher hook to apply default theme when toggle is hidden
   const { setTheme } = useExtendedThemeSwitcher({

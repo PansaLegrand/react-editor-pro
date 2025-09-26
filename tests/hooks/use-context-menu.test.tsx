@@ -1,5 +1,6 @@
+import { useContextMenu } from "@/app/reactvideoeditor/pro/hooks/use-context-menu";
 import { renderHook, act } from "@testing-library/react";
-import { useContextMenu } from "../../components/editor/version-7.0.0/hooks/use-context-menu";
+
 
 describe("useContextMenu", () => {
   it("should initialize with null context menu", () => {

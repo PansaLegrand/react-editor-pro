@@ -2,8 +2,6 @@
 
 import React from 'react';
 
-import './reactvideoeditor/pro/styles.css';
-
 import { HttpRenderer } from './reactvideoeditor/pro/utils/http-renderer';
 import { ReactVideoEditor } from './reactvideoeditor/pro/components/react-video-editor';
 import { createPexelsVideoAdaptor } from './reactvideoeditor/pro/adaptors/pexels-video-adaptor';
@@ -36,29 +34,30 @@ export default function SimplePage() {
   
 
    // Default renderer uses NextJS API routes
-  //  const ssrRenderer = React.useMemo(() => 
-  //   new HttpRenderer('/api/latest/ssr', {
-  //     type: 'ssr',
-  //     entryPoint: '/api/latest/ssr'
-  //   }), []
-  // );
-
-  const lambdaRenderer = React.useMemo(() => 
-    new HttpRenderer('/api/latest/lambda', {
-      type: 'lambda',
-      entryPoint: '/api/latest/lambda'
+   const ssrRenderer = React.useMemo(() => 
+    new HttpRenderer('/api/latest/ssr', {
+      type: 'ssr',
+      entryPoint: '/api/latest/ssr'
     }), []
   );
 
-  return (
+  // const lambdaRenderer = React.useMemo(() => 
+  //   new HttpRenderer('/api/latest/lambda', {
+  //     type: 'lambda',
+  //     entryPoint: '/api/latest/lambda'
+  //   }), []
+  // );
+
+    return (
     <div className="w-full h-screen">
       <ReactVideoEditor
         projectId={PROJECT_ID}
         defaultOverlays={DEFAULT_OVERLAYS as any}
         fps={30}
-        renderer={lambdaRenderer}
+        renderer={ssrRenderer}
         disabledPanels={[]}
         availableThemes={availableThemes}
+        defaultTheme="dark"
         adaptors={{
           video: [createPexelsVideoAdaptor('CEOcPegZJRoNztih7auwNoFZmIFTmlYoZTI0NgTRCUxkFhXORBhERORM')],
           images: [createPexelsImageAdaptor('CEOcPegZJRoNztih7auwNoFZmIFTmlYoZTI0NgTRCUxkFhXORBhERORM')],

@@ -5,12 +5,11 @@ import { useState, useEffect, useRef } from "react";
 
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
 import { useEditorContext } from "../../../contexts/editor-context";
-import { useTimeline } from "../../../contexts/timeline-context";
 import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
-import { StandardAudio } from "../../../types/media-adaptors";
 import { SoundDetails } from "./sound-details";
 import { UnifiedTabs } from "../shared/unified-tabs";
 import SoundCard, { AudioWithSource } from "./sound-card";
+import { getSrcDuration } from "../../../hooks/use-src-duration";
 
 
 
@@ -39,14 +38,14 @@ const SoundsOverlayPanel: React.FC = () => {
   
   const { searchAudio, audioAdaptors } = useMediaAdaptors();
   const {
-    addOverlay,
     overlays,
-    durationInFrames,
     selectedOverlayId,
     changeOverlay,
+    currentFrame,
+    setOverlays,
+    setSelectedOverlayId,
   } = useEditorContext();
-  const { findNextAvailablePosition } = useTimelinePositioning();
-  const { visibleRows } = useTimeline();
+  const { addAtPlayhead } = useTimelinePositioning();
   const [localOverlay, setLocalOverlay] = useState<SoundOverlay | null>(null);
 
   useEffect(() => {
@@ -144,12 +143,12 @@ const SoundsOverlayPanel: React.FC = () => {
   };
 
   /**
-   * Adds a sound overlay to the timeline at the next available position
+   * Adds a sound overlay to the timeline at the current playhead position
    * Calculates duration based on the sound length (30fps)
    *
    * @param {AudioWithSource} sound - The audio track to add to the timeline
    */
-  const handleAddToTimeline = (sound: AudioWithSource) => {
+  const handleAddToTimeline = async (sound: AudioWithSource) => {
     // Check if the sound has a valid URL
     if (!sound.file || sound.file.trim() === '') {
       console.error('Cannot add sound to timeline: No URL provided for sound', sound.title);
@@ -158,16 +157,29 @@ const SoundsOverlayPanel: React.FC = () => {
       return;
     }
 
-    // Find the next available position on the timeline
-    const { from, row } = findNextAvailablePosition(
+    // Add at the current playhead position
+    const { from, row, updatedOverlays } = addAtPlayhead(
+      currentFrame,
       overlays,
-      visibleRows,
-      durationInFrames
+      'bottom'
     );
 
-    // Create the sound overlay configuration
-    const newSoundOverlay: SoundOverlay = {
-      id: Date.now(),
+    // Get actual audio duration using media-parser
+    let durationInFrames = sound.duration * 30; // fallback to existing calculation
+    let mediaSrcDuration: number | undefined;
+    
+    try {
+      const result = await getSrcDuration(sound.file);
+      durationInFrames = result.durationInFrames;
+      mediaSrcDuration = result.durationInSeconds;
+    } catch (error) {
+      console.warn("Failed to get audio duration, using fallback:", error);
+      // Use the duration from the sound object as fallback
+      mediaSrcDuration = sound.duration;
+    }
+
+    // Create the sound overlay configuration without an ID (will be generated)
+    const newSoundOverlay = {
       type: OverlayType.SOUND,
       content: sound.title,
       src: sound.file, // This is now guaranteed to exist
@@ -180,13 +192,20 @@ const SoundsOverlayPanel: React.FC = () => {
       height: 100,
       rotation: 0,
       isDragging: false,
-      durationInFrames: sound.duration * 30, // 30fps
+      durationInFrames,
+      mediaSrcDuration,
       styles: {
         opacity: 1,
       },
     };
 
-    addOverlay(newSoundOverlay);
+    // Update overlays with both the shifted overlays and the new overlay in a single operation
+    const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
+    const overlayWithId = { ...newSoundOverlay, id: newId } as SoundOverlay;
+    const finalOverlays = [...updatedOverlays, overlayWithId];
+    
+    setOverlays(finalOverlays);
+    setSelectedOverlayId(newId);
   };
 
   // Filter audio tracks based on active tab

@@ -1,73 +1,100 @@
-import React, { useCallback } from "react";
+import React, { useState, useEffect } from "react";
 
 import { ScrollArea } from "../../ui/scroll-area";
 import { useEditorContext } from "../../../contexts/editor-context";
-import { Overlay, OverlayType, StickerCategory } from "../../../types";
+import { Overlay, OverlayType, StickerCategory, StickerOverlay } from "../../../types";
 import {
   templatesByCategory,
   getStickerCategories,
 } from "../../../templates/sticker-templates/sticker-helpers";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
-import { useTimeline } from "../../../contexts/timeline-context";
 import { useIsMobile } from "../../../hooks/use-mobile";
 import { UnifiedTabs } from "../shared/unified-tabs";
 import { StickerPreview } from "./sticker-preview";
-
-
-
+import { StickerDetails } from "./sticker-details";
 
 export function StickersPanel() {
-  const { addOverlay, overlays, durationInFrames } = useEditorContext();
-  const { findNextAvailablePosition } = useTimelinePositioning();
-  const { visibleRows } = useTimeline();
+  const { 
+    overlays, 
+    currentFrame, 
+    setOverlays, 
+    setSelectedOverlayId,
+    selectedOverlayId,
+    changeOverlay,
+  } = useEditorContext();
+  const { addAtPlayhead } = useTimelinePositioning();
   const stickerCategories = getStickerCategories();
   const isMobile = useIsMobile();
+  const [localOverlay, setLocalOverlay] = useState<StickerOverlay | null>(null);
 
-  const handleStickerClick = useCallback(
-    (templateId: string) => {
-      const template = Object.values(templatesByCategory)
-        .flat()
-        .find((t) => t.config.id === templateId);
+  // Track selected overlay for edit mode
+  useEffect(() => {
+    if (selectedOverlayId === null) {
+      setLocalOverlay(null);
+      return;
+    }
 
-      if (!template) return;
+    const selectedOverlay = overlays.find(
+      (overlay) => overlay.id === selectedOverlayId
+    );
 
-      const { from, row } = findNextAvailablePosition(
-        overlays,
-        visibleRows,
-        durationInFrames
-      );
+    if (selectedOverlay?.type === OverlayType.STICKER) {
+      setLocalOverlay(selectedOverlay as StickerOverlay);
+    }
+  }, [selectedOverlayId, overlays]);
 
-      const newOverlay: Overlay = {
-        id: Date.now(),
-        type: OverlayType.STICKER,
-        content: template.config.id,
-        category: template.config.category as StickerCategory,
-        durationInFrames: 50,
-        from,
-        height: 150,
-        width: 150,
-        left: 0,
-        top: 0,
-        row,
-        isDragging: false,
-        rotation: 0,
-        styles: {
-          opacity: 1,
-          zIndex: 1,
-          ...template.config.defaultProps?.styles,
-        },
-      };
+  /**
+   * Updates an existing sticker overlay's properties
+   * @param updatedOverlay - The modified overlay object
+   * Updates both local state and global editor context
+   */
+  const handleUpdateOverlay = (updatedOverlay: StickerOverlay) => {
+    setLocalOverlay(updatedOverlay);
+    changeOverlay(updatedOverlay.id, () => updatedOverlay);
+  };
 
-      addOverlay(newOverlay);
-    },
-    [
-      addOverlay,
+  const handleStickerClick = (templateId: string) => {
+    const template = Object.values(templatesByCategory)
+      .flat()
+      .find((t) => t.config.id === templateId);
+
+    if (!template) return;
+
+    const { from, row, updatedOverlays } = addAtPlayhead(
+      currentFrame,
       overlays,
-      visibleRows,
-      durationInFrames,
-      findNextAvailablePosition,
-    ]
-  );
+      'top'
+    );
+
+    // Create the new overlay without an ID (we'll generate it)
+    const newOverlay = {
+      type: OverlayType.STICKER,
+      content: template.config.id,
+      category: template.config.category as StickerCategory,
+      durationInFrames: 50,
+      from,
+      height: 150,
+      width: 150,
+      left: 0,
+      top: 0,
+      row,
+      isDragging: false,
+      rotation: 0,
+      styles: {
+        opacity: 1,
+        zIndex: 1,
+        ...template.config.defaultProps?.styles,
+      },
+    };
+
+    // Update overlays with both the shifted overlays and the new overlay in a single operation
+    const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
+    const overlayWithId = { ...newOverlay, id: newId } as Overlay;
+    const finalOverlays = [...updatedOverlays, overlayWithId];
+    
+    setOverlays(finalOverlays);
+    setSelectedOverlayId(newId);
+  };
 
   const renderStickerContent = (category: string) => (
     <div className="grid grid-cols-2 gap-3 pt-3 pb-3">
@@ -88,6 +115,19 @@ export function StickersPanel() {
     </div>
   );
 
+  // If we're in edit mode, show the details panel
+  if (localOverlay) {
+    return (
+      <div className="flex flex-col gap-4 p-2 h-full">
+        <StickerDetails
+          localOverlay={localOverlay}
+          setLocalOverlay={handleUpdateOverlay}
+        />
+      </div>
+    );
+  }
+
+  // Otherwise show the sticker selection panel
   return (
     <div className="flex flex-col gap-4 p-2 h-full [&_[data-radix-scroll-area-viewport]]:!scrollbar-none">
       <UnifiedTabs

@@ -29,12 +29,6 @@ export interface ReactVideoEditorAPI {
   durationInSeconds: number;
   formatTime: (frame: number) => string;
 
-  // History
-  undo: () => void;
-  redo: () => void;
-  canUndo: boolean;
-  canRedo: boolean;
-
   // Aspect Ratio
   aspectRatio: string;
   setAspectRatio: (ratio: AspectRatio) => void;
@@ -114,10 +108,6 @@ export const useReactVideoEditor = (): ReactVideoEditorAPI => {
     formatTime,
     durationInFrames,
     durationInSeconds,
-    undo,
-    redo,
-    canUndo,
-    canRedo,
     aspectRatio,
     setAspectRatio,
     playerDimensions,
@@ -194,12 +184,6 @@ export const useReactVideoEditor = (): ReactVideoEditorAPI => {
     durationInFrames,
     durationInSeconds,
     formatTime,
-
-    // History
-    undo,
-    redo,
-    canUndo,
-    canRedo,
 
     // Aspect Ratio
     aspectRatio,

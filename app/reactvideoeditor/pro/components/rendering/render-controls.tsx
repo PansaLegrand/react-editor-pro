@@ -147,7 +147,7 @@ const RenderControls: React.FC<RenderControlsProps> = ({
                   <div className="flex flex-col">
                     <div className="text-xs text-primary">
                       {render.status === "error" ? (
-                        <span className="text-red-400 font-medium">
+                        <span className="text-red-400 font-light">
                           Render Failed
                         </span>
                       ) : (
@@ -190,7 +190,8 @@ const RenderControls: React.FC<RenderControlsProps> = ({
         size="sm"
         variant="outline"
         className="font-light"
-        disabled={state.status === "rendering" || state.status === "invoking"}
+        disabled={true}
+        // disabled={state.status === "rendering" || state.status === "invoking"}
       >
         {state.status === "rendering" ? (
           <>

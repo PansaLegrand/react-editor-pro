@@ -71,6 +71,7 @@ export enum OverlayType {
       backdropFilter?: string;
       border?: string;
       animation?: AnimationConfig;
+      fontSizeScale?: number; // Scale factor for font size (1.0 = 100%, 0.5 = 50%, 2.0 = 200%)
     };
   };
   
@@ -117,6 +118,7 @@ export enum OverlayType {
     src: string;
     videoStartTime?: number;
     speed?: number;
+    mediaSrcDuration?: number; // in seconds - total duration of the source media file
     styles: BaseStyles & {
       objectFit?: "contain" | "cover" | "fill" | "none" | "scale-down";
       objectPosition?: string;
@@ -128,6 +130,13 @@ export enum OverlayType {
       padding?: string;
       paddingBackgroundColor?: string;
       animation?: AnimationConfig; // Using shared type
+      // Crop properties
+      cropEnabled?: boolean;
+      cropX?: number; // Crop X position as percentage (0-100)
+      cropY?: number; // Crop Y position as percentage (0-100)
+      cropWidth?: number; // Crop width as percentage (0-100)
+      cropHeight?: number; // Crop height as percentage (0-100)
+      clipPath?: string; // Generated CSS clipPath
     };
   };
   
@@ -137,6 +146,8 @@ export enum OverlayType {
     content: string;
     src: string;
     startFromSound?: number;
+    videoDurationInFrames?: number;
+    mediaSrcDuration?: number; // in seconds - total duration of the source media file
     styles: BaseStyles & {
       volume?: number;
     };
@@ -410,6 +421,13 @@ export interface ImageStyles extends BaseStyles {
   paddingBackgroundColor?: string;
   animation?: AnimationConfig;
   layout3D?: Layout3DConfig;
+  // Crop properties
+  cropEnabled?: boolean;
+  cropX?: number; // Crop X position as percentage (0-100)
+  cropY?: number; // Crop Y position as percentage (0-100)
+  cropWidth?: number; // Crop width as percentage (0-100)
+  cropHeight?: number; // Crop height as percentage (0-100)
+  clipPath?: string; // Generated CSS clipPath
 }
   
   // Update ImageOverlay to match ClipOverlay pattern

@@ -53,7 +53,7 @@ export const TemplateGrid: React.FC<TemplateGridProps> = ({
   if (error) {
     return (
       <div className="bg-destructive border border-destructive rounded-lg p-3">
-        <div className="text-destructive text-sm font-medium">
+        <div className="text-destructive text-sm font-light">
           Error loading templates: {error}
         </div>
       </div>

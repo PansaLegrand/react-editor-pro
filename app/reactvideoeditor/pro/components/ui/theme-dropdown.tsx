@@ -35,7 +35,7 @@ export const ThemeDropdown: React.FC<ThemeDropdownProps> = ({
   const { currentTheme, setTheme, availableThemes: allThemes, getThemeInfo } = useExtendedThemeSwitcher({
     customThemes: availableThemes,
     showDefaultThemes,
-    defaultTheme: selectedTheme || 'light'
+    defaultTheme: selectedTheme || 'dark'
   });
 
   // Use controlled theme if provided, otherwise use internal state
@@ -80,7 +80,7 @@ export const ThemeDropdown: React.FC<ThemeDropdownProps> = ({
         <Button
           variant="ghost"
           size={size}
-          className={`hidden sm:flex border h-7 p-3 text-xs items-center gap-1 text-foreground ${className || ''}`}
+          className={`sm:flex border h-7 p-3 text-xs items-center gap-1 text-foreground ${className || ''}`}
           title={`Current theme: ${currentThemeInfo?.name || displayTheme}`}
         >
           <span className="mr-1">
@@ -99,7 +99,7 @@ export const ThemeDropdown: React.FC<ThemeDropdownProps> = ({
             onClick={() => handleThemeChange(themeOption.id)}
             className={`text-xs py-1.5 flex items-center gap-2 cursor-pointer ${
               displayTheme === themeOption.id
-                ? "bg-accent text-accent-foreground font-medium"
+                ? "bg-accent text-accent-foreground font-light"
                 : "font-normal"
             }`}
           >

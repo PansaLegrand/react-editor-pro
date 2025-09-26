@@ -12,6 +12,7 @@ export const TextOverlaysPanel: React.FC = () => {
   // Update local overlay when selected overlay changes or when overlays change
   React.useEffect(() => {
     if (selectedOverlayId === null) {
+      setLocalOverlay(null);
       return;
     }
 
@@ -21,6 +22,9 @@ export const TextOverlaysPanel: React.FC = () => {
 
     if (selectedOverlay?.type === OverlayType.TEXT) {
       setLocalOverlay(selectedOverlay as TextOverlay);
+    } else {
+      // Reset localOverlay if selected overlay is not a text overlay
+      setLocalOverlay(null);
     }
   }, [selectedOverlayId, overlays]);
 
@@ -33,7 +37,7 @@ export const TextOverlaysPanel: React.FC = () => {
   return (
     <div className="h-full">
       {!isValidTextOverlay ? (
-        <SelectTextOverlay setLocalOverlay={handleSetLocalOverlay} />
+        <SelectTextOverlay />
       ) : (
         <TextDetails
           localOverlay={localOverlay}

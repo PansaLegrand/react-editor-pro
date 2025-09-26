@@ -31,9 +31,8 @@ export const SortedOutlines: React.FC<{
     overlayId: number,
     updater: (overlay: Overlay) => Overlay
   ) => void;
-  setSelectedOverlayId: React.Dispatch<React.SetStateAction<number | null>>;
   alignmentGuides: ReturnType<typeof useAlignmentGuides>;
-}> = ({ overlays, selectedOverlayId, changeOverlay, setSelectedOverlayId, alignmentGuides }) => {
+}> = ({ overlays, selectedOverlayId, changeOverlay, alignmentGuides }) => {
   const overlaysToDisplay = React.useMemo(
     () => sortOverlaysByRow(overlays),
     [overlays]
@@ -55,7 +54,6 @@ export const SortedOutlines: React.FC<{
         <SelectionOutline
           changeOverlay={changeOverlay}
           overlay={overlay}
-          setSelectedOverlayId={setSelectedOverlayId}
           selectedOverlayId={selectedOverlayId}
           isDragging={isDragging}
           alignmentGuides={alignmentGuides}

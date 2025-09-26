@@ -1,20 +1,50 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Overlay, OverlayType, CaptionStyles, CaptionOverlay } from "../types";
 import { defaultCaptionStyles } from "../components/overlay/captions/caption-settings";
 
 /**
  * Hook to manage overlay elements in the editor
  * Overlays can be text, videos, or sounds that are positioned on the timeline
+ * @param initialOverlays - Default overlays to initialize with
+ * @param waitForAutosave - If true, wait for autosave check before using initialOverlays
  * @returns Object containing overlay state and management functions
  */
-export const useOverlays = (initialOverlays?: Overlay[]) => {
-  // Initialize with provided overlays or default overlays
-  const [overlays, setOverlays] = useState<Overlay[]>(initialOverlays || []);
+export const useOverlays = (initialOverlays?: Overlay[], waitForAutosave?: boolean) => {
+  // Initialize with provided overlays or default overlays (unless waiting for autosave)
+  const [overlays, setOverlays] = useState<Overlay[]>(
+    waitForAutosave ? [] : (initialOverlays || [])
+  );
+  
+  // Track if we've applied initial overlays when waitForAutosave is true
+  const [hasAppliedInitial, setHasAppliedInitial] = useState(!waitForAutosave);
 
   // Tracks which overlay is currently selected for editing
   const [selectedOverlayId, setSelectedOverlayId] = useState<number | null>(
     null
   );
+
+  // Multi-select support: tracks which overlays are currently selected
+  const [selectedOverlayIds, setSelectedOverlayIds] = useState<number[]>([]);
+
+  // Keep single selection and multiselect in sync for backward compatibility
+  useEffect(() => {
+    if (selectedOverlayId !== null && !selectedOverlayIds.includes(selectedOverlayId)) {
+      setSelectedOverlayIds([selectedOverlayId]);
+    } else if (selectedOverlayId === null && selectedOverlayIds.length > 0) {
+      setSelectedOverlayIds([]);
+    }
+  }, [selectedOverlayId]); // Remove selectedOverlayIds from dependency
+
+  // Update single selection when multiselect changes (use first selected item)
+  useEffect(() => {
+    if (selectedOverlayIds.length === 1 && selectedOverlayIds[0] !== selectedOverlayId) {
+      setSelectedOverlayId(selectedOverlayIds[0]);
+    } else if (selectedOverlayIds.length === 0 && selectedOverlayId !== null) {
+      setSelectedOverlayId(null);
+    } else if (selectedOverlayIds.length > 1 && selectedOverlayId !== selectedOverlayIds[0]) {
+      setSelectedOverlayId(selectedOverlayIds[0]);
+    }
+  }, [selectedOverlayIds]); // Remove selectedOverlayId from dependency
 
   /**
    * Updates properties of a specific overlay
@@ -68,6 +98,7 @@ export const useOverlays = (initialOverlays?: Overlay[]) => {
       prevOverlays.filter((overlay) => overlay.id !== id)
     );
     setSelectedOverlayId(null);
+    setSelectedOverlayIds((prevIds) => prevIds.filter((prevId) => prevId !== id));
   }, []);
 
   /**
@@ -153,17 +184,16 @@ export const useOverlays = (initialOverlays?: Overlay[]) => {
     const fps = 30; // Make this configurable
     const msPerFrame = 1000 / fps;
 
-    console.log("=== Starting Caption Split Operation ===");
-    console.log(
-      `Split requested at frame ${splitFrame} (${splitFrame * msPerFrame}ms)`
-    );
-
     setOverlays((prevOverlays) => {
       const overlayToSplit = prevOverlays.find((overlay) => overlay.id === id);
       if (!overlayToSplit) {
         console.log("Overlay not found:", id);
         return prevOverlays;
       }
+
+      console.log(`=== Starting ${overlayToSplit.type} Split Operation ===`);
+      console.log(`Split requested at frame ${splitFrame} (${splitFrame * msPerFrame}ms)`);
+      console.log("Original overlay:", overlayToSplit);
 
       // Validate split point
       if (
@@ -195,6 +225,8 @@ export const useOverlays = (initialOverlays?: Overlay[]) => {
         secondHalfStartTime
       );
 
+      console.log("Split results:", { firstHalf, secondHalf });
+
       return prevOverlays
         .map((overlay) => (overlay.id === id ? firstHalf : overlay))
         .concat(secondHalf);
@@ -220,6 +252,7 @@ export const useOverlays = (initialOverlays?: Overlay[]) => {
   const resetOverlays = useCallback(() => {
     setOverlays([]);
     setSelectedOverlayId(null);
+    setSelectedOverlayIds([]);
   }, []);
 
   /**
@@ -230,10 +263,25 @@ export const useOverlays = (initialOverlays?: Overlay[]) => {
     changeOverlay(updatedOverlay.id, () => updatedOverlay);
   }, [changeOverlay]);
 
+  /**
+   * Apply initial overlays if we're waiting for autosave and no saved state was loaded
+   */
+  const applyInitialOverlaysIfNeeded = useCallback((savedStateExists: boolean) => {
+    if (waitForAutosave && !hasAppliedInitial) {
+      if (!savedStateExists && initialOverlays) {
+        setOverlays(initialOverlays);
+      }
+      setHasAppliedInitial(true);
+    }
+  }, [waitForAutosave, hasAppliedInitial, initialOverlays]);
+
   return {
     overlays,
     selectedOverlayId,
     setSelectedOverlayId,
+    // Multi-select support
+    selectedOverlayIds,
+    setSelectedOverlayIds,
     setOverlays,
     changeOverlay,
     addOverlay,
@@ -244,6 +292,7 @@ export const useOverlays = (initialOverlays?: Overlay[]) => {
     updateOverlayStyles,
     resetOverlays,
     handleOverlayChange, // Add the missing function
+    applyInitialOverlaysIfNeeded, // Add this new function
   };
 };
 
@@ -254,13 +303,16 @@ export const useOverlays = (initialOverlays?: Overlay[]) => {
  */
 const calculateSecondHalfStartTime = (
   overlay: Overlay,
-  firstPartDuration: number
+  firstPartDurationInFrames: number
 ): number => {
+  // Convert frames to seconds (assuming 30 FPS)
+  const firstPartDurationInSeconds = firstPartDurationInFrames / 30;
+  
   if (overlay.type === OverlayType.VIDEO) {
-    return (overlay.videoStartTime || 0) + firstPartDuration;
+    return (overlay.videoStartTime || 0) + firstPartDurationInSeconds;
   }
   if (overlay.type === OverlayType.SOUND) {
-    return (overlay.startFromSound || 0) + firstPartDuration;
+    return (overlay.startFromSound || 0) + firstPartDurationInSeconds;
   }
   return 0;
 };
@@ -377,9 +429,54 @@ const createSplitOverlays = (
     return [firstHalf, secondHalf];
   }
 
+  // Helper function to split waveform data for audio overlays
+  const splitWaveformData = (originalWaveformData: any, firstDuration: number, secondDuration: number, totalDuration: number) => {
+    if (!originalWaveformData?.peaks?.length) {
+      return [null, null];
+    }
+
+    const totalPeaks = originalWaveformData.peaks.length;
+    const firstPeakCount = Math.floor((firstDuration / totalDuration) * totalPeaks);
+
+    const firstHalfPeaks = originalWaveformData.peaks.slice(0, firstPeakCount);
+    const secondHalfPeaks = originalWaveformData.peaks.slice(firstPeakCount);
+
+    return [
+      {
+        peaks: firstHalfPeaks,
+        length: Math.floor((originalWaveformData.length || 0) * (firstDuration / totalDuration))
+      },
+      {
+        peaks: secondHalfPeaks,
+        length: Math.floor((originalWaveformData.length || 0) * (secondDuration / totalDuration))
+      }
+    ];
+  };
+
+  // For audio overlays, try to preserve and split waveform data
+  let firstHalfWaveformData = null;
+  let secondHalfWaveformData = null;
+
+  if (original.type === OverlayType.SOUND && (original as any).waveformData) {
+    const totalDurationSeconds = original.durationInFrames / fps;
+    const firstDurationSeconds = firstPartDuration / fps;
+    const secondDurationSeconds = secondPartDuration / fps;
+
+    [firstHalfWaveformData, secondHalfWaveformData] = splitWaveformData(
+      (original as any).waveformData,
+      firstDurationSeconds,
+      secondDurationSeconds,
+      totalDurationSeconds
+    );
+  }
+
   const firstHalf: Overlay = {
     ...original,
     durationInFrames: firstPartDuration,
+    // Preserve split waveform data for audio overlays
+    ...(original.type === OverlayType.SOUND && firstHalfWaveformData && {
+      waveformData: firstHalfWaveformData,
+    }),
   };
 
   const secondHalf: Overlay = {
@@ -392,6 +489,8 @@ const createSplitOverlays = (
     }),
     ...(original.type === OverlayType.SOUND && {
       startFromSound: secondHalfStartTime,
+      // Preserve split waveform data for audio overlays
+      ...(secondHalfWaveformData && { waveformData: secondHalfWaveformData }),
     }),
   };
 

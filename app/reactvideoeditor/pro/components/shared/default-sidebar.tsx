@@ -77,8 +77,16 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
   showIconTitles = true,
 }) => {
   const { activePanel, setActivePanel, setIsOpen } = useEditorSidebar();
-  const { setSelectedOverlayId, selectedOverlayId } = useEditorContext();
+  const { setSelectedOverlayId, selectedOverlayId, overlays } = useEditorContext();
 
+  // Get the selected overlay to check its type
+  const selectedOverlay = selectedOverlayId !== null 
+    ? overlays.find(overlay => overlay.id === selectedOverlayId) 
+    : null;
+
+  // Only show back button if there's a selected overlay AND it matches the active panel type
+  const shouldShowBackButton = selectedOverlay && selectedOverlay.type === activePanel;
+  
   const getPanelTitle = (type: OverlayType): string => {
     switch (type) {
       case OverlayType.VIDEO:
@@ -200,7 +208,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
       {/* First sidebar */}
       <Sidebar
         collapsible="none"
-        className="!w-[calc(var(--sidebar-width-icon)_+_1px)] border-r"
+        className="!w-[calc(var(--sidebar-width-icon)_+_1px)] border-r border-border "
       >
         <SidebarHeader>
           <SidebarMenu>
@@ -222,7 +230,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
-        <SidebarContent className="border-t">
+        <SidebarContent className="border-t border-border">
           <SidebarGroup className="pt-3">
             {navigationItems.map((item) => (
               <TooltipProvider key={item.title} delayDuration={0}>
@@ -251,7 +259,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
             ))}
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className="border-t">
+        <SidebarFooter className="border-t border-border  ">
           <SidebarMenu>
             <div className="flex items-center justify-center">
               <TooltipProvider delayDuration={0}>
@@ -284,13 +292,13 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
 
       {/* Second sidebar */}
       <Sidebar collapsible="none" className="hidden flex-1 md:flex bg-background">
-      <SidebarHeader className="gap-3.5 border-b px-4 py-3">
+      <SidebarHeader className="gap-3.5 border-b border-border px-4 py-3">
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center justify-between w-full">
               <h3 className="text-base font-base text-sidebar-foreground">
                 {activePanel ? getPanelTitle(activePanel) : ""} 
               </h3>
-              {selectedOverlayId !== null && (
+              {shouldShowBackButton && (
                 <Button
                   variant="ghost"
                   size="icon"
