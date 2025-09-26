@@ -8,6 +8,7 @@ import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
 import { StandardVideo } from "../../../types/media-adaptors";
 import { MediaOverlayPanel } from "../shared/media-overlay-panel";
 import { getSrcDuration } from "../../../hooks/use-src-duration";
+import { calculateIntelligentAssetSize, getAssetDimensions } from "../../../utils/asset-sizing";
 
 /**
  * VideoOverlayPanel is a component that provides video search and management functionality.
@@ -106,7 +107,14 @@ export const VideoOverlayPanel: React.FC = () => {
     setLoadingItemKey(itemKey);
 
     try {
-      const { width, height } = getAspectRatioDimensions();
+      const canvasDimensions = getAspectRatioDimensions();
+      const assetDimensions = getAssetDimensions(video);
+      
+      // Use intelligent sizing if asset dimensions are available, otherwise fall back to canvas dimensions
+      const { width, height } = assetDimensions 
+        ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+        : canvasDimensions;
+      
       const { from, row, updatedOverlays } = addAtPlayhead(
         currentFrame,
         overlays,
@@ -149,7 +157,7 @@ export const VideoOverlayPanel: React.FC = () => {
           opacity: 1,
           zIndex: 100,
           transform: "none",
-          objectFit: "cover",
+          objectFit: "contain",
           animation: {
             enter: "none",
             exit: "none",

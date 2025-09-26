@@ -1,6 +1,7 @@
 import { useEditorContext } from "../../../contexts/editor-context";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
 import { useAspectRatio } from "../../../hooks/use-aspect-ratio";
+import { calculateIntelligentAssetSize, getAssetDimensions } from "../../../utils/asset-sizing";
 import { Overlay, OverlayType } from "../../../types";
 import { LocalMediaGallery } from "./local-media-gallery";
 
@@ -21,7 +22,16 @@ export const LocalMediaPanel: React.FC = () => {
    * Add a media file to the timeline
    */
   const handleAddToTimeline = (file: any) => {
-    const { width, height } = getAspectRatioDimensions();
+    const canvasDimensions = getAspectRatioDimensions();
+    
+    // Note: Local media files don't currently store dimension information
+    // For intelligent sizing, we would need to extract dimensions during upload
+    // For now, we fall back to canvas dimensions
+    const assetDimensions = getAssetDimensions(file);
+    const { width, height } = assetDimensions 
+      ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+      : canvasDimensions;
+    
     const { from, row, updatedOverlays } = addAtPlayhead(
       currentFrame,
       overlays,
@@ -65,7 +75,7 @@ export const LocalMediaPanel: React.FC = () => {
           opacity: 1,
           zIndex: 100,
           transform: "none",
-          objectFit: "fill",
+          objectFit: "contain",
         },
       };
     } else if (file.type === "image") {

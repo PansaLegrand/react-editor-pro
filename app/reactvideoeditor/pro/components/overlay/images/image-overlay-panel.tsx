@@ -8,6 +8,7 @@ import { ImageDetails } from "./image-details";
 import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
 import { StandardImage } from "../../../types/media-adaptors";
 import { MediaOverlayPanel } from "../shared/media-overlay-panel";
+import { calculateIntelligentAssetSize, getAssetDimensions } from "../../../utils/asset-sizing";
 
 /**
  * Type for images with source attribution
@@ -97,7 +98,14 @@ export const ImageOverlayPanel: React.FC = () => {
    * Creates a new overlay at the current playhead position and shifts existing overlays down
    */
   const handleAddImage = (image: ImageWithSource) => {
-    const { width, height } = getAspectRatioDimensions();
+    const canvasDimensions = getAspectRatioDimensions();
+    const assetDimensions = getAssetDimensions(image);
+    
+    // Use intelligent sizing if asset dimensions are available, otherwise fall back to canvas dimensions
+    const { width, height } = assetDimensions 
+      ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+      : canvasDimensions;
+    
     const { from, row, updatedOverlays } = addAtPlayhead(
       currentFrame,
       overlays,
