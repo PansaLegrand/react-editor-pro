@@ -154,9 +154,17 @@ export const useTimelineDragAndDrop = ({
             // For resize-start operations, adjust mediaStart based on position change
             if (action === "resize-start") {
               const startTimeDelta = targetStart - primaryItem.originalStart;
-              // When start moves earlier (negative delta), we need to show later media content
-              // When start moves later (positive delta), we need to show earlier media content
-              calculatedMediaStart = Math.max(0, calculatedMediaStart - startTimeDelta);
+              // When start moves later (positive delta), we need to skip more media content at the beginning
+              // When start moves earlier (negative delta), we need to show more media content from the beginning
+              calculatedMediaStart = Math.max(0, calculatedMediaStart + startTimeDelta);
+              
+              // Check if we're trying to resize before the beginning of media content
+              if (startTimeDelta < 0 && (primaryItem.mediaStart || 0) + startTimeDelta < 0) {
+                return {
+                  isValid: false,
+                  reason: `Cannot resize before the beginning of media content`
+                };
+              }
             }
             
             const maxAllowedDuration = primaryItem.mediaSrcDuration - calculatedMediaStart;
@@ -422,9 +430,18 @@ export const useTimelineDragAndDrop = ({
           const primaryItem = dragInfo.selectedItemsSnapshot.find(item => item.id === dragInfo.id);
           if (primaryItem && (primaryItem.type === 'video' || primaryItem.type === 'audio') && primaryItem.mediaSrcDuration !== undefined) {
             const startTimeDelta = newStart - primaryItem.originalStart;
-            // When start moves earlier (negative delta), we need to show later media content
-            // When start moves later (positive delta), we need to show earlier media content
-            const calculatedMediaStart = Math.max(0, (primaryItem.mediaStart || 0) - startTimeDelta);
+            // When start moves later (positive delta), we need to skip more media content at the beginning
+            // When start moves earlier (negative delta), we need to show more media content from the beginning
+            const calculatedMediaStart = Math.max(0, (primaryItem.mediaStart || 0) + startTimeDelta);
+            
+            // Prevent resizing before the beginning of media content
+            if (startTimeDelta < 0 && calculatedMediaStart <= 0) {
+              // Can't resize earlier than the available media content
+              const maxEarlierDelta = -(primaryItem.mediaStart || 0);
+              newStart = primaryItem.originalStart + maxEarlierDelta;
+              newDuration = originalEnd - newStart;
+            }
+            
             const maxAllowedDuration = primaryItem.mediaSrcDuration - calculatedMediaStart;
             
             if (newDuration > maxAllowedDuration) {

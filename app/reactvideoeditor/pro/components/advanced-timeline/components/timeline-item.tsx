@@ -124,7 +124,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
     const isMultiSelected = isSelected && selectedItemIds.length > 1;
     const handlesVisible = !splittingEnabled && !isMultiSelected && !!onDragStart;
     
-    if (!handlesVisible) {
+    if (handlesVisible) {
       if (relativeX <= resizeHandleWidth) {
         action = "resize-start";
       } else if (relativeX >= itemWidth - resizeHandleWidth) {
