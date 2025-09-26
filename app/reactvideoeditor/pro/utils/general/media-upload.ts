@@ -23,12 +23,18 @@ export const uploadMediaFile = async (file: File): Promise<UserMediaItem> => {
     const thumbnail = await generateThumbnail(file);
     let duration: number | undefined;
     
-    try {
-      const result = await getSrcDuration(file);
-      duration = result.durationInSeconds;
-    } catch (error) {
-      console.warn("Failed to get duration with media-parser, falling back to legacy method:", error);
-      duration = await getMediaDuration(file);
+    // Only try to get duration for video and audio files, not images
+    if (file.type.startsWith("video/") || file.type.startsWith("audio/")) {
+      try {
+        const result = await getSrcDuration(file);
+        duration = result.durationInSeconds;
+      } catch (error) {
+        console.warn("Failed to get duration with media-parser, falling back to legacy method:", error);
+        duration = await getMediaDuration(file);
+      }
+    } else {
+      // Images don't have duration, set to undefined
+      duration = undefined;
     }
 
     // Determine file type

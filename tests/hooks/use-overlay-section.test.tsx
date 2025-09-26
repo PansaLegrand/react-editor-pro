@@ -3,8 +3,8 @@
  */
 
 import { renderHook } from "@testing-library/react";
-import { useOverlaySelection } from "../../components/editor/version-7.0.0/hooks/use-overlay-section";
-import { OverlayType } from "../../components/editor/version-7.0.0/types";
+import { useOverlaySelection } from "@/app/reactvideoeditor/pro/hooks/use-overlay-section";
+import { OverlayType } from "@/app/reactvideoeditor/pro/types";
 
 // Mock the context hooks
 const mockSetSelectedOverlayId = jest.fn();

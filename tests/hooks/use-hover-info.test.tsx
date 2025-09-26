@@ -1,5 +1,5 @@
 import { renderHook, act } from "@testing-library/react";
-import { useHoverInfo } from "../../components/editor/version-7.0.0/hooks/use-hover-info";
+import { useHoverInfo } from "@/app/reactvideoeditor/pro/hooks/use-hover-info";
 
 describe("useHoverInfo", () => {
   it("should initialize with null hover info", () => {

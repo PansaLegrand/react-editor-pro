@@ -73,6 +73,19 @@ export async function GET(
       case '.webp':
         contentType = 'image/webp';
         break;
+      case '.svg':
+        contentType = 'image/svg+xml';
+        break;
+      case '.bmp':
+        contentType = 'image/bmp';
+        break;
+      case '.ico':
+        contentType = 'image/x-icon';
+        break;
+      case '.tiff':
+      case '.tif':
+        contentType = 'image/tiff';
+        break;
       case '.mp3':
         contentType = 'audio/mpeg';
         break;

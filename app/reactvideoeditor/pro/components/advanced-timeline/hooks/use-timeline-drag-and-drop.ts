@@ -154,7 +154,9 @@ export const useTimelineDragAndDrop = ({
             // For resize-start operations, adjust mediaStart based on position change
             if (action === "resize-start") {
               const startTimeDelta = targetStart - primaryItem.originalStart;
-              calculatedMediaStart = Math.max(0, calculatedMediaStart + startTimeDelta);
+              // When start moves earlier (negative delta), we need to show later media content
+              // When start moves later (positive delta), we need to show earlier media content
+              calculatedMediaStart = Math.max(0, calculatedMediaStart - startTimeDelta);
             }
             
             const maxAllowedDuration = primaryItem.mediaSrcDuration - calculatedMediaStart;
@@ -420,7 +422,9 @@ export const useTimelineDragAndDrop = ({
           const primaryItem = dragInfo.selectedItemsSnapshot.find(item => item.id === dragInfo.id);
           if (primaryItem && (primaryItem.type === 'video' || primaryItem.type === 'audio') && primaryItem.mediaSrcDuration !== undefined) {
             const startTimeDelta = newStart - primaryItem.originalStart;
-            const calculatedMediaStart = Math.max(0, (primaryItem.mediaStart || 0) + startTimeDelta);
+            // When start moves earlier (negative delta), we need to show later media content
+            // When start moves later (positive delta), we need to show earlier media content
+            const calculatedMediaStart = Math.max(0, (primaryItem.mediaStart || 0) - startTimeDelta);
             const maxAllowedDuration = primaryItem.mediaSrcDuration - calculatedMediaStart;
             
             if (newDuration > maxAllowedDuration) {

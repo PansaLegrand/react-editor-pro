@@ -311,7 +311,9 @@ export const useTimelineTracks = ({
                 if ((item.type === 'video' || item.type === 'audio') && item.mediaStart !== undefined) {
                   // When resizing from the left (newStart changed), adjust mediaStart
                   if (startTimeDelta !== 0) {
-                    updatedMediaStart = Math.max(0, item.mediaStart + startTimeDelta);
+                    // When start moves earlier (negative delta), we need to show later media content
+                    // When start moves later (positive delta), we need to show earlier media content
+                    updatedMediaStart = Math.max(0, item.mediaStart - startTimeDelta);
                   }
                 }
 
