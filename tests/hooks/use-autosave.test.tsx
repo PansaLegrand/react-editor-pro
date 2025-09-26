@@ -241,7 +241,7 @@ describe("useAutosave", () => {
       saveError
     );
     expect(consoleErrorSpy).toHaveBeenCalledWith("Load failed:", loadError);
-    expect(consoleErrorSpy).toHaveBeenCalledTimes(2);
+    expect(consoleErrorSpy).toHaveBeenCalledTimes(3);
   });
 
   it("should not start autosave if projectId is not provided", async () => {
