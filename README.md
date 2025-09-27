@@ -31,17 +31,29 @@ These instructions will get you a copy of the project up and running on your loc
    npm install
    ```
 
-4. Create a `.env.local` file in the root directory and add your Pexels API key:
+4. Create a `.env.local` file in the root directory and add your API keys:
 
    ```
    NEXT_PUBLIC_PEXELS_API_KEY=your_pexels_api_key_here
+   
+   # PostHog Analytics (Optional)
+   NEXT_PUBLIC_POSTHOG_ENABLED=false
+   NEXT_PUBLIC_POSTHOG_KEY=your_posthog_project_key_here
+   NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
    ```
 
+   **Pexels API Key:**
    You can obtain a free API key by:
-
    1. Going to https://www.pexels.com/api/
    2. Signing up for a Pexels account
    3. Copying your API key from the dashboard
+
+   **PostHog Analytics (Optional):**
+   PostHog is disabled by default. To enable analytics:
+   1. Set `NEXT_PUBLIC_POSTHOG_ENABLED=true`
+   2. Get your project key from https://posthog.com/
+   3. Add your project key to `NEXT_PUBLIC_POSTHOG_KEY`
+   4. Optionally customize the host with `NEXT_PUBLIC_POSTHOG_HOST`
 
 5. Start the development server:
 
