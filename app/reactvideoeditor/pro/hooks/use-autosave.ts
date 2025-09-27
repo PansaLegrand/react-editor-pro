@@ -47,15 +47,20 @@ export const useAutosave = (
     const autoLoadState = async () => {
       if (hasCheckedForAutosave) return;
 
+      console.log('[Autosave] Starting initial load for project:', projectId);
+
       try {
         const loadedState = await loadEditorState(projectId);
+        console.log('[Autosave] Load completed, state found:', !!loadedState);
+        
         if (loadedState && onLoad) {
           onLoad(loadedState);
         }
         setHasCheckedForAutosave(true);
         setIsInitialLoadComplete(true);
       } catch (error) {
-        console.error("Failed to auto-load state:", error);
+        console.error('[Autosave] Failed to auto-load state:', error);
+        // Always complete the load even if it fails to prevent infinite loading
         setHasCheckedForAutosave(true);
         setIsInitialLoadComplete(true);
       }
@@ -79,7 +84,7 @@ export const useAutosave = (
           lastSavedStateRef.current = currentStateString;
           if (onSave) onSave();
         } catch (error) {
-          console.error("Autosave failed:", error);
+          console.error('[Autosave] Save failed:', error);
         }
       }
     };
@@ -104,7 +109,7 @@ export const useAutosave = (
       if (onSave) onSave();
       return true;
     } catch (error) {
-      console.error("Manual save failed:", error);
+      console.error('[Autosave] Manual save failed:', error);
       return false;
     }
   };
@@ -118,7 +123,7 @@ export const useAutosave = (
       }
       return loadedState;
     } catch (error) {
-      console.error("Load failed:", error);
+      console.error('[Autosave] Manual load failed:', error);
       return null;
     }
   };

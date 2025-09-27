@@ -14,7 +14,7 @@ if (process.env.SENTRY_DSN && process.env.NEXT_PUBLIC_SENTRY_ENABLED === "true")
     tracesSampleRate: process.env.SENTRY_TRACES_SAMPLE_RATE ? parseFloat(process.env.SENTRY_TRACES_SAMPLE_RATE) : 1,
 
     // Enable logs to be sent to Sentry
-    enableLogs: process.env.SENTRY_ENABLE_LOGS !== "false",
+    enableLogs:true,
 
     // Setting this option to true will print useful information to the console while you're setting up Sentry.
     debug: process.env.SENTRY_DEBUG === "true",

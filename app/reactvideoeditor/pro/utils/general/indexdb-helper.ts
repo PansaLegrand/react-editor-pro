@@ -15,20 +15,21 @@ const AUTOSAVE_STORE = 'autosave';
  */
 export const clearDatabase = (): Promise<void> => {
   return new Promise((resolve, reject) => {
+    console.log('[IndexedDB] Clearing database...');
     const deleteRequest = indexedDB.deleteDatabase(DB_NAME);
     
     deleteRequest.onsuccess = () => {
-      console.log('Database cleared successfully');
+      console.log('[IndexedDB] Database cleared successfully');
       resolve();
     };
     
     deleteRequest.onerror = (event) => {
-      console.error('Error clearing database:', event);
+      console.error('[IndexedDB] Error clearing database:', event);
       reject('Error clearing database');
     };
     
     deleteRequest.onblocked = () => {
-      console.warn('Database deletion blocked - close all tabs using this database');
+      console.warn('[IndexedDB] Database deletion blocked - close all tabs using this database');
       reject('Database deletion blocked');
     };
   });
@@ -40,30 +41,42 @@ export const clearDatabase = (): Promise<void> => {
  */
 export const initDatabase = (): Promise<IDBDatabase> => {
   return new Promise((resolve, reject) => {
+    console.log('[IndexedDB] Initializing database...');
+    
+    // Check if IndexedDB is available
+    if (!window.indexedDB) {
+      console.error('[IndexedDB] IndexedDB not supported');
+      reject(new Error('IndexedDB not supported'));
+      return;
+    }
+
     const request = indexedDB.open(DB_NAME, DB_VERSION);
 
     request.onerror = (event) => {
       const error = (event.target as IDBOpenDBRequest).error;
-      console.error('Error opening IndexedDB:', error);
+      console.error('[IndexedDB] Error opening database:', error);
       
       // If it's a version error, provide more helpful information
       if (error && error.name === 'VersionError') {
-        console.error('Database version conflict. Consider clearing the database or updating the version number.');
+        console.error('[IndexedDB] Database version conflict. Consider clearing the database or updating the version number.');
       }
       
-      reject(`Error opening IndexedDB: ${error?.message || 'Unknown error'}`);
+      reject(new Error(`Error opening IndexedDB: ${error?.message || 'Unknown error'}`));
     };
 
     request.onsuccess = (event) => {
       const db = (event.target as IDBOpenDBRequest).result;
+      console.log('[IndexedDB] Database initialized successfully');
       resolve(db);
     };
 
     request.onupgradeneeded = (event) => {
+      console.log('[IndexedDB] Database upgrade needed');
       const db = (event.target as IDBOpenDBRequest).result;
       
       // Create projects store
       if (!db.objectStoreNames.contains(PROJECTS_STORE)) {
+        console.log('[IndexedDB] Creating projects store');
         const projectsStore = db.createObjectStore(PROJECTS_STORE, { keyPath: 'id' });
         projectsStore.createIndex('name', 'name', { unique: false });
         projectsStore.createIndex('lastModified', 'lastModified', { unique: false });
@@ -71,6 +84,7 @@ export const initDatabase = (): Promise<IDBDatabase> => {
       
       // Create autosave store
       if (!db.objectStoreNames.contains(AUTOSAVE_STORE)) {
+        console.log('[IndexedDB] Creating autosave store');
         const autosaveStore = db.createObjectStore(AUTOSAVE_STORE, { keyPath: 'id' });
         autosaveStore.createIndex('timestamp', 'timestamp', { unique: false });
       }
@@ -85,6 +99,8 @@ export const initDatabase = (): Promise<IDBDatabase> => {
  * @returns Promise that resolves when the save is complete
  */
 export const saveEditorState = async (projectId: string, editorState: any): Promise<void> => {
+  console.log('[IndexedDB] Saving editor state for project:', projectId);
+  
   try {
     const db = await initDatabase();
     const transaction = db.transaction([AUTOSAVE_STORE], 'readwrite');
@@ -100,12 +116,13 @@ export const saveEditorState = async (projectId: string, editorState: any): Prom
       const request = store.put(autosaveData);
       
       request.onsuccess = () => {
+        console.log('[IndexedDB] Editor state saved successfully');
         resolve();
       };
       
       request.onerror = (event) => {
-        console.error('Error saving editor state:', event);
-        reject('Error saving editor state');
+        console.error('[IndexedDB] Error saving editor state:', event);
+        reject(new Error('Error saving editor state'));
       };
       
       transaction.oncomplete = () => {
@@ -113,7 +130,7 @@ export const saveEditorState = async (projectId: string, editorState: any): Prom
       };
     });
   } catch (error) {
-    console.error('Failed to save editor state:', error);
+    console.error('[IndexedDB] Failed to save editor state:', error);
     throw error;
   }
 };
@@ -124,6 +141,8 @@ export const saveEditorState = async (projectId: string, editorState: any): Prom
  * @returns Promise that resolves with the editor state or null if not found
  */
 export const loadEditorState = async (projectId: string): Promise<any | null> => {
+  console.log('[IndexedDB] Loading editor state for project:', projectId);
+  
   try {
     const db = await initDatabase();
     const transaction = db.transaction([AUTOSAVE_STORE], 'readonly');
@@ -134,12 +153,14 @@ export const loadEditorState = async (projectId: string): Promise<any | null> =>
       
       request.onsuccess = () => {
         const result = request.result;
-        resolve(result ? result.editorState : null);
+        const editorState = result ? result.editorState : null;
+        console.log('[IndexedDB] Editor state loaded:', editorState ? 'found' : 'not found');
+        resolve(editorState);
       };
       
       request.onerror = (event) => {
-        console.error('Error loading editor state:', event);
-        reject('Error loading editor state');
+        console.error('[IndexedDB] Error loading editor state:', event);
+        reject(new Error('Error loading editor state'));
       };
       
       transaction.oncomplete = () => {
@@ -147,7 +168,7 @@ export const loadEditorState = async (projectId: string): Promise<any | null> =>
       };
     });
   } catch (error) {
-    console.error('Failed to load editor state:', error);
+    console.error('[IndexedDB] Failed to load editor state:', error);
     throw error;
   }
 };
