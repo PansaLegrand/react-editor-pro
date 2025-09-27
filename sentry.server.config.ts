@@ -15,6 +15,11 @@ if (process.env.SENTRY_DSN && process.env.NEXT_PUBLIC_SENTRY_ENABLED === "true")
     // Enable logs to be sent to Sentry
     enableLogs:true,
 
+    integrations: [
+      // send console.log, console.warn, and console.error calls as logs to Sentry
+      Sentry.consoleLoggingIntegration({ levels: ["log", "warn", "error"] }),
+    ],
+    
     // Setting this option to true will print useful information to the console while you're setting up Sentry.
     debug: process.env.SENTRY_DEBUG === "true",
   });
