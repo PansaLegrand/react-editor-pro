@@ -39,6 +39,7 @@
     "@remotion/lambda": "4.0.272",
     "@remotion/player": "4.0.272",
     "@remotion/renderer": "4.0.272",
+    "@sentry/nextjs": "^10.15.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
