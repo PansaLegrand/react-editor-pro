@@ -165,7 +165,7 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
   const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
     if (!onTimeClick) return;
     
-    e.preventDefault();
+    // Don't prevent default here - this causes the passive event listener error
     e.stopPropagation();
 
     const touch = e.touches[0];
@@ -174,14 +174,21 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
     const startX = touch.clientX;
     const startY = touch.clientY;
 
-    // Add haptic feedback
-    if ('vibrate' in navigator) {
-      navigator.vibrate(10);
+    // Add haptic feedback only if user has interacted with the page
+    // Check for user activation to avoid the blocked vibrate call
+    if ('vibrate' in navigator && navigator.userActivation?.hasBeenActive) {
+      try {
+        navigator.vibrate(10);
+      } catch (error) {
+        // Silently fail if vibrate is blocked
+        console.debug('Vibrate blocked:', error);
+      }
     }
 
     let hasMoved = false;
 
     const handleTouchMove = (e: TouchEvent) => {
+      // Only prevent default during move, not on start
       e.preventDefault();
       const touch = e.touches[0];
       if (!touch) return;
@@ -231,6 +238,7 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
       onDragStateChange?.(false);
     };
 
+    // Use passive: false only for touchmove where we need preventDefault
     document.addEventListener("touchmove", handleTouchMove, { passive: false });
     document.addEventListener("touchend", handleTouchEnd);
   }, [onTimeClick, totalDuration, onDragStateChange]);
