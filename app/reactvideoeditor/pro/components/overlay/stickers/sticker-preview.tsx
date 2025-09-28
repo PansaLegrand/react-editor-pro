@@ -82,6 +82,7 @@ const StickerPreview = memo(
             compositionHeight={140}
             fps={30}
             initialFrame={15}
+            acknowledgeRemotionLicense={true}
             autoPlay={false}
             loop
             controls={false}

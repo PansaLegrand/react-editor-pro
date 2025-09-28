@@ -177,6 +177,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 durationInFrames={PLAYER_CONFIG.durationInFrames}
                 fps={PLAYER_CONFIG.fps}
                 playbackRate={playbackRate}
+                acknowledgeRemotionLicense={true}
                 inputProps={{
                   overlays,
                   setSelectedOverlayId,
@@ -217,6 +218,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 width: "100%",
                 height: "100%",
               }}
+              acknowledgeRemotionLicense={true}
               durationInFrames={PLAYER_CONFIG.durationInFrames}
               fps={PLAYER_CONFIG.fps}
               playbackRate={playbackRate}

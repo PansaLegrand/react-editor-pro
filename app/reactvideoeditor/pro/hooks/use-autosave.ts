@@ -47,11 +47,8 @@ export const useAutosave = (
     const autoLoadState = async () => {
       if (hasCheckedForAutosave) return;
 
-      console.log('[Autosave] Starting initial load for project:', projectId);
-
       try {
         const loadedState = await loadEditorState(projectId);
-        console.log('[Autosave] Load completed, state found:', !!loadedState);
         
         if (loadedState && onLoad) {
           onLoad(loadedState);
