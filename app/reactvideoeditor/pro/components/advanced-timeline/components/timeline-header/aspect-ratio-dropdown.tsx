@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '@/components/ui/button';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +18,8 @@ import {
   Check,
   ChevronDown
 } from 'lucide-react';
-import { AspectRatio } from '../../../../types';
+import { Button } from '../../../ui/button';
+import type { AspectRatio } from '../../../../types';
 
 interface AspectRatioDropdownProps {
   /** Current aspect ratio */

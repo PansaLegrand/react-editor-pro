@@ -2,12 +2,13 @@ import React, { useCallback } from "react";
 
 import { ZoomOut, ZoomIn, Maximize } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Separator } from "@radix-ui/react-separator";
+
 
 import { ZOOM_CONSTRAINTS } from "../../constants";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../../ui/tooltip";
 import { Slider } from "../../../ui/slider";
+import { Button } from "../../../ui/button";
+import { Separator } from "../../../ui/separator";
 
 
 interface ZoomControlsProps {

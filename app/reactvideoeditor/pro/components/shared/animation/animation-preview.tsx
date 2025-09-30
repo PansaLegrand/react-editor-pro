@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { AnimationTemplate } from "../../../adaptors/default-animation-adaptors";
-import { cn } from "@/lib/utils";
+import { cn } from "../../../utils/general/utils";
+import type { AnimationTemplate } from "../../../templates/animation-templates";
 
 interface AnimationPreviewProps {
   animation: AnimationTemplate;
