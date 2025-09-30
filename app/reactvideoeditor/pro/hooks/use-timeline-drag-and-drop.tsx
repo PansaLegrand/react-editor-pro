@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { Overlay, OverlayType } from "../types";
 import { useEditorContext } from "../contexts/editor-context";
+import { FPS } from "../../../constants";
 
 // Add PushCalculationResult interface back
 interface PushCalculationResult {
@@ -422,7 +423,7 @@ export const useTimelineDragAndDrop = ({
           additionalUpdates = {
             videoStartTime: Math.max(
               0,
-              (originalOverlay.videoStartTime || 0) + trimmedFrames
+              (originalOverlay.videoStartTime || 0) + (trimmedFrames / FPS)
             ),
           };
         } else if (originalOverlay.type === OverlayType.SOUND) {
