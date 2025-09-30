@@ -494,9 +494,9 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
           />
           
           {/* Debug label */}
-          <div className="absolute top-0 left-0 bg-black/80 text-white text-[8px] px-1 py-0.5 rounded-br z-10 pointer-events-none">
+          {/* <div className="absolute top-0 left-0 bg-black/80 text-white text-[8px] px-1 py-0.5 rounded-br z-10 pointer-events-none">
             S:{item.start.toFixed(2)} E:{item.end.toFixed(2)} D:{duration.toFixed(2)} MS:{item.mediaStart?.toFixed(2) || 'N/A'} ME:{item.mediaEnd?.toFixed(2) || 'N/A'} MD:{item.mediaStart !== undefined && item.mediaEnd !== undefined ? (item.mediaEnd - item.mediaStart).toFixed(2) : 'N/A'} MSD:{item.mediaSrcDuration?.toFixed(2) || 'N/A'}
-          </div> 
+          </div>  */}
        
           
           <TimelineItemSplitLine 
