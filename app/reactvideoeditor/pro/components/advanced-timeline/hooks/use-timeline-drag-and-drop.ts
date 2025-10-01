@@ -195,19 +195,24 @@ export const useTimelineDragAndDrop = ({
           };
         }
         
-        // Single item drag on magnetic track - proceed with normal magnetic logic
-        const availableItems = targetTrack.items.filter(item => !excludeIds.includes(item.id));
-        const preview = calculateMagneticInsertionPreview(
-          availableItems,
-          targetDuration,
-          targetStart
-        );
+        // Only apply magnetic insertion logic for move operations
+        if (action === "move") {
+          const availableItems = targetTrack.items.filter(item => !excludeIds.includes(item.id));
+          const preview = calculateMagneticInsertionPreview(
+            availableItems,
+            targetDuration,
+            targetStart
+          );
+          
+          return { 
+            isValid: true, 
+            magneticStart: preview.insertionStart,
+            magneticPreview: preview.previewItems
+          };
+        }
         
-        return { 
-          isValid: true, 
-          magneticStart: preview.insertionStart,
-          magneticPreview: preview.previewItems
-        };
+        // For resize on magnetic tracks, allow without altering start via insertion logic
+        return { isValid: true };
       }
       
       // For non-magnetic tracks, handle differently based on action

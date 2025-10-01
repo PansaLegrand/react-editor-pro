@@ -88,7 +88,7 @@ describe("useAutosave", () => {
     expect(loadEditorState).toHaveBeenCalledWith("test-project");
     expect(onLoad).not.toHaveBeenCalled();
     expect(consoleErrorSpy).toHaveBeenCalledWith(
-      "Failed to auto-load state:",
+      "[Autosave] Failed to auto-load state:",
       expect.any(Error)
     );
 
@@ -237,10 +237,13 @@ describe("useAutosave", () => {
 
     // Verify error messages
     expect(consoleErrorSpy).toHaveBeenCalledWith(
-      "Manual save failed:",
+      "[Autosave] Manual save failed:",
       saveError
     );
-    expect(consoleErrorSpy).toHaveBeenCalledWith("Load failed:", loadError);
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      "[Autosave] Manual load failed:",
+      loadError
+    );
     expect(consoleErrorSpy).toHaveBeenCalledTimes(3);
   });
 

@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, master] # runs on pushes to main/master
   pull_request:
-    branches: [main, master] # runs on PRs targeting main/master
 
 jobs:
   test:
