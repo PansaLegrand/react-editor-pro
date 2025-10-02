@@ -92,7 +92,7 @@ export const SettingsPanel: React.FC = () => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-xs">
-              Show Alignment Guides
+              Show Alignment Guide
             </label>
             <Switch
               checked={showAlignmentGuides}
