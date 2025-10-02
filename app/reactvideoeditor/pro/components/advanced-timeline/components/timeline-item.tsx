@@ -7,9 +7,9 @@ import {
   TimelineItemResizeHandles,
   TimelineItemSplitLine,
   TimelineItemContextMenu,
+  TimelineItemFadeOverlays,
 } from './timeline-item/';
 import { ContextMenu, ContextMenuTrigger } from '../../ui/context-menu';
-
 
 interface TimelineItemProps {
   item: TimelineItemType;
@@ -443,6 +443,10 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
     (currentFrame / fps >= item.start && currentFrame / fps <= item.end) : false;
   const showSplitOption = !isMultiSelection && !!onSplitItems && isPlayheadOverItem;
 
+  // Extract fade values from item data (for audio/sound items)
+  const fadeIn = item.data?.styles?.fadeIn ?? 0;
+  const fadeOut = item.data?.styles?.fadeOut ?? 0;
+
   return (
     <ContextMenu onOpenChange={onContextMenuOpenChange}>
       <ContextMenuTrigger asChild>
@@ -491,6 +495,13 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
             onThumbnailDisplayChange={handleThumbnailDisplayChange} // Pass callback to detect thumbnail display
             currentFrame={currentFrame}
             fps={fps}
+          />
+          
+          {/* Fade overlays for audio/sound items */}
+          <TimelineItemFadeOverlays 
+            fadeIn={fadeIn}
+            fadeOut={fadeOut}
+            duration={duration}
           />
           
           {/* Debug label */}

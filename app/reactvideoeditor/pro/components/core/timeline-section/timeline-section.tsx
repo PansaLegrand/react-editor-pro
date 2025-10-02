@@ -132,6 +132,15 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
             }
           }
           
+          // Check sound overlay specific properties (including fade effects)
+          if (overlay.type === OverlayType.SOUND) {
+            const soundOverlay = overlay as any; // SoundOverlay type
+            const lastSoundOverlay = lastOverlay as any;
+            if (JSON.stringify(soundOverlay.styles || {}) !== JSON.stringify(lastSoundOverlay.styles || {})) {
+              return true;
+            }
+          }
+          
           return false;
         });
       

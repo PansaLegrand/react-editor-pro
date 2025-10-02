@@ -17,6 +17,11 @@ interface AudioItemContentProps {
     sampleRate?: number;
     bitrate?: string;
     channels?: number;
+    styles?: {
+      fadeIn?: number; // Fade in duration in seconds
+      fadeOut?: number; // Fade out duration in seconds
+      volume?: number;
+    };
   };
   itemWidth: number;
   itemHeight: number;

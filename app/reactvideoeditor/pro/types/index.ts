@@ -150,6 +150,8 @@ export enum OverlayType {
     mediaSrcDuration?: number; // in seconds - total duration of the source media file
     styles: BaseStyles & {
       volume?: number;
+      fadeIn?: number; // Fade in duration in seconds
+      fadeOut?: number; // Fade out duration in seconds
     };
   };
 
