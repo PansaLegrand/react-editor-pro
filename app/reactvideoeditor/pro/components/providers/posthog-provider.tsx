@@ -15,12 +15,37 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Only initialize PostHog if it's enabled and we have a key
     if (isPostHogEnabled) {
+      // Suppress PostHog network errors in production
+      if (typeof window !== "undefined" && process.env.NODE_ENV === "production") {
+        // Store original fetch to wrap it
+        const originalFetch = window.fetch;
+        window.fetch = async (...args) => {
+          try {
+            return await originalFetch(...args);
+          } catch (error) {
+            // Silently catch PostHog-related fetch errors
+            const url = typeof args[0] === "string" 
+              ? args[0] 
+              : args[0] instanceof Request 
+                ? args[0].url 
+                : args[0]?.toString();
+            if (url && url.includes("posthog.com")) {
+              // Return a dummy response to prevent errors from propagating
+              return new Response(null, { status: 200 });
+            }
+            throw error;
+          }
+        };
+      }
+
       posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
         api_host:
           process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
         person_profiles: "identified_only",
         capture_pageview: false, // We'll handle this manually
         capture_pageleave: true,
+        // Disable external dependency loading to reduce errors
+        disable_external_dependency_loading: true,
         // Handle blocked requests gracefully (ad blockers, privacy extensions, etc.)
         on_xhr_error: (failedRequest: XMLHttpRequest) => {
           // Silently handle errors - only log in development
