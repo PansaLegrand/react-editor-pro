@@ -97,6 +97,13 @@ export const useTimelineTransforms = () => {
       });
     }
 
+    console.log('[TIMELINE-TRANSFORMS] Overlays → Tracks:', {
+      totalOverlays: overlays.length,
+      totalTracks: tracks.length,
+      overlayRows: overlays.map(o => ({ id: o.id, row: o.row, type: o.type })),
+      trackItems: tracks.map(t => ({ trackId: t.id, itemCount: t.items.length, itemIds: t.items.map(i => i.id) }))
+    });
+
     return tracks;
   }, []);
 
@@ -104,6 +111,16 @@ export const useTimelineTransforms = () => {
    * Transform timeline tracks back to overlays
    */
   const transformTracksToOverlays = React.useCallback((tracks: TimelineTrack[]): Overlay[] => {
+    console.log('[TIMELINE-TRANSFORMS] Starting Tracks → Overlays:', {
+      totalTracks: tracks.length,
+      trackDetails: tracks.map((t, idx) => ({ 
+        trackId: t.id, 
+        trackIndex: idx, 
+        itemCount: t.items.length,
+        items: t.items.map(i => ({ id: i.id, trackId: i.trackId, start: i.start, end: i.end }))
+      }))
+    });
+    
     const overlays: Overlay[] = [];
     
     tracks.forEach((track, trackIndex) => {
@@ -119,6 +136,20 @@ export const useTimelineTransforms = () => {
             row: trackIndex,
           };
 
+          console.log('[TIMELINE-TRANSFORMS] Track Item → Overlay:', {
+            itemId: item.id,
+            trackId: item.trackId,
+            trackIndex,
+            originalRow: originalOverlay.row,
+            newRow: trackIndex,
+            type: originalOverlay.type,
+            hasSrc: 'src' in originalOverlay,
+            width: originalOverlay.width,
+            height: originalOverlay.height,
+            left: originalOverlay.left,
+            top: originalOverlay.top,
+          });
+
           // Update media timing properties based on timeline item's mediaStart
           if (originalOverlay.type === OverlayType.VIDEO && item.mediaStart !== undefined) {
             // Keep mediaStart in seconds for videoStartTime (video-layer-content.tsx expects seconds)
@@ -131,6 +162,21 @@ export const useTimelineTransforms = () => {
           overlays.push(updatedOverlay);
         }
       });
+    });
+
+    console.log('[TIMELINE-TRANSFORMS] Tracks → Overlays Complete:', {
+      totalTracks: tracks.length,
+      totalOverlays: overlays.length,
+      overlayDetails: overlays.map(o => ({ 
+        id: o.id, 
+        row: o.row, 
+        type: o.type,
+        from: o.from,
+        duration: o.durationInFrames,
+        hasSrc: 'src' in o,
+        width: o.width,
+        height: o.height
+      }))
     });
    
     return overlays;

@@ -45,13 +45,14 @@ export const useTimelineHandlers = ({
     isUpdatingFromTimelineRef.current = true;
     
     const newOverlays = transformTracksToOverlays(newTracks);
+    
     setOverlays(newOverlays);
     
     // Reset flag after a longer delay to prevent race conditions with debounced text panel updates
     setTimeout(() => {
       isUpdatingFromTimelineRef.current = false;
     }, 500); // Increased from 0 to 500ms to account for debounced updates
-  }, [setOverlays, transformTracksToOverlays]);
+  }, [setOverlays, transformTracksToOverlays, overlays]);
 
   // Handler for frame changes from timeline
   const handleTimelineFrameChange = React.useCallback((frame: number) => {
@@ -136,22 +137,53 @@ export const useTimelineHandlers = ({
 
   // Handler for item move
   const handleItemMove = React.useCallback((itemId: string, newStart: number, newEnd: number, newTrackId: string) => {
+    const timestamp = Date.now();
     const overlayId = parseInt(itemId, 10);
     const overlay = overlays.find(o => o.id === overlayId);
+    
+    console.log(`[TIMELINE-HANDLERS][${timestamp}] handleItemMove CALLED:`, {
+      itemId,
+      overlayId,
+      newTrackId,
+      newStart,
+      newEnd,
+      isUpdatingFlag: isUpdatingFromTimelineRef.current,
+      currentOverlayState: overlays.map(o => ({ id: o.id, row: o.row, type: o.type })),
+      overlayFound: !!overlay
+    });
+    
+    // CRITICAL FIX: Don't process individual item moves when we're in the middle of a batch track update
+    // This prevents double-updates where handleTracksChange already processed all changes
+    if (isUpdatingFromTimelineRef.current) {
+      return;
+    }
+    
     if (overlay) {
       const newRow = parseInt(newTrackId.replace('track-', ''), 10);
+      
       const updatedOverlay: Overlay = {
         ...overlay,
         from: Math.round(newStart * FPS),
         durationInFrames: Math.round((newEnd - newStart) * FPS),
         row: newRow,
       };
+
       handleOverlayChange(updatedOverlay);
+    } else {
+      console.error(`[TIMELINE-HANDLERS][${timestamp}] ❌ Overlay not found for move:`, { itemId, overlayId, availableOverlays: overlays.map(o => o.id) });
     }
-  }, [overlays, handleOverlayChange]);
+  }, [overlays, handleOverlayChange, isUpdatingFromTimelineRef]);
 
   // Handler for item resize
   const handleItemResize = React.useCallback((itemId: string, newStart: number, newEnd: number) => {
+    const timestamp = Date.now();
+    
+    // CRITICAL FIX: Don't process individual item resizes when we're in the middle of a batch track update
+    if (isUpdatingFromTimelineRef.current) {
+      console.log(`[TIMELINE-HANDLERS][${timestamp}] 🛑 SKIPPING handleItemResize - batch update in progress`);
+      return;
+    }
+    
     const overlayId = parseInt(itemId, 10);
     const overlay = overlays.find(o => o.id === overlayId);
     if (overlay) {
@@ -162,7 +194,7 @@ export const useTimelineHandlers = ({
       };
       handleOverlayChange(updatedOverlay);
     }
-  }, [overlays, handleOverlayChange]);
+  }, [overlays, handleOverlayChange, isUpdatingFromTimelineRef]);
 
   return {
     isUpdatingFromTimelineRef,

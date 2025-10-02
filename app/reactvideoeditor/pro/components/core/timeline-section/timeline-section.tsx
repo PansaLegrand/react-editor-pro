@@ -4,7 +4,6 @@ import { TimelineTrack } from '../../advanced-timeline/types';
 
 import { useEditorContext } from '../../../contexts/editor-context';
 
-
 import { useTimelineTransforms } from './hooks/use-timeline-transforms';
 import { useTimelineHandlers } from './hooks/use-timeline-handlers';
 import { Overlay, TextOverlay, CaptionOverlay, OverlayType } from '../../../types';
@@ -88,12 +87,16 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
 
   // Update timeline tracks when overlays change (but not during timeline updates)
   React.useEffect(() => {
-    if (!isUpdatingFromTimelineRef.current) {
+    const isUpdating = isUpdatingFromTimelineRef.current;
+    
+    if (!isUpdating) {
       // Only update if overlays have actually changed (deep comparison of key properties)
       const hasChanged = overlays.length !== lastProcessedOverlaysRef.current.length ||
         overlays.some((overlay, index) => {
           const lastOverlay = lastProcessedOverlaysRef.current[index];
-          if (!lastOverlay) return true;
+          if (!lastOverlay) {
+            return true;
+          }
           
           // Check basic properties
           if (overlay.id !== lastOverlay.id ||
@@ -137,7 +140,7 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
         setTimelineTracks(transformOverlaysToTracks(overlays));
       }
     }
-  }, [overlays, transformOverlaysToTracks]);
+  }, [overlays, transformOverlaysToTracks, isUpdatingFromTimelineRef]);
 
   // Playback control handlers
   const handlePlay = React.useCallback(() => {
