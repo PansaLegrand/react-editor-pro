@@ -21,6 +21,13 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         person_profiles: "identified_only",
         capture_pageview: false, // We'll handle this manually
         capture_pageleave: true,
+        // Handle blocked requests gracefully (ad blockers, privacy extensions, etc.)
+        on_xhr_error: (failedRequest: XMLHttpRequest) => {
+          // Silently handle errors - only log in development
+          if (process.env.NODE_ENV === "development") {
+            console.warn("PostHog request blocked or failed:", failedRequest.status);
+          }
+        },
       });
     }
   }, []);
