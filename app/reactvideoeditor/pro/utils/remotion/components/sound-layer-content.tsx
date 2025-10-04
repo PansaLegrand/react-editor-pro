@@ -15,7 +15,7 @@ const useSafeEditorContext = () => {
   try {
     return useEditorContext();
   } catch {
-    return { baseUrl: undefined, fps: 30 };
+    return { baseUrl: undefined };
   }
 };
 
@@ -23,14 +23,11 @@ export const SoundLayerContent: React.FC<SoundLayerContentProps> = ({
   overlay,
   baseUrl,
 }) => {
-  const { baseUrl: contextBaseUrl, fps: contextFps } = useSafeEditorContext();
+  const { baseUrl: contextBaseUrl } = useSafeEditorContext();
   const frame = useCurrentFrame();
   
   // Use prop baseUrl first, then context baseUrl
   const resolvedBaseUrl = baseUrl || contextBaseUrl;
-  
-  // Use FPS from context, fallback to 30 if not available
-  const fps = contextFps || 30;
 
   // Safety check - don't render Audio if src is missing
   if (!overlay.src || overlay.src.trim() === '') {
@@ -60,6 +57,8 @@ export const SoundLayerContent: React.FC<SoundLayerContentProps> = ({
   const fadeOut = Math.max(0, overlay.styles?.fadeOut ?? 0); // Ensure non-negative
   
   // Calculate fade multiplier based on current frame
+  // Assuming 30fps for fade calculation
+  const fps = 30;
   const fadeInFrames = fadeIn * fps;
   const fadeOutFrames = fadeOut * fps;
   const totalFrames = overlay.durationInFrames || 0;
