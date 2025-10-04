@@ -163,9 +163,9 @@ export const SoundDetails: React.FC<SoundDetailsProps> = ({
 
             <div className="flex items-center gap-3 pt-1">
               <Slider
-                value={[Math.min(localOverlay?.styles?.fadeIn ?? 0, duration)]}
+                value={[Math.max(0, Math.min(localOverlay?.styles?.fadeIn ?? 0, duration))]}
                 onValueChange={(value) =>
-                  handleStyleChange({ fadeIn: Math.min(value[0], duration) })
+                  handleStyleChange({ fadeIn: Math.max(0, Math.min(value[0], duration)) })
                 }
                 min={0}
                 max={duration}
@@ -186,9 +186,9 @@ export const SoundDetails: React.FC<SoundDetailsProps> = ({
 
             <div className="flex items-center gap-3 pt-1">
               <Slider
-                value={[Math.min(localOverlay?.styles?.fadeOut ?? 0, duration)]}
+                value={[Math.max(0, Math.min(localOverlay?.styles?.fadeOut ?? 0, duration))]}
                 onValueChange={(value) =>
-                  handleStyleChange({ fadeOut: Math.min(value[0], duration) })
+                  handleStyleChange({ fadeOut: Math.max(0, Math.min(value[0], duration)) })
                 }
                 min={0}
                 max={duration}

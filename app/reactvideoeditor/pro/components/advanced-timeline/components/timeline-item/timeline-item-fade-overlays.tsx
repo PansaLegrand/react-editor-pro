@@ -1,4 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+
+// Visual constants for fade overlays
+const FADE_LINE_STROKE_WIDTH = 1.5;
+const FADE_LINE_OPACITY = 0.4;
+const FADE_OVERLAY_OPACITY = 0.35;
 
 /**
  * FadeOverlays Component
@@ -9,25 +14,35 @@ export const TimelineItemFadeOverlays: React.FC<{
   fadeIn?: number;
   fadeOut?: number;
   duration: number;
-}> = ({ fadeIn = 0, fadeOut = 0, duration }) => {
+}> = React.memo(({ fadeIn = 0, fadeOut = 0, duration }) => {
+  // Memoize all calculations
+  const { fadeInPercent, fadeOutPercent } = useMemo(() => {
+    // Ensure non-negative values
+    const safeFadeIn = Math.max(0, fadeIn);
+    const safeFadeOut = Math.max(0, fadeOut);
+    
+    // Prevent fade overlays from crossing over each other
+    // If fadeIn + fadeOut > duration, scale them proportionally
+    let adjustedFadeIn = safeFadeIn;
+    let adjustedFadeOut = safeFadeOut;
+    
+    const totalFade = safeFadeIn + safeFadeOut;
+    if (totalFade > duration && duration > 0) {
+      // Scale both fades proportionally so they sum to the duration
+      const scaleFactor = duration / totalFade;
+      adjustedFadeIn = safeFadeIn * scaleFactor;
+      adjustedFadeOut = safeFadeOut * scaleFactor;
+    }
+    
+    // Calculate percentages for the fade regions using adjusted values
+    const fadeInPercent = duration > 0 ? Math.min((adjustedFadeIn / duration) * 100, 100) : 0;
+    const fadeOutPercent = duration > 0 ? Math.min((adjustedFadeOut / duration) * 100, 100) : 0;
+    
+    return { fadeInPercent, fadeOutPercent };
+  }, [fadeIn, fadeOut, duration]);
+  
+  // Early return if no fades
   if (fadeIn === 0 && fadeOut === 0) return null;
-  
-  // Prevent fade overlays from crossing over each other
-  // If fadeIn + fadeOut > duration, scale them proportionally
-  let adjustedFadeIn = fadeIn;
-  let adjustedFadeOut = fadeOut;
-  
-  const totalFade = fadeIn + fadeOut;
-  if (totalFade > duration && duration > 0) {
-    // Scale both fades proportionally so they sum to the duration
-    const scaleFactor = duration / totalFade;
-    adjustedFadeIn = fadeIn * scaleFactor;
-    adjustedFadeOut = fadeOut * scaleFactor;
-  }
-  
-  // Calculate percentages for the fade regions using adjusted values
-  const fadeInPercent = duration > 0 ? (adjustedFadeIn / duration) * 100 : 0;
-  const fadeOutPercent = duration > 0 ? (adjustedFadeOut / duration) * 100 : 0;
   
   return (
     <>
@@ -36,7 +51,7 @@ export const TimelineItemFadeOverlays: React.FC<{
         <div
           className="absolute left-0 top-0 bottom-0 pointer-events-none z-10"
           style={{
-            width: `${Math.min(fadeInPercent, 100)}%`,
+            width: `${fadeInPercent}%`,
           }}
         >
           <svg
@@ -50,14 +65,14 @@ export const TimelineItemFadeOverlays: React.FC<{
               y1="100"
               x2="100"
               y2="0"
-              stroke="rgba(255, 255, 255, 0.4)"
-              strokeWidth="1.5"
+              stroke={`rgba(255, 255, 255, ${FADE_LINE_OPACITY})`}
+              strokeWidth={FADE_LINE_STROKE_WIDTH}
               vectorEffect="non-scaling-stroke"
             />
             {/* Gray out the top-left triangle (above the fade line) */}
             <polygon
               points="0,0 100,0 0,100"
-              fill="rgba(0, 0, 0, 0.35)"
+              fill={`rgba(0, 0, 0, ${FADE_OVERLAY_OPACITY})`}
             />
           </svg>
         </div>
@@ -68,7 +83,7 @@ export const TimelineItemFadeOverlays: React.FC<{
         <div
           className="absolute right-0 top-0 bottom-0 pointer-events-none z-10"
           style={{
-            width: `${Math.min(fadeOutPercent, 100)}%`,
+            width: `${fadeOutPercent}%`,
           }}
         >
           <svg
@@ -82,18 +97,20 @@ export const TimelineItemFadeOverlays: React.FC<{
               y1="0"
               x2="100"
               y2="100"
-              stroke="rgba(255, 255, 255, 0.4)"
-              strokeWidth="1.5"
+              stroke={`rgba(255, 255, 255, ${FADE_LINE_OPACITY})`}
+              strokeWidth={FADE_LINE_STROKE_WIDTH}
               vectorEffect="non-scaling-stroke"
             />
             {/* Gray out the top-right triangle (above the fade line) */}
             <polygon
               points="0,0 100,0 100,100"
-              fill="rgba(0, 0, 0, 0.35)"
+              fill={`rgba(0, 0, 0, ${FADE_OVERLAY_OPACITY})`}
             />
           </svg>
         </div>
       )}
     </>
   );
-}; 
+});
+
+TimelineItemFadeOverlays.displayName = 'TimelineItemFadeOverlays';
