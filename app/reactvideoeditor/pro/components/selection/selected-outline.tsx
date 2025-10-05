@@ -93,13 +93,11 @@ export const SelectionOutline: React.FC<{
   // Handle double-click to enable cropping
   const handleDoubleClick = useCallback(
     (e: React.MouseEvent) => {
-      console.log("Selection outline double-click detected!", overlay.type, overlay.id);
       e.stopPropagation();
       
       // Only enable crop for VIDEO and IMAGE types
       if (overlay.type === OverlayType.VIDEO || overlay.type === OverlayType.IMAGE) {
         const currentOverlay = overlay as ClipOverlay | ImageOverlay;
-        console.log("Croppable overlay, cropEnabled:", currentOverlay.styles?.cropEnabled);
         
         // If crop is not already enabled, enable it with default values
         if (!currentOverlay.styles?.cropEnabled) {
