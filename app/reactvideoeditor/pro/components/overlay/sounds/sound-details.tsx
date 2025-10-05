@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import { SoundOverlay } from "../../../types";
 import { Play, Pause } from "lucide-react";
 import { Button } from "../../ui/button";
@@ -37,15 +37,15 @@ export const SoundDetails: React.FC<SoundDetailsProps> = ({
   const [duration, setDuration] = useState<number>(localOverlay.mediaSrcDuration ?? 10);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Memoized event handler to prevent unnecessary re-renders
+  const handleLoadedMetadata = useCallback(() => {
+    if (audioRef.current && audioRef.current.duration) {
+      setDuration(audioRef.current.duration);
+    }
+  }, []);
+
   useEffect(() => {
     audioRef.current = new Audio(localOverlay.src);
-    
-    // Listen for metadata to get the actual duration
-    const handleLoadedMetadata = () => {
-      if (audioRef.current && audioRef.current.duration) {
-        setDuration(audioRef.current.duration);
-      }
-    };
     
     audioRef.current.addEventListener('loadedmetadata', handleLoadedMetadata);
     
@@ -56,7 +56,7 @@ export const SoundDetails: React.FC<SoundDetailsProps> = ({
         audioRef.current.currentTime = 0;
       }
     };
-  }, [localOverlay.src, localOverlay.mediaSrcDuration]);
+  }, [localOverlay.src, localOverlay.mediaSrcDuration, handleLoadedMetadata]);
 
   /**
    * Toggles the play/pause state of the audio
@@ -88,6 +88,40 @@ export const SoundDetails: React.FC<SoundDetailsProps> = ({
       },
     };
     setLocalOverlay(updatedOverlay);
+  };
+
+  /**
+   * Handles fade in changes with cross-validation against fade out
+   * Ensures fadeIn + fadeOut <= duration by adjusting fadeOut if necessary
+   * @param {number[]} value - New fade in value from slider
+   */
+  const handleFadeInChange = (value: number[]) => {
+    const newFadeIn = Math.max(0, Math.min(value[0], duration));
+    const currentFadeOut = localOverlay?.styles?.fadeOut ?? 0;
+    
+    if (newFadeIn + currentFadeOut > duration) {
+      const adjustedFadeOut = Math.max(0, duration - newFadeIn);
+      handleStyleChange({ fadeIn: newFadeIn, fadeOut: adjustedFadeOut });
+    } else {
+      handleStyleChange({ fadeIn: newFadeIn });
+    }
+  };
+
+  /**
+   * Handles fade out changes with cross-validation against fade in
+   * Ensures fadeIn + fadeOut <= duration by adjusting fadeIn if necessary
+   * @param {number[]} value - New fade out value from slider
+   */
+  const handleFadeOutChange = (value: number[]) => {
+    const newFadeOut = Math.max(0, Math.min(value[0], duration));
+    const currentFadeIn = localOverlay?.styles?.fadeIn ?? 0;
+    
+    if (currentFadeIn + newFadeOut > duration) {
+      const adjustedFadeIn = Math.max(0, duration - newFadeOut);
+      handleStyleChange({ fadeIn: adjustedFadeIn, fadeOut: newFadeOut });
+    } else {
+      handleStyleChange({ fadeOut: newFadeOut });
+    }
   };
 
   return (
@@ -164,9 +198,7 @@ export const SoundDetails: React.FC<SoundDetailsProps> = ({
             <div className="flex items-center gap-3 pt-1">
               <Slider
                 value={[Math.max(0, Math.min(localOverlay?.styles?.fadeIn ?? 0, duration))]}
-                onValueChange={(value) =>
-                  handleStyleChange({ fadeIn: Math.max(0, Math.min(value[0], duration)) })
-                }
+                onValueChange={handleFadeInChange}
                 min={0}
                 max={duration}
                 step={0.1}
@@ -187,9 +219,7 @@ export const SoundDetails: React.FC<SoundDetailsProps> = ({
             <div className="flex items-center gap-3 pt-1">
               <Slider
                 value={[Math.max(0, Math.min(localOverlay?.styles?.fadeOut ?? 0, duration))]}
-                onValueChange={(value) =>
-                  handleStyleChange({ fadeOut: Math.max(0, Math.min(value[0], duration)) })
-                }
+                onValueChange={handleFadeOutChange}
                 min={0}
                 max={duration}
                 step={0.1}
