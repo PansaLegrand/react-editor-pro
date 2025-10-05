@@ -1,4 +1,4 @@
-import { Audio } from "remotion";
+import { Audio, useCurrentFrame, interpolate } from "remotion";
 import { SoundOverlay } from "../../../types";
 import { toAbsoluteUrl } from "../../general/url-helper";
 import { useEditorContext } from "../../../contexts/editor-context";
@@ -24,6 +24,7 @@ export const SoundLayerContent: React.FC<SoundLayerContentProps> = ({
   baseUrl,
 }) => {
   const { baseUrl: contextBaseUrl } = useSafeEditorContext();
+  const frame = useCurrentFrame();
   
   // Use prop baseUrl first, then context baseUrl
   const resolvedBaseUrl = baseUrl || contextBaseUrl;
@@ -50,11 +51,49 @@ export const SoundLayerContent: React.FC<SoundLayerContentProps> = ({
     audioSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
   }
 
+  // Calculate volume with fade in/out
+  const baseVolume = overlay.styles?.volume ?? 1;
+  const fadeIn = Math.max(0, overlay.styles?.fadeIn ?? 0); // Ensure non-negative
+  const fadeOut = Math.max(0, overlay.styles?.fadeOut ?? 0); // Ensure non-negative
+  
+  // Calculate fade multiplier based on current frame
+  // Assuming 30fps for fade calculation
+  const fps = 30;
+  const fadeInFrames = fadeIn * fps;
+  const fadeOutFrames = fadeOut * fps;
+  const totalFrames = overlay.durationInFrames || 0;
+  
+  let fadeMultiplier = 1;
+  
+  // Apply fade in
+  if (fadeIn > 0 && frame < fadeInFrames) {
+    const fadeInMultiplier = interpolate(
+      frame,
+      [0, fadeInFrames],
+      [0, 1],
+      { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+    );
+    fadeMultiplier *= fadeInMultiplier;
+  }
+  
+  // Apply fade out
+  if (fadeOut > 0 && frame > totalFrames - fadeOutFrames) {
+    const fadeOutMultiplier = interpolate(
+      frame,
+      [totalFrames - fadeOutFrames, totalFrames],
+      [1, 0],
+      { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+    );
+    fadeMultiplier *= fadeOutMultiplier;
+  }
+  
+  const finalVolume = baseVolume * fadeMultiplier;
+
   return (
     <Audio
       src={audioSrc}
       startFrom={overlay.startFromSound || 0}
-      volume={overlay.styles?.volume ?? 1}
+      volume={finalVolume}
     />
   );
 }; 
