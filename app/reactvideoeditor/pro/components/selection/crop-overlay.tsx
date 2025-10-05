@@ -22,6 +22,7 @@ const CROP_BAR_LENGTH = 30; // Length of the drag bars
 export const CropOverlay: React.FC<{
   overlay: CroppableOverlay;
   onCropChange: (updates: {
+    cropEnabled?: boolean;
     cropX?: number;
     cropY?: number;
     cropWidth?: number;

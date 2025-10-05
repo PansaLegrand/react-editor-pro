@@ -11,6 +11,7 @@ import {
 import { Slider } from "../../ui/slider";
 import { Toggle } from "../../ui/toggle";
 import { AnimationSettings } from "../../shared/animation/animation-settings";
+import { CropSettings } from "./crop-settings";
 
 const SPEED_OPTIONS = [
   { value: 0.25, label: "0.25x" },
@@ -109,6 +110,12 @@ export const VideoSettingsPanel: React.FC<VideoSettingsPanelProps> = ({
 
   return (
     <div className="space-y-2">
+      {/* Crop Controls */}
+      <CropSettings
+        localOverlay={localOverlay}
+        handleStyleChange={handleStyleChange}
+      />
+
       {/* Volume Settings */}
       <div className="space-y-2 rounded-md bg-card p-4 border">
         <div className="flex items-center justify-between">
