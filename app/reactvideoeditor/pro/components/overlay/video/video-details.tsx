@@ -39,7 +39,7 @@ export const VideoDetails: React.FC<VideoDetailsProps> = ({
   setLocalOverlay,
 }) => {
   const { checkAndAdjustOverlaps } = useOverlayOverlapCheck();
-  const { overlays, setOverlays } = useEditorContext();
+  const { overlays, setOverlays, changeOverlay } = useEditorContext();
 
   /**
    * Updates the style properties of the video overlay
@@ -52,7 +52,11 @@ export const VideoDetails: React.FC<VideoDetailsProps> = ({
         ...updates,
       },
     };
+    // Update local state immediately for responsive UI
     setLocalOverlay(updatedOverlay);
+
+    // Update global state immediately (no debounce to prevent losing changes)
+    changeOverlay(updatedOverlay.id, () => updatedOverlay);
   };
 
   /**

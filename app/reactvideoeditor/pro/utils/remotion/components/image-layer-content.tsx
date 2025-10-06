@@ -161,10 +161,6 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     objectPosition: overlay.styles.objectPosition,
     opacity: overlay.styles.opacity,
     filter: overlay.styles.filter || "none",
-    borderRadius: overlay.styles.borderRadius || "0px",
-    boxShadow: overlay.styles.boxShadow || "none",
-    border: overlay.styles.border || "none",
-    clipPath: overlay.styles.clipPath || "none",
     // Ensure transparent background when 3D effects are active to prevent white background
     backgroundColor: overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none" 
       ? "transparent" 
@@ -205,6 +201,16 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     display: "flex", // Use flexbox for centering
     alignItems: "center",
     justifyContent: "center",
+    // Padding should be part of the total size
+    boxSizing: "border-box",
+    // Radius/border/shadow should wrap the padded container
+    borderRadius: overlay.styles.borderRadius || "0px",
+    border: overlay.styles.border || "none",
+    boxShadow: overlay.styles.boxShadow || "none",
+    // Ensure inner image respects rounded corners
+    overflow: "hidden",
+    // Apply clipPath at the container level so padding is also cropped
+    clipPath: overlay.styles.clipPath || "none",
     // Apply z-index from 3D layout if available
     zIndex: layout3DTransform.zIndex || overlay.styles.zIndex || "auto",
     // Ensure the container preserves 3D transforms
