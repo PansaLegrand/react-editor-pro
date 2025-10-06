@@ -143,10 +143,10 @@ export const CropSettings: React.FC<CropSettingsProps> = ({
         />
       </div>
 
-      <Separator/>
 
       {isCropEnabled && (
-        <>
+          <>
+          <Separator/>
           <div className="space-y-3">
             <div>
               <label className="text-xs mb-2 block">
