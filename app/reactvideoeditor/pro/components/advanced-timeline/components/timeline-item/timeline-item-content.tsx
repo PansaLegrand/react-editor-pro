@@ -49,7 +49,7 @@ export const TimelineItemContent: React.FC<TimelineItemContentProps> = ({
   const audioContentStart = type === TrackItemType.AUDIO 
     ? (mediaStart !== undefined 
         ? mediaStart 
-        : (data?.startFromSound !== undefined ? data.startFromSound : 0))
+        : (data?.startFromSound !== undefined ? data.startFromSound / 30 : 0)) // Convert frames to seconds
     : 0;
 
   // Generate waveform data for audio items - ALWAYS generate fresh waveforms
