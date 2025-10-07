@@ -56,6 +56,7 @@ export const SelectionOutline: React.FC<{
   // Handler for crop changes - for both video and image overlays
   const handleCropChange = useCallback(
     (updates: {
+      cropEnabled?: boolean;
       cropX?: number;
       cropY?: number;
       cropWidth?: number;
@@ -87,6 +88,35 @@ export const SelectionOutline: React.FC<{
       }
     },
     [overlay, changeOverlay]
+  );
+
+  // Handle double-click to enable cropping
+  const handleDoubleClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      
+      // Only enable crop for VIDEO and IMAGE types
+      if (overlay.type === OverlayType.VIDEO || overlay.type === OverlayType.IMAGE) {
+        const currentOverlay = overlay as ClipOverlay | ImageOverlay;
+        
+        // If crop is not already enabled, enable it with default values
+        if (!currentOverlay.styles?.cropEnabled) {
+          console.log("Enabling crop for overlay", overlay.id);
+          handleCropChange({
+            cropEnabled: true,
+            cropX: currentOverlay.styles?.cropX ?? 0,
+            cropY: currentOverlay.styles?.cropY ?? 0,
+            cropWidth: currentOverlay.styles?.cropWidth ?? 100,
+            cropHeight: currentOverlay.styles?.cropHeight ?? 100,
+          });
+        } else {
+          console.log("Crop already enabled");
+        }
+      } else {
+        console.log("Not a croppable overlay type");
+      }
+    },
+    [overlay, handleCropChange]
   );
 
   const style: React.CSSProperties = useMemo(() => {
@@ -207,6 +237,7 @@ export const SelectionOutline: React.FC<{
         onPointerDown={onPointerDown}
         onPointerEnter={onMouseEnter}
         onPointerLeave={onMouseLeave}
+        onDoubleClick={handleDoubleClick}
         style={style}
       >
         {isSelected ? (

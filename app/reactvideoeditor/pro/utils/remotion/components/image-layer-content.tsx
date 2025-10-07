@@ -100,6 +100,7 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
       : {};
 
   // Create adaptive transition based on 3D layout type
+  // Note: clipPath is excluded from transitions to ensure instant crop updates
   const getTransitionForLayout = (layoutKey?: string) => {
     if (!layoutKey || layoutKey === "none") {
       return "transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s ease-out, filter 0.3s ease-out";
@@ -161,10 +162,6 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     objectPosition: overlay.styles.objectPosition,
     opacity: overlay.styles.opacity,
     filter: overlay.styles.filter || "none",
-    borderRadius: overlay.styles.borderRadius || "0px",
-    boxShadow: overlay.styles.boxShadow || "none",
-    border: overlay.styles.border || "none",
-    clipPath: overlay.styles.clipPath || "none",
     // Ensure transparent background when 3D effects are active to prevent white background
     backgroundColor: overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none" 
       ? "transparent" 
@@ -205,6 +202,18 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     display: "flex", // Use flexbox for centering
     alignItems: "center",
     justifyContent: "center",
+    // Padding should be part of the total size
+    boxSizing: "border-box",
+    // Radius/border/shadow should wrap the padded container
+    borderRadius: overlay.styles.borderRadius || "0px",
+    border: overlay.styles.border || "none",
+    boxShadow: overlay.styles.boxShadow || "none",
+    // Ensure inner image respects rounded corners, but allow overflow when 3D layout is active
+    overflow: overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none" 
+      ? "visible" 
+      : "hidden",
+    // Apply clipPath at the container level so padding is also cropped
+    clipPath: overlay.styles.clipPath || "none",
     // Apply z-index from 3D layout if available
     zIndex: layout3DTransform.zIndex || overlay.styles.zIndex || "auto",
     // Ensure the container preserves 3D transforms
@@ -214,8 +223,8 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
       transformOrigin: "center center",
       backfaceVisibility: "hidden" as any,
     }),
-    // Smooth transitions for container changes
-    transition: "all 0.4s ease-out",
+    // Smooth transitions for container changes (excluding clipPath for instant crop updates)
+    transition: "padding 0.4s ease-out, background-color 0.4s ease-out, border-radius 0.4s ease-out, border 0.4s ease-out, box-shadow 0.4s ease-out",
   };
 
   // Determine the image source URL

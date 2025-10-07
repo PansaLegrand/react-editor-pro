@@ -30,11 +30,11 @@ export const AnimationSection: React.FC<AnimationSectionProps> = ({
     <Collapsible
       open={isOpen}
       onOpenChange={onToggle}
-      className="w-full mb-4 px-0 mx-0"
+      className="w-full"
     >
-      <div className="border border-outline rounded-sm overflow-hidden">
+      <div className="border rounded-md overflow-hidden bg-card">
         <CollapsibleTrigger className="w-full flex justify-between items-center px-4 py-3 bg-card hover:bg-accent/50 duration-200 ease-out">
-          <div className="flex items-center">
+          <div className="flex items-center gap-2">
             <span className="font-light text-xs">
               {title}
             </span>
@@ -62,8 +62,8 @@ export const AnimationSection: React.FC<AnimationSectionProps> = ({
           </svg>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="p-2 bg-sidebar border-t">
-            <div className="grid grid-cols-4 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">{children}</div>
+          <div className="p-4 bg-card border-t">
+            <div className="grid grid-cols-4 gap-2">{children}</div>
           </div>
         </CollapsibleContent>
       </div>

@@ -59,7 +59,7 @@ export const AnimationSettings: React.FC<AnimationSettingsProps> = ({
   const allAnimations = [noneAnimation, ...animationArray];
 
   return (
-    <div className="w-full">
+    <div className="space-y-2">
       {/* Enter Animations Section */}
       <AnimationSection
         title="Enter Animations"

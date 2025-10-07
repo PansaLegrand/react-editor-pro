@@ -130,11 +130,7 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
     objectFit: overlay.styles.objectFit || "cover",
     opacity: overlay.styles.opacity,
     transform: overlay.styles.transform || "none",
-    borderRadius: overlay.styles.borderRadius || "0px",
     filter: overlay.styles.filter || "none",
-    boxShadow: overlay.styles.boxShadow || "none",
-    border: overlay.styles.border || "none",
-    clipPath: overlay.styles.clipPath || "none",
     ...(isExitPhase ? exitAnimation : enterAnimation),
   };
 
@@ -147,6 +143,16 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
     display: "flex", // Use flexbox for centering
     alignItems: "center",
     justifyContent: "center",
+    // Padding should be part of the total size
+    boxSizing: "border-box",
+    // Radius/border/shadow should wrap the padded container
+    borderRadius: overlay.styles.borderRadius || "0px",
+    border: overlay.styles.border || "none",
+    boxShadow: overlay.styles.boxShadow || "none",
+    // Ensure inner video respects rounded corners
+    overflow: "hidden",
+    // Apply clipPath at the container level so padding is also cropped
+    clipPath: overlay.styles.clipPath || "none",
   };
 
   // Convert videoStartTime from seconds to frames for OffthreadVideo

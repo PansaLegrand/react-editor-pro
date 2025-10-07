@@ -2,6 +2,7 @@ import React from "react";
 import { ImageOverlay } from "../../../types";
 import { AnimationSettings } from "../../shared/animation/animation-settings";
 import { VisualLayoutSettings } from "../../shared/visual-layout/visual-layout-settings";
+import { CropSettings } from "../video/crop-settings";
 
 /**
  * Props for the ImageSettingsPanel component
@@ -16,11 +17,12 @@ interface ImageSettingsPanelProps {
 /**
  * ImageSettingsPanel Component
  *
- * A panel that allows users to configure animation and 3D layout settings for an image overlay.
+ * A panel that allows users to configure crop, animation and 3D layout settings for an image overlay.
  * Provides options to set both enter and exit animations from a predefined set
  * of animation templates, as well as 3D layout transformations.
  *
  * Features:
+ * - Crop settings with aspect ratio presets
  * - Enter animation selection
  * - Exit animation selection
  * - 3D layout transformation selection
@@ -67,6 +69,11 @@ export const ImageSettingsPanel: React.FC<ImageSettingsPanelProps> = ({
 
   return (
     <div className="space-y-2">
+      <CropSettings
+        localOverlay={localOverlay as any}
+        handleStyleChange={handleStyleChange}
+      />
+
       <AnimationSettings
         selectedEnterAnimation={localOverlay.styles.animation?.enter || "none"}
         selectedExitAnimation={localOverlay.styles.animation?.exit || "none"}

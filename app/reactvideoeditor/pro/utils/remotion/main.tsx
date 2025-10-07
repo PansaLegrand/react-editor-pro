@@ -49,7 +49,7 @@ const outer: React.CSSProperties = {
   backgroundColor: "white",
 };
 const layerContainer: React.CSSProperties = {
-  overflow: "hidden",
+  overflow: "visible",
   maxWidth: "3000px",
 };
 
@@ -106,6 +106,7 @@ export const Main: React.FC<MainProps> = ({
               key={overlay.id}
               overlay={overlay}
               selectedOverlayId={selectedOverlayId}
+              changeOverlay={changeOverlay}
               {...(baseUrl && { baseUrl })}
             />
           );

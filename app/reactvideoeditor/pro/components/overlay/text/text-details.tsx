@@ -1,7 +1,6 @@
-import React, { useCallback } from "react";
+import React from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { TextOverlay } from "../../../types";
-import { debounce } from "../../../utils/general/debounce";
 import { TextSettingsPanel } from "./text-settings-panel";
 import { TextStylePanel } from "./text-style-panel";
 import { UnifiedTabs } from "../shared/unified-tabs";
@@ -32,21 +31,7 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
   localOverlay,
   setLocalOverlay,
 }) => {
-  const { changeOverlay, selectedOverlayId } = useEditorContext();
-
-  /**
-   * Debounced function to update the overlay in the global state
-   * Prevents excessive re-renders by waiting 300ms between updates
-   */
-  const debouncedUpdateOverlay = useCallback(
-    debounce((id: number, newOverlay: TextOverlay) => {
-      // Only update if the overlay is still selected to prevent race conditions
-      if (selectedOverlayId === id) {
-        changeOverlay(id, newOverlay);
-      }
-    }, 300),
-    [changeOverlay, selectedOverlayId]
-  );
+  const { changeOverlay } = useEditorContext();
 
   /**
    * Handles changes to direct overlay properties
@@ -54,17 +39,12 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
    * @param {string} value - The new value
    */
   const handleInputChange = (field: keyof TextOverlay, value: string) => {
+    const updatedOverlay = { ...localOverlay, [field]: value } as TextOverlay;
     // Update local state immediately for responsive UI
-    setLocalOverlay({ ...localOverlay, [field]: value });
+    setLocalOverlay(updatedOverlay);
 
-    // Debounce the actual overlay update if an overlay is selected
-    if (selectedOverlayId !== null) {
-      // Use a function updater to get the latest overlay state
-      debouncedUpdateOverlay(selectedOverlayId, {
-        ...localOverlay,
-        [field]: value,
-      } as TextOverlay);
-    }
+    // Update global state immediately (no debounce to prevent losing changes)
+    changeOverlay(updatedOverlay.id, () => updatedOverlay);
   };
 
   /**
@@ -84,11 +64,8 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
     };
     setLocalOverlay(updatedLocalOverlay);
 
-    // Debounce the actual overlay update if an overlay is selected
-    if (selectedOverlayId !== null) {
-      // Use the updated local overlay state for consistency
-      debouncedUpdateOverlay(selectedOverlayId, updatedLocalOverlay as TextOverlay);
-    }
+    // Update global state immediately (no debounce to prevent losing changes)
+    changeOverlay(updatedLocalOverlay.id, () => updatedLocalOverlay);
   };
 
   return (

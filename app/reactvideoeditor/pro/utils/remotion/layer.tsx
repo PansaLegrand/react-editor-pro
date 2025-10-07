@@ -1,7 +1,7 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useCallback } from "react";
 import { Sequence } from "remotion";
 
-import { Overlay } from "../../types";
+import { Overlay, OverlayType, ClipOverlay, ImageOverlay } from "../../types";
 import { LayerContent } from "./layer-content";
 
 /**
@@ -10,12 +10,17 @@ import { LayerContent } from "./layer-content";
  * @property {Overlay} overlay - The overlay object containing position, dimensions, and content information
  * @property {number | null} selectedOverlayId - ID of the currently selected overlay, used for interaction states
  * @property {string | undefined} baseUrl - The base URL for the video
+ * @property {Function} changeOverlay - Function to update overlay properties
  */
 export const Layer: React.FC<{
   overlay: Overlay;
   selectedOverlayId: number | null;
   baseUrl?: string;
-}> = ({ overlay, selectedOverlayId, baseUrl }) => {
+  changeOverlay?: (
+    overlayId: number,
+    updater: (overlay: Overlay) => Overlay
+  ) => void;
+}> = ({ overlay, selectedOverlayId, baseUrl, changeOverlay }) => {
   /**
    * Memoized style calculations for the layer
    * Handles positioning, dimensions, rotation, and z-index based on:
@@ -56,6 +61,51 @@ export const Layer: React.FC<{
   ]);
 
   /**
+   * Handle double-click to enable cropping for VIDEO and IMAGE overlays
+   */
+  const handleDoubleClick = useCallback(
+    (e: React.MouseEvent) => {
+      console.log("Layer double-click detected!", overlay.type, overlay.id);
+      e.stopPropagation();
+      
+      if (!changeOverlay) {
+        console.log("No changeOverlay function available");
+        return;
+      }
+      
+      // Only enable crop for VIDEO and IMAGE types
+      if (overlay.type === OverlayType.VIDEO || overlay.type === OverlayType.IMAGE) {
+        const currentOverlay = overlay as ClipOverlay | ImageOverlay;
+        console.log("Croppable overlay detected, cropEnabled:", currentOverlay.styles?.cropEnabled);
+        
+        // If crop is not already enabled, enable it with default values
+        if (!currentOverlay.styles?.cropEnabled) {
+          console.log("Enabling crop for overlay", overlay.id);
+          changeOverlay(overlay.id, (o) => {
+            const updatedOverlay = o as ClipOverlay | ImageOverlay;
+            return {
+              ...updatedOverlay,
+              styles: {
+                ...updatedOverlay.styles,
+                cropEnabled: true,
+                cropX: updatedOverlay.styles?.cropX ?? 0,
+                cropY: updatedOverlay.styles?.cropY ?? 0,
+                cropWidth: updatedOverlay.styles?.cropWidth ?? 100,
+                cropHeight: updatedOverlay.styles?.cropHeight ?? 100,
+              },
+            };
+          });
+        } else {
+          console.log("Crop already enabled");
+        }
+      } else {
+        console.log("Not a croppable overlay type");
+      }
+    },
+    [overlay, changeOverlay]
+  );
+
+  /**
    * Special handling for sound overlays
    * Sound overlays don't need positioning or visual representation,
    * they just need to be sequenced correctly
@@ -84,7 +134,10 @@ export const Layer: React.FC<{
       durationInFrames={overlay.durationInFrames}
       layout="none"
     >
-      <div style={style}>
+      <div 
+        style={style} 
+        onDoubleClick={handleDoubleClick}
+      >
         <LayerContent overlay={overlay} {...(baseUrl && { baseUrl })} />
       </div>
     </Sequence>

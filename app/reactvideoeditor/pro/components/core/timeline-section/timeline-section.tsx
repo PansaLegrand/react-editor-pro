@@ -141,6 +141,13 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
             }
           }
           
+          // Check video/image/sticker overlay styles (for padding, filters, etc.)
+          if ('styles' in overlay && 'styles' in lastOverlay) {
+            if (JSON.stringify((overlay as any).styles || {}) !== JSON.stringify((lastOverlay as any).styles || {})) {
+              return true;
+            }
+          }
+          
           return false;
         });
       
