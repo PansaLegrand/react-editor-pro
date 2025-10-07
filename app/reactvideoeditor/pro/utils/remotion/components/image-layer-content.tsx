@@ -208,8 +208,10 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     borderRadius: overlay.styles.borderRadius || "0px",
     border: overlay.styles.border || "none",
     boxShadow: overlay.styles.boxShadow || "none",
-    // Ensure inner image respects rounded corners
-    overflow: "hidden",
+    // Ensure inner image respects rounded corners, but allow overflow when 3D layout is active
+    overflow: overlay.styles.layout3D?.layout && overlay.styles.layout3D.layout !== "none" 
+      ? "visible" 
+      : "hidden",
     // Apply clipPath at the container level so padding is also cropped
     clipPath: overlay.styles.clipPath || "none",
     // Apply z-index from 3D layout if available
