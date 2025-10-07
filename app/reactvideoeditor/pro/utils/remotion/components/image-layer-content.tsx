@@ -100,6 +100,7 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
       : {};
 
   // Create adaptive transition based on 3D layout type
+  // Note: clipPath is excluded from transitions to ensure instant crop updates
   const getTransitionForLayout = (layoutKey?: string) => {
     if (!layoutKey || layoutKey === "none") {
       return "transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s ease-out, filter 0.3s ease-out";
@@ -220,8 +221,8 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
       transformOrigin: "center center",
       backfaceVisibility: "hidden" as any,
     }),
-    // Smooth transitions for container changes
-    transition: "all 0.4s ease-out",
+    // Smooth transitions for container changes (excluding clipPath for instant crop updates)
+    transition: "padding 0.4s ease-out, background-color 0.4s ease-out, border-radius 0.4s ease-out, border 0.4s ease-out, box-shadow 0.4s ease-out",
   };
 
   // Determine the image source URL
