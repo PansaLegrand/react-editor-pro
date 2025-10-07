@@ -40,7 +40,7 @@ export const ImageStylePanel: React.FC<ImageStylePanelProps> = ({
   return (
     <div className="space-y-6">
       {/* Appearance Settings */}
-      <div className="space-y-4 rounded-md bg-muted/50 p-4 border border-border">
+      <div className="space-y-4 rounded-md bg-card p-4 border">
         <h3 className="text-sm font-light text-foreground">Appearance</h3>
 
         {/* Object Fit Setting */}
