@@ -100,7 +100,7 @@ export const MediaOverlayPanel = <T extends MediaItem>({
             <div className="flex items-center justify-between px-3 py-2 bg-blue-500/10 border border-blue-500/20 rounded-md">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                <span className="text-sm font-medium">Select a video to replace</span>
+                <span className="text-sm font-light">Select an asset to replace</span>
               </div>
               <button
                 onClick={onCancelReplace}

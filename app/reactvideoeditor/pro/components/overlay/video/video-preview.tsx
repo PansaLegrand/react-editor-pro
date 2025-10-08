@@ -32,7 +32,6 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   const [isHovered, setIsHovered] = useState(false);
 
   if(!overlay.content) {
-    console.error("No content found for video overlay", overlay);
     return null;
   }
 
