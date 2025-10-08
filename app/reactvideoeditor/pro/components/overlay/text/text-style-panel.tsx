@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { TextOverlay } from "../../../types";
 import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
 import { AlignLeft, AlignCenter, AlignRight } from "lucide-react";
@@ -12,18 +12,11 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
 import { Slider } from "../../ui/slider";
 import ColorPicker from "react-best-gradient-color-picker";
-
-/**
- * Available font options for text overlays
- */
-const fonts = [
-  { value: "font-sans", label: "Inter (Sans-serif)" },
-  { value: "font-serif", label: "Merriweather (Serif)" },
-  { value: "font-mono", label: "Roboto Mono (Monospace)" },
-  { value: "font-retro", label: "VT323" },
-  { value: "font-league-spartan", label: "League Spartan" },
-  { value: "font-bungee-inline", label: "Bungee Inline" },
-];
+import { GOOGLE_FONTS_LIST } from "../../../data/google-fonts-list";
+import { useFontPreviewLoader } from "../../../utils/text/load-font-preview";
+import { Input } from "../../ui/input";
+import { Search } from "lucide-react";
+import type { FontInfo } from "@remotion/google-fonts";
 
 /**
  * Font weight options
@@ -41,28 +34,100 @@ const fontWeights = [
 ];
 
 /**
- * Helper function to normalize font family values for backward compatibility
- * Converts CSS font family names to Tailwind CSS classes
+ * Extract available weights from FontInfo metadata
+ * @param fontInfo - Font metadata from Google Fonts API
+ * @returns Array of available weight strings
  */
-const normalizeFontFamily = (fontFamily: string): string => {
-  // Handle CSS font family names (for backward compatibility)
-  switch (fontFamily) {
-    case "Inter, sans-serif":
-      return "font-sans";
-    case "Merriweather, serif":
-      return "font-serif";
-    case "Roboto Mono, monospace":
-      return "font-mono";
-    case "VT323":
-      return "font-retro";
-    case "League Spartan":
-      return "font-league-spartan";
-    case "Bungee Inline":
-      return "font-bungee-inline";
-    default:
-      // If it's already a Tailwind class or unknown, return as-is
-      return fontFamily || "font-sans";
+function extractAvailableWeights(fontInfo: FontInfo): string[] {
+  const weights = new Set<string>();
+  
+  // Extract weights from normal style
+  if (fontInfo.fonts.normal) {
+    Object.keys(fontInfo.fonts.normal).forEach(weight => weights.add(weight));
   }
+  
+  // Extract weights from italic style (usually same weights, but include them too)
+  if (fontInfo.fonts.italic) {
+    Object.keys(fontInfo.fonts.italic).forEach(weight => weights.add(weight));
+  }
+  
+  // Convert to array and sort numerically
+  return Array.from(weights).sort((a, b) => parseInt(a) - parseInt(b));
+}
+
+/**
+ * Props for FontItem component
+ */
+interface FontItemProps {
+  fontFamily: string;
+  previewUrl: string;
+  isSelected: boolean;
+  onClick: () => void;
+  loadFontForPreview: (fontFamily: string, previewUrl?: string) => Promise<void>;
+  isFontLoaded: (fontFamily: string) => boolean;
+  makeFontPreviewName: (fontFamily: string) => string;
+}
+
+/**
+ * Individual font item that automatically loads font when scrolled into view
+ */
+const FontItem: React.FC<FontItemProps> = ({
+  fontFamily,
+  previewUrl,
+  isSelected,
+  onClick,
+  loadFontForPreview,
+  isFontLoaded,
+  makeFontPreviewName,
+}) => {
+  const itemRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const element = itemRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !isFontLoaded(fontFamily)) {
+            // Load font as soon as it comes into view, using the correct previewUrl
+            loadFontForPreview(fontFamily, previewUrl).catch(() => {
+              // Silently fail - error is already logged in loadFontPreview
+            });
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: '100px', // Start loading before it comes into view
+        threshold: 0,
+      }
+    );
+
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [fontFamily, previewUrl, loadFontForPreview, isFontLoaded]);
+
+  const fontLoaded = isFontLoaded(fontFamily);
+  const fontFamilyStyle = fontLoaded
+    ? { fontFamily: makeFontPreviewName(fontFamily) }
+    : {};
+
+  return (
+    <button
+      ref={itemRef}
+      onClick={onClick}
+      className={`w-full px-3 py-2 text-xs text-left hover:bg-accent hover:text-accent-foreground ${
+        isSelected ? "bg-accent text-accent-foreground" : ""
+      }`}
+      style={fontFamilyStyle}
+    >
+      {fontFamily}
+    </button>
+  );
 };
 
 /**
@@ -90,6 +155,56 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
   localOverlay,
   handleStyleChange,
 }) => {
+  const [fontSearch, setFontSearch] = useState("");
+  const [availableWeights, setAvailableWeights] = useState<string[]>(["400"]); // Default to regular
+  const { loadFontForPreview, makeFontPreviewName, isFontLoaded } = useFontPreviewLoader();
+
+  // Update available weights when font family changes
+  useEffect(() => {
+    if (!localOverlay.styles.fontFamily) {
+      setAvailableWeights(["400"]); // Default weights
+      return;
+    }
+
+    // Fetch available weights from the Google Fonts API
+    const fetchFontWeights = async () => {
+      try {
+        const response = await fetch(`/api/fonts/${localOverlay.styles.fontFamily}`);
+        
+        if (!response.ok) {
+          console.warn(`Failed to fetch font metadata for ${localOverlay.styles.fontFamily}`);
+          setAvailableWeights(["400"]); // Fallback to default
+          return;
+        }
+
+        const fontInfo: FontInfo = await response.json();
+        const weights = extractAvailableWeights(fontInfo);
+        setAvailableWeights(weights);
+        
+        // If current weight is not available, reset to 400 or the first available weight
+        const currentWeight = localOverlay.styles.fontWeight || "400";
+        if (!weights.includes(currentWeight)) {
+          const defaultWeight = weights.includes("400") ? "400" : weights[0];
+          handleStyleChange("fontWeight", defaultWeight);
+        }
+      } catch (error) {
+        console.error(`Error fetching font metadata:`, error);
+        setAvailableWeights(["400"]); // Fallback to default
+      }
+    };
+
+    fetchFontWeights();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localOverlay.styles.fontFamily, handleStyleChange]);
+
+  // Filter fonts based on search
+  const filteredFonts = useMemo(() => {
+    if (!fontSearch) return GOOGLE_FONTS_LIST;
+    const searchTerm = fontSearch.toLowerCase();
+    return GOOGLE_FONTS_LIST.filter((font) =>
+      font.fontFamily.toLowerCase().includes(searchTerm)
+    );
+  }, [fontSearch]);
 
   return (
     <div className="space-y-2">
@@ -100,25 +215,49 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
             <label className="text-xs text-muted-foreground/50">
               Font Family
             </label>
-            <Select
-              value={normalizeFontFamily(localOverlay.styles.fontFamily)}
-              onValueChange={(value) => handleStyleChange("fontFamily", value)}
-            >
-              <SelectTrigger className="w-full text-xs text-foreground">
-                <SelectValue className="text-foreground" placeholder="Select a font" />
-              </SelectTrigger>
-              <SelectContent>
-                {fonts.map((font) => (
-                  <SelectItem
-                    key={font.value}
-                    value={font.value}
-                    className={`${font.value} text-xs`}
-                  >
-                    {font.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button className="w-full px-3 py-2 text-xs text-left bg-background border rounded-md hover:bg-accent hover:text-accent-foreground">
+                  {localOverlay.styles.fontFamily || "Select a font"}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-64 p-0" side="bottom" align="start">
+                <div className="p-2 border-b">
+                  <div className="relative">
+                    <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                    <Input
+                      placeholder="Search fonts..."
+                      value={fontSearch}
+                      onChange={(e) => setFontSearch(e.target.value)}
+                      className="pl-7 h-8 text-xs"
+                    />
+                  </div>
+                </div>
+                <div className="max-h-[300px] overflow-y-auto">
+                  {filteredFonts.length === 0 ? (
+                    <div className="p-4 text-xs text-center text-muted-foreground">
+                      No fonts found
+                    </div>
+                  ) : (
+                    filteredFonts.map((font) => (
+                      <FontItem
+                        key={font.importName}
+                        fontFamily={font.fontFamily}
+                        previewUrl={font.previewUrl}
+                        isSelected={localOverlay.styles.fontFamily === font.fontFamily}
+                        onClick={() => {
+                          handleStyleChange("fontFamily", font.fontFamily);
+                          setFontSearch("");
+                        }}
+                        loadFontForPreview={loadFontForPreview}
+                        isFontLoaded={isFontLoaded}
+                        makeFontPreviewName={makeFontPreviewName}
+                      />
+                    ))
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
 
           <div className="space-y-2">
@@ -133,16 +272,18 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
                 <SelectValue className="text-foreground" placeholder="Select weight" />
               </SelectTrigger>
               <SelectContent>
-                {fontWeights.map((weight) => (
-                  <SelectItem
-                    key={weight.value}
-                    value={weight.value}
-                    className="text-xs"
-                    style={{ fontWeight: weight.value }}
-                  >
-                    {weight.label}
-                  </SelectItem>
-                ))}
+                {fontWeights
+                  .filter((weight) => availableWeights.includes(weight.value))
+                  .map((weight) => (
+                    <SelectItem
+                      key={weight.value}
+                      value={weight.value}
+                      className="text-xs"
+                      style={{ fontWeight: weight.value }}
+                    >
+                      {weight.label}
+                    </SelectItem>
+                  ))}
               </SelectContent>
             </Select>
           </div>

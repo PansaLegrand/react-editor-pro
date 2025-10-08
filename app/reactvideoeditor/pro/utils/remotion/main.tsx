@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import { AbsoluteFill } from "remotion";
+import type { FontInfo } from "@remotion/google-fonts";
 
 import { Overlay } from "../../types";
 import { SortedOutlines } from "../../components/selection/sorted-outlines";
@@ -43,6 +44,8 @@ export type MainProps = {
   readonly showAlignmentGuides?: boolean;
   /** Background color for the canvas */
   readonly backgroundColor?: string;
+  /** Font infos for rendering (populated during SSR/Lambda rendering) */
+  readonly fontInfos?: Record<string, FontInfo>;
 };
 
 const outer: React.CSSProperties = {
@@ -70,6 +73,7 @@ export const Main: React.FC<MainProps> = ({
   baseUrl,
   showAlignmentGuides = true,
   backgroundColor = "white",
+  fontInfos,
 }) => {
   // Initialize alignment guides hook with responsive snap threshold
   // Calculate snap threshold as a percentage of canvas size for consistent sensitivity
@@ -108,6 +112,7 @@ export const Main: React.FC<MainProps> = ({
               selectedOverlayId={selectedOverlayId}
               changeOverlay={changeOverlay}
               {...(baseUrl && { baseUrl })}
+              {...(fontInfos && { fontInfos })}
             />
           );
         })}

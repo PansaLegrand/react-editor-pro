@@ -71,7 +71,7 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
   return (
     <div className="space-y-4">
       {/* Preview and Edit Section */}
-      <div className="flex flex-col gap-4 px-2 mt-2">
+      <div className="flex flex-col px-2 mt-2">
         {/* Editor */}
         <Textarea
           value={localOverlay.content || ""}

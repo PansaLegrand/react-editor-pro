@@ -1,74 +1,64 @@
 import React, { useMemo } from "react";
 import { useCurrentFrame } from "remotion";
+import type { FontInfo } from "@remotion/google-fonts";
 import { TextOverlay } from "../../../types";
-import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
-import { loadFont as loadMerriweather } from "@remotion/google-fonts/Merriweather";
-import { loadFont as loadRobotoMono } from "@remotion/google-fonts/RobotoMono";
-import { loadFont as loadVT323 } from "@remotion/google-fonts/VT323";
-import { loadFont as loadLeagueSpartan } from "@remotion/google-fonts/LeagueSpartan";
-import { loadFont as loadBungeeInline } from "@remotion/google-fonts/BungeeInline";
 import { animationTemplates } from "../../../templates/animation-templates";
 import { getAnimationKey } from "../../../adaptors/default-animation-adaptors";
+import { useLoadFontFromTextItem } from "../../text/load-font-from-text-item";
 
 interface TextLayerContentProps {
   overlay: TextOverlay;
+  fontInfos?: Record<string, FontInfo>;
 }
 
 export const TextLayerContent: React.FC<TextLayerContentProps> = ({
   overlay,
+  fontInfos,
 }) => {
   const frame = useCurrentFrame();
-
-  // Load the fonts inside the component to ensure they're loaded during render cycle
-  const { fontFamily: interFontFamily } = loadInter("normal", {
-    weights: ["700"],
-    subsets: ["latin"],
-  });
-
-  const { fontFamily: merriweatherFontFamily } = loadMerriweather("normal", {
-    weights: ["700"],
-    subsets: ["latin"],
-  });
-
-  const { fontFamily: robotoMonoFontFamily } = loadRobotoMono("normal", {
-    weights: ["400"],
-    subsets: ["latin"],
-  });
-
-  const { fontFamily: vt323FontFamily } = loadVT323("normal", {
-    weights: ["400"],
-    subsets: ["latin"],
-  });
-
-  const { fontFamily: leagueSpartanFontFamily } = loadLeagueSpartan("normal", {
-    weights: ["400", "700"],
-    subsets: ["latin"],
-  });
-
-  const { fontFamily: bungeeInlineFontFamily } = loadBungeeInline("normal", {
-    weights: ["400"],
-    subsets: ["latin"],
-  });
-
-  // Font family mapping function
-  const getFontFamily = (fontClass: string) => {
-    switch (fontClass) {
-      case "font-sans":
-        return interFontFamily;
-      case "font-serif":
-        return merriweatherFontFamily;
-      case "font-mono":
-        return robotoMonoFontFamily;
-      case "font-retro":
-        return vt323FontFamily;
-      case "font-league-spartan":
-        return leagueSpartanFontFamily;
-      case "font-bungee-inline":
-        return bungeeInlineFontFamily;
-      default:
-        return vt323FontFamily;
+  
+  // Get font family - handle legacy Tailwind classes for backward compatibility
+  const getFontFamily = (): string => {
+    const fontValue = overlay.styles.fontFamily;
+    
+    // Handle legacy Tailwind font classes for backward compatibility
+    if (fontValue?.startsWith('font-')) {
+      switch (fontValue) {
+        case "font-sans":
+          return "Inter";
+        case "font-serif":
+          return "Merriweather";
+        case "font-mono":
+          return "Roboto Mono";
+        case "font-retro":
+          return "VT323";
+        case "font-league-spartan":
+          return "League Spartan";
+        case "font-bungee-inline":
+          return "Bungee Inline";
+        default:
+          return "Inter"; // Default fallback for unknown Tailwind classes
+      }
     }
+    
+    // If it's not a Tailwind class, it's already a font family name
+    return fontValue || "Inter";
   };
+
+  const fontFamily = getFontFamily();
+  const fontWeight = String(overlay.styles.fontWeight || '400');
+  const fontStyle = (overlay.styles.fontStyle || 'normal') as 'normal' | 'italic';
+  
+  // Use the proper font loading hook
+  // During rendering, fontInfos will be provided and fontInfo will be extracted from it
+  // In editor, fontInfos will be undefined and font will be fetched from API
+  const fontInfo = fontInfos?.[fontFamily] || null;
+  useLoadFontFromTextItem({
+    fontFamily: fontFamily,
+    fontWeight: fontWeight,
+    fontStyle: fontStyle,
+    fontInfosDuringRendering: fontInfo,
+  });
 
   // Calculate if we're in the exit phase (last 30 frames)
   const isExitPhase = frame >= overlay.durationInFrames - 30;
@@ -207,7 +197,7 @@ export const TextLayerContent: React.FC<TextLayerContentProps> = ({
     ...restStyles,
     animation: undefined,
     fontSize: `${fontSize}px`, // Always use our calculated fontSize
-    fontFamily: getFontFamily(overlay.styles.fontFamily),
+    fontFamily: fontFamily, // Use original font name, not loadedFontFamily
     maxWidth: "100%",
     maxHeight: "100%",
     wordWrap: "break-word",

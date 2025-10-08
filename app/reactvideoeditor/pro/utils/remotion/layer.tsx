@@ -1,5 +1,6 @@
 import React, { useMemo, useCallback } from "react";
 import { Sequence } from "remotion";
+import type { FontInfo } from "@remotion/google-fonts";
 
 import { Overlay, OverlayType, ClipOverlay, ImageOverlay } from "../../types";
 import { LayerContent } from "./layer-content";
@@ -11,16 +12,18 @@ import { LayerContent } from "./layer-content";
  * @property {number | null} selectedOverlayId - ID of the currently selected overlay, used for interaction states
  * @property {string | undefined} baseUrl - The base URL for the video
  * @property {Function} changeOverlay - Function to update overlay properties
+ * @property {Record<string, FontInfo>} fontInfos - Font infos for rendering (populated during SSR/Lambda rendering)
  */
 export const Layer: React.FC<{
   overlay: Overlay;
   selectedOverlayId: number | null;
   baseUrl?: string;
+  fontInfos?: Record<string, FontInfo>;
   changeOverlay?: (
     overlayId: number,
     updater: (overlay: Overlay) => Overlay
   ) => void;
-}> = ({ overlay, selectedOverlayId, baseUrl, changeOverlay }) => {
+}> = ({ overlay, selectedOverlayId, baseUrl, fontInfos, changeOverlay }) => {
   /**
    * Memoized style calculations for the layer
    * Handles positioning, dimensions, rotation, and z-index based on:
@@ -117,7 +120,7 @@ export const Layer: React.FC<{
         from={overlay.from}
         durationInFrames={overlay.durationInFrames}
       >
-        <LayerContent overlay={overlay} {...(baseUrl && { baseUrl })} />
+        <LayerContent overlay={overlay} {...(baseUrl && { baseUrl })} {...(fontInfos && { fontInfos })} />
       </Sequence>
     );
   }
@@ -138,7 +141,7 @@ export const Layer: React.FC<{
         style={style} 
         onDoubleClick={handleDoubleClick}
       >
-        <LayerContent overlay={overlay} {...(baseUrl && { baseUrl })} />
+        <LayerContent overlay={overlay} {...(baseUrl && { baseUrl })} {...(fontInfos && { fontInfos })} />
       </div>
     </Sequence>
   );
