@@ -29,6 +29,8 @@ interface VideoDetailsProps {
   localOverlay: ClipOverlay;
   /** Callback function to update the video overlay state */
   setLocalOverlay: (overlay: ClipOverlay) => void;
+  /** Callback function to initiate video replacement */
+  onChangeVideo?: () => void;
 }
 
 /**
@@ -37,6 +39,7 @@ interface VideoDetailsProps {
 export const VideoDetails: React.FC<VideoDetailsProps> = ({
   localOverlay,
   setLocalOverlay,
+  onChangeVideo,
 }) => {
   const { checkAndAdjustOverlaps } = useOverlayOverlapCheck();
   const { overlays, setOverlays, changeOverlay } = useEditorContext();
@@ -99,7 +102,7 @@ export const VideoDetails: React.FC<VideoDetailsProps> = ({
   return (
     <div className="space-y-2">
       {/* Preview */}
-      <VideoPreview overlay={localOverlay} />
+      <VideoPreview overlay={localOverlay} onChangeVideo={onChangeVideo} />
 
       {/* Settings Tabs */}
       <UnifiedTabs

@@ -9,6 +9,7 @@ import { StandardVideo } from "../../../types/media-adaptors";
 import { MediaOverlayPanel } from "../shared/media-overlay-panel";
 import { getSrcDuration } from "../../../hooks/use-src-duration";
 import { calculateIntelligentAssetSize, getAssetDimensions } from "../../../utils/asset-sizing";
+import { useVideoReplacement } from "../../../hooks/use-video-replacement";
 
 /**
  * VideoOverlayPanel is a component that provides video search and management functionality.
@@ -46,6 +47,7 @@ export const VideoOverlayPanel: React.FC = () => {
   >([]);
 
   const { searchVideos, videoAdaptors } = useMediaAdaptors();
+  const { isReplaceMode, startReplaceMode, cancelReplaceMode, replaceVideo } = useVideoReplacement();
 
   const {
     overlays,
@@ -107,72 +109,92 @@ export const VideoOverlayPanel: React.FC = () => {
     setLoadingItemKey(itemKey);
 
     try {
-      const canvasDimensions = getAspectRatioDimensions();
-      const assetDimensions = getAssetDimensions(video);
-      
-      // Use intelligent sizing if asset dimensions are available, otherwise fall back to canvas dimensions
-      const { width, height } = assetDimensions 
-        ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
-        : canvasDimensions;
-      
-      const { from, row, updatedOverlays } = addAtPlayhead(
-        currentFrame,
-        overlays,
-        'top'
-      );
-
-      // Use the appropriate adaptor to get the video URL
-      const adaptor = videoAdaptors.find((a) => a.name === video._source);
-      const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
-
-      // Get actual video duration using media-parser
-      let durationInFrames = 200; // fallback
-      let mediaSrcDuration: number | undefined;
-      
-      try {
-        const result = await getSrcDuration(videoUrl);
-        durationInFrames = result.durationInFrames;
-        mediaSrcDuration = result.durationInSeconds;
-      } catch (error) {
-        console.warn("Failed to get video duration, using fallback:", error);
-      }
-
-      // Create the new overlay without an ID (will be generated)
-      const newOverlay = {
-        left: 0,
-        top: 0,
-        width,
-        height,
-        durationInFrames,
-        from,
-        rotation: 0,
-        row,
-        isDragging: false,
-        type: OverlayType.VIDEO,
-        content: video.thumbnail,
-        src: videoUrl,
-        videoStartTime: 0,
-        mediaSrcDuration,
-        styles: {
-          opacity: 1,
-          zIndex: 100,
-          transform: "none",
-          objectFit: "contain",
-          animation: {
-            enter: "none",
-            exit: "none",
+      // Check if we're in replace mode
+      if (isReplaceMode && localOverlay) {
+        // Replace mode: Use the hook to handle replacement
+        await replaceVideo(
+          localOverlay,
+          video,
+          (v) => {
+            const adaptor = videoAdaptors.find((a) => a.name === v._source);
+            return adaptor?.getVideoUrl(v, "hd") || "";
           },
-        },
-      };
+          (updatedOverlay) => {
+            setLocalOverlay(updatedOverlay);
+            // Clear search state
+            setSearchQuery("");
+            setVideos([]);
+            setSourceResults([]);
+          }
+        );
+      } else {
+        // Add mode: Create new overlay
+        const adaptor = videoAdaptors.find((a) => a.name === video._source);
+        const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
 
-      console.log("newOverlay", newOverlay);
-      // Update overlays with both the shifted overlays and the new overlay in a single operation
-      const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
-      const overlayWithId = { ...newOverlay, id: newId } as Overlay;
-      const finalOverlays = [...updatedOverlays, overlayWithId];
-      
-      setOverlays(finalOverlays);
-      setSelectedOverlayId(newId);
+        // Get actual video duration using media-parser
+        let durationInFrames = 200; // fallback
+        let mediaSrcDuration: number | undefined;
+        
+        try {
+          const result = await getSrcDuration(videoUrl);
+          durationInFrames = result.durationInFrames;
+          mediaSrcDuration = result.durationInSeconds;
+        } catch (error) {
+          console.warn("Failed to get video duration, using fallback:", error);
+        }
+
+        const canvasDimensions = getAspectRatioDimensions();
+        const assetDimensions = getAssetDimensions(video);
+        
+        // Use intelligent sizing if asset dimensions are available, otherwise fall back to canvas dimensions
+        const { width, height } = assetDimensions 
+          ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+          : canvasDimensions;
+        
+        const { from, row, updatedOverlays } = addAtPlayhead(
+          currentFrame,
+          overlays,
+          'top'
+        );
+
+        // Create the new overlay without an ID (will be generated)
+        const newOverlay = {
+          left: 0,
+          top: 0,
+          width,
+          height,
+          durationInFrames,
+          from,
+          rotation: 0,
+          row,
+          isDragging: false,
+          type: OverlayType.VIDEO,
+          content: video.thumbnail,
+          src: videoUrl,
+          videoStartTime: 0,
+          mediaSrcDuration,
+          styles: {
+            opacity: 1,
+            zIndex: 100,
+            transform: "none",
+            objectFit: "contain",
+            animation: {
+              enter: "none",
+              exit: "none",
+            },
+          },
+        };
+
+        console.log("newOverlay", newOverlay);
+        // Update overlays with both the shifted overlays and the new overlay in a single operation
+        const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
+        const overlayWithId = { ...newOverlay, id: newId } as Overlay;
+        const finalOverlays = [...updatedOverlays, overlayWithId];
+        
+        setOverlays(finalOverlays);
+        setSelectedOverlayId(newId);
+      }
     } finally {
       setIsDurationLoading(false);
       setLoadingItemKey(null);
@@ -182,6 +204,13 @@ export const VideoOverlayPanel: React.FC = () => {
   const handleUpdateOverlay = (updatedOverlay: Overlay) => {
     setLocalOverlay(updatedOverlay);
     changeOverlay(updatedOverlay.id, () => updatedOverlay);
+  };
+
+  const handleCancelReplace = () => {
+    cancelReplaceMode();
+    setSearchQuery("");
+    setVideos([]);
+    setSourceResults([]);
   };
 
   const getThumbnailUrl = (video: StandardVideo & { _source: string; _sourceDisplayName: string }) => {
@@ -207,17 +236,20 @@ export const VideoOverlayPanel: React.FC = () => {
       getThumbnailUrl={getThumbnailUrl}
       getItemKey={getItemKey}
       mediaType="videos"
-      searchPlaceholder="Search videos"
+      searchPlaceholder={isReplaceMode ? "Search for replacement video" : "Search videos"}
       showSourceBadge={false}
-      isEditMode={!!localOverlay}
+      isEditMode={!!localOverlay && !isReplaceMode}
       editComponent={
         localOverlay ? (
           <VideoDetails
             localOverlay={localOverlay as ClipOverlay}
             setLocalOverlay={handleUpdateOverlay}
+            onChangeVideo={startReplaceMode}
           />
         ) : null
       }
+      isReplaceMode={isReplaceMode}
+      onCancelReplace={handleCancelReplace}
     />
   );
 };

@@ -9,6 +9,7 @@ import { useMediaAdaptors } from "../../../contexts/media-adaptor-context";
 import { StandardImage } from "../../../types/media-adaptors";
 import { MediaOverlayPanel } from "../shared/media-overlay-panel";
 import { calculateIntelligentAssetSize, getAssetDimensions } from "../../../utils/asset-sizing";
+import { useImageReplacement } from "../../../hooks/use-image-replacement";
 
 /**
  * Type for images with source attribution
@@ -43,6 +44,7 @@ export const ImageOverlayPanel: React.FC = () => {
     error?: string;
   }>>([]);
   const { searchImages, imageAdaptors } = useMediaAdaptors();
+  const { isReplaceMode, startReplaceMode, cancelReplaceMode, replaceImage } = useImageReplacement();
   const {
     overlays,
     selectedOverlayId,
@@ -93,54 +95,70 @@ export const ImageOverlayPanel: React.FC = () => {
   };
 
   /**
-   * Adds a new image overlay to the editor at the current playhead position
-   * @param image - The selected image to add
-   * Creates a new overlay at the current playhead position and shifts existing overlays down
+   * Handles adding or replacing an image
+   * @param image - The selected image to add or use as replacement
    */
-  const handleAddImage = (image: ImageWithSource) => {
-    const canvasDimensions = getAspectRatioDimensions();
-    const assetDimensions = getAssetDimensions(image);
-    
-    // Use intelligent sizing if asset dimensions are available, otherwise fall back to canvas dimensions
-    const { width, height } = assetDimensions 
-      ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
-      : canvasDimensions;
-    
-    const { from, row, updatedOverlays } = addAtPlayhead(
-      currentFrame,
-      overlays,
-      'top'
-    );
+  const handleAddImage = async (image: ImageWithSource) => {
+    // Check if we're in replace mode
+    if (isReplaceMode && localOverlay) {
+      // Replace mode: Use the hook to handle replacement
+      await replaceImage(
+        localOverlay,
+        image,
+        (updatedOverlay) => {
+          setLocalOverlay(updatedOverlay);
+          // Clear search state
+          setSearchQuery("");
+          setImages([]);
+          setSourceResults([]);
+        }
+      );
+    } else {
+      // Add mode: Create new overlay
+      const canvasDimensions = getAspectRatioDimensions();
+      const assetDimensions = getAssetDimensions(image);
+      
+      // Use intelligent sizing if asset dimensions are available, otherwise fall back to canvas dimensions
+      const { width, height } = assetDimensions 
+        ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+        : canvasDimensions;
+      
+      const { from, row, updatedOverlays } = addAtPlayhead(
+        currentFrame,
+        overlays,
+        'top'
+      );
 
-    // Create the new overlay without an ID (addOverlay will generate it)
-    const newOverlay = {
-      left: 0,
-      top: 0,
-      width,
-      height,
-      durationInFrames: 200,
-      from,
-      rotation: 0,
-      row,
-      isDragging: false,
-      type: OverlayType.IMAGE,
-      src: image.src['original'] || image.src['large'] || image.src['medium'] || image.src['small'] || '',
-      styles: {
-        objectFit: "contain",
-        animation: {
-          enter: "fadeIn",
-          exit: "fadeOut",
+      // Create the new overlay without an ID (addOverlay will generate it)
+      const newOverlay = {
+        left: 0,
+        top: 0,
+        width,
+        height,
+        durationInFrames: 200,
+        from,
+        rotation: 0,
+        row,
+        isDragging: false,
+        type: OverlayType.IMAGE,
+        src: image.src['original'] || image.src['large'] || image.src['medium'] || image.src['small'] || '',
+        styles: {
+          objectFit: "contain",
+          animation: {
+            enter: "fadeIn",
+            exit: "fadeOut",
+          },
         },
-      },
-    };
+      };
 
-    // Update overlays with both the shifted overlays and the new overlay in a single operation
-    const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
-    const overlayWithId = { ...newOverlay, id: newId } as Overlay;
-    const finalOverlays = [...updatedOverlays, overlayWithId];
-    
-    setOverlays(finalOverlays);
-    setSelectedOverlayId(newId);
+      // Update overlays with both the shifted overlays and the new overlay in a single operation
+      const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
+      const overlayWithId = { ...newOverlay, id: newId } as Overlay;
+      const finalOverlays = [...updatedOverlays, overlayWithId];
+      
+      setOverlays(finalOverlays);
+      setSelectedOverlayId(newId);
+    }
   };
 
   /**
@@ -151,6 +169,13 @@ export const ImageOverlayPanel: React.FC = () => {
   const handleUpdateOverlay = (updatedOverlay: Overlay) => {
     setLocalOverlay(updatedOverlay);
     changeOverlay(updatedOverlay.id, () => updatedOverlay);
+  };
+
+  const handleCancelReplace = () => {
+    cancelReplaceMode();
+    setSearchQuery("");
+    setImages([]);
+    setSourceResults([]);
   };
 
   const getThumbnailUrl = (image: ImageWithSource) => {
@@ -174,17 +199,20 @@ export const ImageOverlayPanel: React.FC = () => {
       getThumbnailUrl={getThumbnailUrl}
       getItemKey={getItemKey}
       mediaType="images"
-      searchPlaceholder="Search images"
+      searchPlaceholder={isReplaceMode ? "Search for replacement image" : "Search images"}
       showSourceBadge={true}
-      isEditMode={!!localOverlay}
+      isEditMode={!!localOverlay && !isReplaceMode}
       editComponent={
         localOverlay ? (
           <ImageDetails
             localOverlay={localOverlay as ImageOverlay}
             setLocalOverlay={handleUpdateOverlay}
+            onChangeImage={startReplaceMode}
           />
         ) : null
       }
+      isReplaceMode={isReplaceMode}
+      onCancelReplace={handleCancelReplace}
     />
   );
 };

@@ -44,6 +44,10 @@ interface MediaOverlayPanelProps<T extends MediaItem> {
   // Edit mode
   isEditMode: boolean;
   editComponent: React.ReactNode;
+  
+  // Replace mode
+  isReplaceMode?: boolean;
+  onCancelReplace?: () => void;
 }
 
 /**
@@ -70,6 +74,8 @@ export const MediaOverlayPanel = <T extends MediaItem>({
   showSourceBadge = false,
   isEditMode,
   editComponent,
+  isReplaceMode = false,
+  onCancelReplace,
 }: MediaOverlayPanelProps<T>) => {
   const [activeTab, setActiveTab] = useState<string>("all");
 
@@ -89,6 +95,22 @@ export const MediaOverlayPanel = <T extends MediaItem>({
       }}>
       {!isEditMode ? (
         <>
+          {/* Replace Mode Banner */}
+          {isReplaceMode && onCancelReplace && (
+            <div className="flex items-center justify-between px-3 py-2 bg-blue-500/10 border border-blue-500/20 rounded-md">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                <span className="text-sm font-light">Select an asset to replace</span>
+              </div>
+              <button
+                onClick={onCancelReplace}
+                className="text-sm px-3 py-1 hover:bg-background/50 rounded transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
           <MediaSearchForm
             searchQuery={searchQuery}
             onSearchQueryChange={onSearchQueryChange}
