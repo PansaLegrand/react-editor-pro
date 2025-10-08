@@ -44,8 +44,10 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         person_profiles: "identified_only",
         capture_pageview: false, // We'll handle this manually
         capture_pageleave: true,
-        // Disable external dependency loading to reduce errors
-        disable_external_dependency_loading: true,
+        // Enable session recording
+        session_recording: {
+          recordCrossOriginIframes: true,
+        },
         // Handle blocked requests gracefully (ad blockers, privacy extensions, etc.)
         on_xhr_error: (failedRequest: XMLHttpRequest) => {
           // Silently handle errors - only log in development
