@@ -141,6 +141,19 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
             }
           }
           
+          // Check video overlay specific properties (for video replacement)
+          if (overlay.type === OverlayType.VIDEO) {
+            const videoOverlay = overlay as any;
+            const lastVideoOverlay = lastOverlay as any;
+            // Check if video source or content changed (important for video replacement)
+            if (videoOverlay.src !== lastVideoOverlay.src ||
+                videoOverlay.content !== lastVideoOverlay.content ||
+                videoOverlay.videoStartTime !== lastVideoOverlay.videoStartTime ||
+                videoOverlay.mediaSrcDuration !== lastVideoOverlay.mediaSrcDuration) {
+              return true;
+            }
+          }
+          
           // Check video/image/sticker overlay styles (for padding, filters, etc.)
           if ('styles' in overlay && 'styles' in lastOverlay) {
             if (JSON.stringify((overlay as any).styles || {}) !== JSON.stringify((lastOverlay as any).styles || {})) {
