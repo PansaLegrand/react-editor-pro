@@ -10,10 +10,12 @@ import { UnifiedTabs } from "../shared/unified-tabs";
  * @interface ImageDetailsProps
  * @property {ImageOverlay} localOverlay - Current image overlay being edited
  * @property {Function} setLocalOverlay - Function to update the image overlay
+ * @property {Function} onChangeImage - Optional callback to initiate image replacement
  */
 interface ImageDetailsProps {
   localOverlay: ImageOverlay;
   setLocalOverlay: (overlay: ImageOverlay) => void;
+  onChangeImage?: () => void;
 }
 
 /**
@@ -36,12 +38,14 @@ interface ImageDetailsProps {
  * <ImageDetails
  *   localOverlay={imageOverlay}
  *   setLocalOverlay={handleOverlayUpdate}
+ *   onChangeImage={startReplaceMode}
  * />
  * ```
  */
 export const ImageDetails: React.FC<ImageDetailsProps> = ({
   localOverlay,
   setLocalOverlay,
+  onChangeImage,
 }) => {
   const handleStyleChange = (updates: Partial<ImageOverlay["styles"]>) => {
     const updatedOverlay = {
@@ -57,7 +61,7 @@ export const ImageDetails: React.FC<ImageDetailsProps> = ({
   return (
     <div className="space-y-4">
       {/* Preview */}
-      <ImagePreview overlay={localOverlay} />
+      <ImagePreview overlay={localOverlay} onChangeImage={onChangeImage} />
 
       <UnifiedTabs
         settingsContent={

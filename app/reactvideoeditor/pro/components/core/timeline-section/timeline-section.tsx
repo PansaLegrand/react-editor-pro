@@ -154,6 +154,16 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
             }
           }
           
+          // Check image overlay specific properties (for image replacement)
+          if (overlay.type === OverlayType.IMAGE) {
+            const imageOverlay = overlay as any;
+            const lastImageOverlay = lastOverlay as any;
+            // Check if image source changed (important for image replacement)
+            if (imageOverlay.src !== lastImageOverlay.src) {
+              return true;
+            }
+          }
+          
           // Check video/image/sticker overlay styles (for padding, filters, etc.)
           if ('styles' in overlay && 'styles' in lastOverlay) {
             if (JSON.stringify((overlay as any).styles || {}) !== JSON.stringify((lastOverlay as any).styles || {})) {
