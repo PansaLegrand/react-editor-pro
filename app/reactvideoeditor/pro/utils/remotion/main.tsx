@@ -49,7 +49,7 @@ const outer: React.CSSProperties = {
   backgroundColor: "white",
 };
 const layerContainer: React.CSSProperties = {
-  overflow: "visible",
+  overflow: "hidden",
   maxWidth: "3000px",
 };
 
