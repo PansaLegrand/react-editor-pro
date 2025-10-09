@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useCallback } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
 import { OverlayType, TextOverlay } from "../../../types";
@@ -34,7 +34,7 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
    * Creates and adds a new text overlay to the editor
    * @param option - The selected template option from textOverlayTemplates
    */
-  const handleAddOverlay = (option: (typeof textOverlayTemplates)[0]) => {
+  const handleAddOverlay = useCallback((option: (typeof textOverlayTemplates)[0]) => {
     const { from, row, updatedOverlays } = addAtPlayhead(
       currentFrame,
       overlays
@@ -70,7 +70,7 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
     
     setOverlays(finalOverlays);
     setSelectedOverlayId(newId);
-  };
+  }, [currentFrame, overlays, addAtPlayhead, setOverlays, setSelectedOverlayId]);
 
   return useMemo(
     () => (
@@ -110,6 +110,6 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
         ))}
       </div>
     ),
-    [currentFrame, overlays, handleAddOverlay]
+    [handleAddOverlay]
   );
 };

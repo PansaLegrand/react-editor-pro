@@ -148,6 +148,7 @@ export const useTimelineSnapping = ({
     snapThreshold,
     visibleRows,
     dragInfo, // Add dragInfo to deps
+    effectiveSnapThreshold,
   ]);
 
   // Effect 2: Calculate the Snapped Ghost Element based on Action

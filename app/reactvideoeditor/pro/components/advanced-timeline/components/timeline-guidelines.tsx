@@ -99,7 +99,7 @@ export const TimelineGuidelines: React.FC<TimelineGuidelinesProps> = ({
     });
 
     return guidelines;
-  }, [tracks, isDragging, currentDragPosition, draggedItemId, totalDuration]);
+  }, [tracks, isDragging, currentDragPosition, draggedItemId]);
 
   if (!isDragging || guidelines.length === 0) {
     return null;

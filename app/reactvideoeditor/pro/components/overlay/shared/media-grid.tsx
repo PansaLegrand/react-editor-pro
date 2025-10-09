@@ -1,5 +1,6 @@
 import { MediaLoadingGrid } from "./media-loading-grid";
 import { MediaEmptyState } from "./media-empty-state";
+import Image from "next/image";
 
 interface MediaItem {
   id: string | number;
@@ -74,23 +75,28 @@ export const MediaGrid = <T extends MediaItem>({
               onClick={() => !isItemLoading && onItemClick(item)}
               disabled={isItemLoading}
             >
-              <div className="relative">
-                <img
-                  src={getThumbnailUrl(item)}
-                  alt={`${mediaType.slice(0, -1)} from ${item._sourceDisplayName}`}
-                  className={`w-full h-auto rounded-sm object-cover transition-opacity duration-200 ${
-                    isItemLoading ? 'opacity-50' : 'hover:opacity-60'
-                  }`}
-                />
-                {/* Loading overlay for individual item */}
-                {isItemLoading && (
-                  <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
-                    <div className="w-6 h-6 border-2 border-secondary border-t-transparent rounded-full animate-spin" />
-                  </div>
-                )}
-                {!isItemLoading && (
-                  <div className="absolute inset-0 bg-background/20 opacity-0 hover:opacity-100 transition-opacity duration-200" />
-                )}
+              <div className="relative w-full">
+                {/* Container with padding-bottom trick to maintain aspect ratio */}
+                <div className="relative w-full pb-[75%]"> {/* 4:3 aspect ratio */}
+                  <Image
+                    src={getThumbnailUrl(item)}
+                    alt={`${mediaType.slice(0, -1)} from ${item._sourceDisplayName}`}
+                    fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    className={`rounded-sm object-cover transition-opacity duration-200 ${
+                      isItemLoading ? 'opacity-50' : 'hover:opacity-60'
+                    }`}
+                  />
+                  {/* Loading overlay for individual item */}
+                  {isItemLoading && (
+                    <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
+                      <div className="w-6 h-6 border-2 border-secondary border-t-transparent rounded-full animate-spin" />
+                    </div>
+                  )}
+                  {!isItemLoading && (
+                    <div className="absolute inset-0 bg-background/20 opacity-0 hover:opacity-100 transition-opacity duration-200" />
+                  )}
+                </div>
               </div>
             </button>
           );

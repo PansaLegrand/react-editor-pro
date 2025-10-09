@@ -165,7 +165,7 @@ export const useRendering = (
         renderId: null,
       });
     }
-  }, [id, inputProps, rendererConfig]);
+  }, [id, inputProps, rendererConfig, state.status]);
 
   // Reset the rendering state back to initial
   const undo = useCallback(() => {

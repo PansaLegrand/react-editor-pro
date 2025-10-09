@@ -54,7 +54,7 @@ export const useTimelineZoom = (timelineRef: React.RefObject<HTMLDivElement | nu
 
       setZoomState({ scale: newZoom, scroll: newScroll });
     },
-    [timelineRef?.current, zoomState.scale, calculateNewZoom]
+    [timelineRef, zoomState.scale, calculateNewZoom]
   );
 
   const handleWheelZoom = useCallback(

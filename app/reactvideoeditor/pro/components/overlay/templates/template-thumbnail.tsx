@@ -1,5 +1,6 @@
 import { Play } from "lucide-react";
 import { useState } from "react";
+import Image from "next/image";
 
 interface TemplateThumbnailProps {
   thumbnail?: string;
@@ -29,10 +30,11 @@ export const TemplateThumbnail: React.FC<TemplateThumbnailProps> = ({
     <div
       className={`relative aspect-video overflow-hidden rounded-lg ${className}`}
     >
-      <img
+      <Image
         src={thumbnail}
         alt={name}
-        className="object-cover w-full h-full"
+        fill
+        className="object-cover"
         onError={() => setImageError(true)}
       />
       <div className="absolute inset-0 bg-black/10" />

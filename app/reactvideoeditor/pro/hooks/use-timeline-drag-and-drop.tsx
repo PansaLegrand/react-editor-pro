@@ -219,7 +219,7 @@ export const useTimelineDragAndDrop = ({
         );
       }
     },
-    [durationInFrames, maxRows, updateGhostElement]
+    [durationInFrames, maxRows, updateGhostElement, dragInfo, timelineRef]
   );
 
   const handleDrag = useCallback(
@@ -352,6 +352,8 @@ export const useTimelineDragAndDrop = ({
       updateGhostElement,
       dragInfo,
       calculatePush,
+      enablePushOnDrag,
+      timelineRef,
     ]
   );
 
@@ -515,7 +517,6 @@ export const useTimelineDragAndDrop = ({
     overlays,
     dragInfo,
     durationInFrames,
-    maxRows,
     snapToGrid,
     onOverlayChange,
     resetDragState,

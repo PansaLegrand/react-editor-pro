@@ -351,7 +351,7 @@ export const MediaAdaptorProvider: React.FC<MediaAdaptorProviderProps> = ({
   ): Promise<MergedSearchResult<StickerTemplateConfig>> => {
     // TODO: Implement in stickers step
     return { items: [], totalCount: 0, hasMore: false, sourceResults: [] };
-  }, [resolvedAdaptors.stickerAdaptors]);
+  }, []);
 
   // Animation templates across all animation adaptors
   const getAnimationTemplates = useCallback(async (

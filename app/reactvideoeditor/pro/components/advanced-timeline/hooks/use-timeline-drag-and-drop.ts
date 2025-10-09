@@ -34,7 +34,6 @@ export const useTimelineDragAndDrop = ({
   onItemResize,
   timelineRef,
   onInsertTrackAt,
-  onInsertMultipleTracksAt,
   onCreateTracksWithItems,
   selectedItemIds = [],
 }: UseTimelineDragAndDropProps) => {
@@ -255,7 +254,7 @@ export const useTimelineDragAndDrop = ({
 
       return { isValid: true };
     },
-    [totalDuration, tracks, getDragInfo]
+    [tracks, getDragInfo]
   );
 
   const calculateGhostPosition = useCallback(
@@ -671,8 +670,8 @@ export const useTimelineDragAndDrop = ({
       getDragInfo,
       timelineRef,
       totalDuration,
-      tracks.length,
-      snapToGrid,
+      tracks,
+      snapToGridAndEdges,
       validateDropPosition,
       calculateGhostPosition,
       setGhostElement,
@@ -797,7 +796,6 @@ export const useTimelineDragAndDrop = ({
     onItemMove,
     onItemResize,
     onInsertTrackAt,
-    onInsertMultipleTracksAt,
     onCreateTracksWithItems,
   ]);
 

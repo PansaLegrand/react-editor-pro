@@ -107,8 +107,9 @@ const SoundsOverlayPanel: React.FC = () => {
       }
     });
 
+    const currentAudioRefs = audioRefs.current;
     return () => {
-      Object.values(audioRefs.current).forEach((audio) => {
+      Object.values(currentAudioRefs).forEach((audio) => {
         audio.pause();
         audio.currentTime = 0;
       });

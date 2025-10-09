@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 
 export type BuiltInTheme = 'light' | 'dark';
 export type ExtendedThemeMode = BuiltInTheme | string; // Allow custom theme IDs
@@ -60,9 +60,12 @@ export const useExtendedThemeSwitcher = ({
   const [isLoaded, setIsLoaded] = useState(false);
 
   // Combine default and custom themes
-  const availableThemes = showDefaultThemes 
-    ? [...defaultThemes, ...customThemes]
-    : customThemes;
+  const availableThemes = useMemo(() => 
+    showDefaultThemes 
+      ? [...defaultThemes, ...customThemes]
+      : customThemes,
+    [showDefaultThemes, customThemes]
+  );
 
   const applyTheme = useCallback((themeId: ExtendedThemeMode) => {
     if (typeof document === 'undefined') return;
@@ -117,14 +120,14 @@ export const useExtendedThemeSwitcher = ({
     }
     
     setIsLoaded(true);
-  }, []);
+  }, [applyTheme, availableThemes, currentTheme]);
 
   // Apply theme when it changes (after initial load)
   useEffect(() => {
     if (isLoaded) {
       applyTheme(currentTheme);
     }
-  }, [currentTheme, customThemes, isLoaded]);
+  }, [currentTheme, customThemes, isLoaded, applyTheme]);
 
   return {
     currentTheme,
