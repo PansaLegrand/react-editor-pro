@@ -83,17 +83,10 @@ export const TemplateOverlayPanel: React.FC = () => {
     : templates.filter(template => template._source === activeTab);
 
   return (
-    <div 
-      className="flex flex-col gap-4 p-2 [&_[data-radix-scroll-area-viewport]]:!scrollbar-none" 
-      style={{
-        height: 'calc(100vh - 70px)',
-        scrollbarWidth: 'none',
-        msOverflowStyle: 'none'
-      }}
-    >
+    <div className="flex flex-col p-2 h-full overflow-hidden">
       {/* Source Tabs */}
       {sourceResults.length > 0 && (
-        <div className="flex-shrink-0">
+        <div className="flex-shrink-0 mb-4">
           <UnifiedTabs
             sourceResults={sourceResults}
             activeTab={activeTab}
@@ -103,7 +96,7 @@ export const TemplateOverlayPanel: React.FC = () => {
       )}
 
       {/* Content Area */}
-      <div className="overflow-y-auto [&_[data-radix-scroll-area-viewport]]:!scrollbar-none">
+      <div className="flex-1 overflow-y-auto scrollbar-hide">
         <TemplateGrid
           templates={filteredTemplates}
           isLoading={isLoading}

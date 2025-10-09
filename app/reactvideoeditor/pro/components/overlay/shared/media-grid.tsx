@@ -62,7 +62,7 @@ export const MediaGrid = <T extends MediaItem>({
 
   if (items.length > 0) {
     return (
-      <div className="columns-2 sm:columns-2 gap-3 space-y-3 [&_[data-radix-scroll-area-viewport]]:!scrollbar-none">
+      <div className="columns-2 sm:columns-2 gap-3 space-y-3">
         {items.map((item) => {
           const itemKey = getItemKey(item);
           const isItemLoading = isDurationLoading && loadingItemKey === itemKey;

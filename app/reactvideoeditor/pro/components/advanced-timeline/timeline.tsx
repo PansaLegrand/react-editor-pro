@@ -367,7 +367,7 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
       />
       
       {/* Tracks container */}
-      <div className="timeline-tracks-wrapper flex">
+      <div className="timeline-tracks-wrapper flex scrollbar-hide">
         <div className="hidden md:block">
           <TimelineTrackHandles 
             tracks={tracks} 
@@ -380,7 +380,7 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
           />
         </div>
         
-        <div className="timeline-content flex-1 relative overflow-visible bg-surface">
+        <div className="timeline-content flex-1 relative overflow-visible bg-surface scrollbar-hide">
           <TimelineContent
             tracks={tracks}
             totalDuration={compositionDuration}

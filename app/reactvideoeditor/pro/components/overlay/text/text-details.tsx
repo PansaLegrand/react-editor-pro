@@ -86,21 +86,17 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
       <div className="flex flex-col gap-4 px-2">
         <UnifiedTabs
           settingsContent={
-            <div className="overflow-y-auto [&_[data-radix-scroll-area-viewport]]:!scrollbar-none">
-              <TextSettingsPanel
-                localOverlay={localOverlay}
-                handleStyleChange={handleStyleChange}
-              />
-            </div>
+            <TextSettingsPanel
+              localOverlay={localOverlay}
+              handleStyleChange={handleStyleChange}
+            />
           }
           styleContent={
-            <div className="overflow-y-auto [&_[data-radix-scroll-area-viewport]]:!scrollbar-none">
-              <TextStylePanel
-                localOverlay={localOverlay}
-                handleInputChange={handleInputChange}
-                handleStyleChange={handleStyleChange}
-              />
-            </div>
+            <TextStylePanel
+              localOverlay={localOverlay}
+              handleInputChange={handleInputChange}
+              handleStyleChange={handleStyleChange}
+            />
           }
         />
       </div>

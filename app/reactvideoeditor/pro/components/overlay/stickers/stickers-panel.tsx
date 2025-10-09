@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 
-import { ScrollArea } from "../../ui/scroll-area";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { Overlay, OverlayType, StickerCategory, StickerOverlay } from "../../../types";
 import {
@@ -8,7 +7,6 @@ import {
   getStickerCategories,
 } from "../../../templates/sticker-templates/sticker-helpers";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
-import { useIsMobile } from "../../../hooks/use-mobile";
 import { UnifiedTabs } from "../shared/unified-tabs";
 import { StickerPreview } from "./sticker-preview";
 import { StickerDetails } from "./sticker-details";
@@ -24,7 +22,6 @@ export function StickersPanel() {
   } = useEditorContext();
   const { addAtPlayhead } = useTimelinePositioning();
   const stickerCategories = getStickerCategories();
-  const isMobile = useIsMobile();
   const [localOverlay, setLocalOverlay] = useState<StickerOverlay | null>(null);
 
   // Track selected overlay for edit mode
@@ -129,21 +126,15 @@ export function StickersPanel() {
 
   // Otherwise show the sticker selection panel
   return (
-    <div className="flex flex-col gap-4 p-2 h-full [&_[data-radix-scroll-area-viewport]]:!scrollbar-none">
+    <div className="flex flex-col p-2 h-full overflow-hidden">
       <UnifiedTabs
         defaultValue={stickerCategories[0]}
         tabs={stickerCategories.map((category) => ({
           value: category,
           label: category,
           content: (
-            <div className="mt-2">
-              {isMobile ? (
-                renderStickerContent(category)
-              ) : (
-                <ScrollArea className="h-[calc(100vh-140px)]">
-                  {renderStickerContent(category)}
-                </ScrollArea>
-              )}
+            <div className="overflow-y-auto scrollbar-hide h-[calc(100vh-180px)]">
+              {renderStickerContent(category)}
             </div>
           ),
         }))}

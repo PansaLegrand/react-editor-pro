@@ -407,7 +407,7 @@ const SidebarContent = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="content"
-      className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto", className)}
+      className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-hide", className)}
       {...props}
     />
   );

@@ -35,7 +35,7 @@ export const TextOverlaysPanel: React.FC = () => {
   const isValidTextOverlay = localOverlay && selectedOverlayId !== null;
 
   return (
-    <div className="h-full">
+    <>
       {!isValidTextOverlay ? (
         <SelectTextOverlay />
       ) : (
@@ -44,6 +44,6 @@ export const TextOverlaysPanel: React.FC = () => {
           setLocalOverlay={handleSetLocalOverlay}
         />
       )}
-    </div>
+    </>
   );
 };

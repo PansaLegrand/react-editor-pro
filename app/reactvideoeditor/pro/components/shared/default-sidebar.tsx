@@ -48,7 +48,6 @@ import {
   TooltipTrigger,
 } from "../ui/tooltip";
 import { Button } from "../ui/button";
-import { ScrollArea } from "../ui/scroll-area";
 
 interface DefaultSidebarProps {
   /** Custom logo element to display in the header */
@@ -312,10 +311,8 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
             </div>
           </div>
         </SidebarHeader>
-        <SidebarContent className="bg-background">
-          <ScrollArea className="w-full h-auto pr-[2px] px-2 pt-1 [&_[data-radix-scroll-area-viewport]]:!scrollbar-none">
-            {renderActivePanel()}
-          </ScrollArea>
+        <SidebarContent className="bg-background px-2 pt-1">
+          {renderActivePanel()}
         </SidebarContent>
       </Sidebar>
     </Sidebar>

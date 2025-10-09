@@ -403,7 +403,7 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
   );
 
   return (
-    <div className="flex-1 overflow-x-auto overflow-y-visible">
+    <div className="flex-1 overflow-x-auto overflow-y-visible scrollbar-hide">
       <div 
         ref={timelineRef}
         className="timeline-zoomable-content relative"
