@@ -9,6 +9,7 @@ const config: Config = {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./node_modules/@react-video-editor/core/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  safelist: ['scrollbar-hide'],
   theme: {
     extend: {
       fontFamily: {

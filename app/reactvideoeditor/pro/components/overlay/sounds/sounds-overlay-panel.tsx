@@ -214,19 +214,22 @@ const SoundsOverlayPanel: React.FC = () => {
     : audioTracks.filter(track => track._source === activeTab);
 
   return (
-    <div className="space-y-2 p-2 bg-background h-full">
+    <div className="flex flex-col p-2 bg-background h-full overflow-hidden">
       {!localOverlay ? (
         <>
           {/* Source Tabs */}
           {searchResults && searchResults.sourceResults && searchResults.sourceResults.length > 0 && (
-            <UnifiedTabs
-              sourceResults={searchResults.sourceResults}
-              activeTab={activeTab}
-              onTabChange={setActiveTab}
-            />
+            <div className="flex-shrink-0 mb-4">
+              <UnifiedTabs
+                sourceResults={searchResults.sourceResults}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+              />
+            </div>
           )}
 
           {/* Audio List */}
+          <div className="flex-1 overflow-y-auto scrollbar-hide">
           {isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 6 }).map((_, index) => (
@@ -271,6 +274,7 @@ const SoundsOverlayPanel: React.FC = () => {
               <p>No audio tracks found</p>
             </div>
           )}
+          </div>
         </>
       ) : (
         <SoundDetails

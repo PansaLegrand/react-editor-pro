@@ -88,16 +88,12 @@ export const MediaOverlayPanel = <T extends MediaItem>({
   const hasSearched = sourceResults.length > 0;
 
   return (
-    <div className="flex flex-col gap-4 p-2 [&_[data-radix-scroll-area-viewport]]:!scrollbar-none" style={{
-        height: 'calc(100vh - 70px)',
-        scrollbarWidth: 'none',
-        msOverflowStyle: 'none'
-      }}>
+    <div className="flex flex-col p-2 h-full overflow-hidden">
       {!isEditMode ? (
         <>
           {/* Replace Mode Banner */}
           {isReplaceMode && onCancelReplace && (
-            <div className="flex items-center justify-between px-3 py-2 bg-blue-500/10 border border-blue-500/20 rounded-md">
+            <div className="flex-shrink-0 flex items-center justify-between px-3 py-2 mb-4 bg-blue-500/10 border border-blue-500/20 rounded-md">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
                 <span className="text-sm font-light">Select an asset to replace</span>
@@ -111,18 +107,20 @@ export const MediaOverlayPanel = <T extends MediaItem>({
             </div>
           )}
 
-          <MediaSearchForm
-            searchQuery={searchQuery}
-            onSearchQueryChange={onSearchQueryChange}
-            onSubmit={onSearch}
-            isLoading={isLoading}
-            isDisabled={!hasAdaptors}
-            placeholder={searchPlaceholder}
-          />
+          <div className="flex-shrink-0 mb-4">
+            <MediaSearchForm
+              searchQuery={searchQuery}
+              onSearchQueryChange={onSearchQueryChange}
+              onSubmit={onSearch}
+              isLoading={isLoading}
+              isDisabled={!hasAdaptors}
+              placeholder={searchPlaceholder}
+            />
+          </div>
 
           {/* Source Tabs */}
           {sourceResults.length > 0 && (
-            <div className="flex-shrink-0">
+            <div className="flex-shrink-0 mb-4">
               <UnifiedTabs
                 sourceResults={sourceResults}
                 activeTab={activeTab}
@@ -131,10 +129,7 @@ export const MediaOverlayPanel = <T extends MediaItem>({
             </div>
           )}
 
-          <div 
-            className="overflow-y-auto [&_[data-radix-scroll-area-viewport]]:!scrollbar-none" 
-           
-          >
+          <div className="flex-1 overflow-y-auto scrollbar-hide">
             <MediaGrid
               items={filteredItems}
               isLoading={isLoading}
