@@ -223,8 +223,8 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
       transformOrigin: "center center",
       backfaceVisibility: "hidden" as any,
     }),
-    // Smooth transitions for container changes (excluding clipPath for instant crop updates)
-    transition: "padding 0.4s ease-out, background-color 0.4s ease-out, border-radius 0.4s ease-out, border 0.4s ease-out, box-shadow 0.4s ease-out",
+    // Smooth transitions for container changes (excluding clipPath and padding for instant updates)
+    transition: "background-color 0.4s ease-out, border-radius 0.4s ease-out, border 0.4s ease-out, box-shadow 0.4s ease-out",
   };
 
   // Determine the image source URL
