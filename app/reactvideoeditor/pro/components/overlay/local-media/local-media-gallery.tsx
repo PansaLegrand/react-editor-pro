@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo, useCallback } from "react";
 import Image from "next/image";
 import { useLocalMedia } from "../../../contexts/local-media-context";
 import { formatBytes, formatDuration } from "../../../utils/general/format-utils";
@@ -36,8 +36,8 @@ export function LocalMediaGallery({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Create source results for the tabs
-  const sourceResults = [
+  // Create source results for the tabs - memoized to prevent recalculation
+  const sourceResults = useMemo(() => [
     {
       adaptorName: "image",
       adaptorDisplayName: "Images",
@@ -53,16 +53,18 @@ export function LocalMediaGallery({
       adaptorDisplayName: "Audio",
       itemCount: localMediaFiles.filter(file => file.type === "audio").length,
     },
-  ];
+  ], [localMediaFiles]);
 
-  // Filter media files based on active tab
-  const filteredMedia = localMediaFiles.filter((file) => {
-    if (activeTab === "all") return true;
-    return file.type === activeTab;
-  });
+  // Filter media files based on active tab - memoized to prevent recalculation
+  const filteredMedia = useMemo(() => {
+    return localMediaFiles.filter((file) => {
+      if (activeTab === "all") return true;
+      return file.type === activeTab;
+    });
+  }, [localMediaFiles, activeTab]);
 
-  // Handle file upload
-  const handleFileUpload = async (
+  // Handle file upload - memoized to prevent recreation
+  const handleFileUpload = useCallback(async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const files = event.target.files;
@@ -78,26 +80,26 @@ export function LocalMediaGallery({
         event.target.value = "";
       }
     }
-  };
+  }, [addMediaFile]);
 
-  // Handle upload button click
-  const handleUploadClick = () => {
+  // Handle upload button click - memoized to prevent recreation
+  const handleUploadClick = useCallback(() => {
     fileInputRef.current?.click();
-  };
+  }, []);
 
-  // Handle media selection
-  const handleMediaSelect = (file: any) => {
+  // Handle media selection - memoized to prevent recreation
+  const handleMediaSelect = useCallback((file: any) => {
     setSelectedFile(file);
     setPreviewOpen(true);
-  };
+  }, []);
 
-  // Add media to timeline
-  const handleAddToTimeline = () => {
+  // Add media to timeline - memoized to prevent recreation
+  const handleAddToTimeline = useCallback(() => {
     if (selectedFile && onSelectMedia) {
       onSelectMedia(selectedFile);
       setPreviewOpen(false);
     }
-  };
+  }, [selectedFile, onSelectMedia]);
 
   // Render preview content based on file type
   const renderPreviewContent = () => {
@@ -158,9 +160,8 @@ export function LocalMediaGallery({
     }
   };
 
-  // Render media item
-  const renderMediaItem = (file: any) => {
-    console.log(file);
+  // Render media item - memoized to prevent recreation
+  const renderMediaItem = useCallback((file: any) => {
     return (
       <div
         key={file.id}
@@ -224,7 +225,7 @@ export function LocalMediaGallery({
         </button>
       </div>
     );
-  };
+  }, [handleMediaSelect, removeMediaFile]);
 
   return (
     <div className="h-full flex flex-col">
