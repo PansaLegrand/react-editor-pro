@@ -51,7 +51,7 @@ export const ResizeHandle: React.FC<{
       zIndex,
       pointerEvents: "all",
     };
-  }, [borderSize, size, overlay.row]);
+  }, [borderSize, size, overlay.row, maxRows]);
 
   const margin = -size / 2 - borderSize;
 

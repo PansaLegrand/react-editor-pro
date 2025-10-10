@@ -106,7 +106,7 @@ export const useCaptionTimeline = ({
 
       lastScrolledCaptionIndex.current = activeIndex;
     }
-  }, [currentMs, localOverlay?.captions]);
+  }, [currentMs, localOverlay?.captions, localOverlay?.from]);
 
   const getInputKey = (captionIndex: number, field: 'startMs' | 'endMs') => 
     `${captionIndex}-${field}`;

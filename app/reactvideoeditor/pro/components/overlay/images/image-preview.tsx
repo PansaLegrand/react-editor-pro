@@ -8,6 +8,7 @@
  */
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { ImageOverlay } from "../../../types";
 import { RefreshCw } from "lucide-react";
 import { Button } from "../../../../../../components/ui/button";
@@ -42,10 +43,11 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <img
+      <Image
         src={overlay.src}
         alt="Image preview"
-        className="h-full w-full object-cover"
+        fill
+        className="object-cover"
         style={{
           filter: overlay.styles?.filter || 'none',
           opacity: overlay.styles?.opacity ?? 1,

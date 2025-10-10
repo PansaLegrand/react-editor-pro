@@ -81,7 +81,7 @@ export const useTimelineState = (
         }));
       }
     },
-    [totalDuration, maxRows]
+    [totalDuration, maxRows, timelineRef]
   );
 
   // Updates the visual position of the ghost element

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useMemo } from 'react';
+import { useCallback, useRef } from 'react';
 import { TimelineTrack } from '../types';
 import { TIMELINE_CONSTANTS } from '../constants';
 import useTimelineStore from '../stores/use-timeline-store';
@@ -261,9 +261,7 @@ export const useNewItemDrag = ({
   const currentGhostElement = ghostElement?.[0]; // Get the first ghost element
 
   // Compute newItemIsValidDrop from the current state
-  const newItemIsValidDrop = useMemo(() => {
-    return lastPositionRef.current?.isValid ?? true;
-  }, [lastPositionRef.current?.isValid]);
+  const newItemIsValidDrop = lastPositionRef.current?.isValid ?? true;
 
   return {
     newItemDragState: {

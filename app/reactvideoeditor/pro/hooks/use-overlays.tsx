@@ -33,7 +33,8 @@ export const useOverlays = (initialOverlays?: Overlay[], waitForAutosave?: boole
     } else if (selectedOverlayId === null && selectedOverlayIds.length > 0) {
       setSelectedOverlayIds([]);
     }
-  }, [selectedOverlayId]); // Remove selectedOverlayIds from dependency
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedOverlayId]); // Intentionally omit selectedOverlayIds to avoid infinite loop
 
   // Update single selection when multiselect changes (use first selected item)
   useEffect(() => {
@@ -44,7 +45,8 @@ export const useOverlays = (initialOverlays?: Overlay[], waitForAutosave?: boole
     } else if (selectedOverlayIds.length > 1 && selectedOverlayId !== selectedOverlayIds[0]) {
       setSelectedOverlayId(selectedOverlayIds[0]);
     }
-  }, [selectedOverlayIds]); // Remove selectedOverlayId from dependency
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedOverlayIds]); // Intentionally omit selectedOverlayId to avoid infinite loop
 
   /**
    * Updates properties of a specific overlay

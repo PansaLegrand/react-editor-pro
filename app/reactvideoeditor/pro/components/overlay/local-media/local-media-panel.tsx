@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
 import { useAspectRatio } from "../../../hooks/use-aspect-ratio";
@@ -20,8 +21,9 @@ export const LocalMediaPanel: React.FC = () => {
 
   /**
    * Add a media file to the timeline
+   * Memoized to prevent recreation on every frame update
    */
-  const handleAddToTimeline = (file: any) => {
+  const handleAddToTimeline = useCallback((file: any) => {
     const canvasDimensions = getAspectRatioDimensions();
     
     // Note: Local media files don't currently store dimension information
@@ -130,7 +132,7 @@ export const LocalMediaPanel: React.FC = () => {
     
     setOverlays(finalOverlays);
     setSelectedOverlayId(newId);
-  };
+  }, [currentFrame, overlays, addAtPlayhead, getAspectRatioDimensions, setOverlays, setSelectedOverlayId]);
 
   return (
     <div className="flex flex-col gap-4 p-2 bg-background h-full">

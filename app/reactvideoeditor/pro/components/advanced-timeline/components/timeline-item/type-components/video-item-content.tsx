@@ -1,5 +1,6 @@
 import React from 'react';
 import { Video, Loader2 } from 'lucide-react';
+import NextImage from 'next/image';
 import { TimelineItemLabel } from './timeline-item-label';
 
 interface VideoItemContentProps {
@@ -62,16 +63,18 @@ export const VideoItemContent: React.FC<VideoItemContentProps> = ({
           {thumbnails.map((thumbnail, index) => (
             <div
               key={index}
-              className="flex-shrink-0 h-full last:border-r-0 overflow-hidden"
+              className="flex-shrink-0 h-full last:border-r-0 overflow-hidden relative"
               style={{ width: thumbnailWidth }}
             >
-              <img
+              <NextImage
                 src={thumbnail}
                 alt={`Frame ${index + 1}`}
-                className="w-full h-full object-cover opacity-90"
+                fill
+                className="object-cover opacity-90"
                 style={{
                   imageRendering: 'crisp-edges'
                 }}
+                unoptimized
               />
             </div>
           ))}

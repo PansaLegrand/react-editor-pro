@@ -31,8 +31,7 @@ export const useTimelineHandlers = ({
   splitOverlay,
   handleOverlayChange,
   setOverlays,
-  setActivePanel,
-  setIsOpen,
+  setActivePanel
 }: UseTimelineHandlersProps) => {
   const { transformTracksToOverlays } = useTimelineTransforms();
   
@@ -52,7 +51,7 @@ export const useTimelineHandlers = ({
     setTimeout(() => {
       isUpdatingFromTimelineRef.current = false;
     }, 500); // Increased from 0 to 500ms to account for debounced updates
-  }, [setOverlays, transformTracksToOverlays, overlays]);
+  }, [setOverlays, transformTracksToOverlays]);
 
   // Handler for frame changes from timeline
   const handleTimelineFrameChange = React.useCallback((frame: number) => {
@@ -92,7 +91,7 @@ export const useTimelineHandlers = ({
           break;
       }
     }
-  }, [overlays, setActivePanel, setIsOpen]);
+  }, [overlays, setActivePanel]);
 
   // Handler for item selection (single item - for backward compatibility)
   const handleItemSelect = React.useCallback((itemId: string) => {
