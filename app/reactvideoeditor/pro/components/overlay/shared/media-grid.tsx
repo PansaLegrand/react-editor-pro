@@ -87,17 +87,41 @@ export const MediaGrid = <T extends MediaItem>({
       data: item, // Full item data
     };
     
-    e.dataTransfer.effectAllowed = 'copy';
+    e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData("application/json", JSON.stringify(dragData));
     
     // Set global drag state for timeline
     setCurrentNewItemDragType(dragData.type);
     setCurrentNewItemDragData(dragData);
     
-    // Create a custom drag image (thumbnail)
+    // Create a custom drag image (smaller thumbnail)
     const thumbnail = e.currentTarget.querySelector('img');
     if (thumbnail) {
-      e.dataTransfer.setDragImage(thumbnail, 50, 50);
+      // Create a smaller version of the thumbnail for dragging
+      const dragPreview = document.createElement('div');
+      dragPreview.style.position = 'absolute';
+      dragPreview.style.top = '-9999px';
+      dragPreview.style.width = '60px';
+      dragPreview.style.height = '40px';
+      dragPreview.style.overflow = 'hidden';
+      dragPreview.style.borderRadius = '4px';
+      dragPreview.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+      dragPreview.style.cursor = 'none';
+      
+      const clonedImg = thumbnail.cloneNode(true) as HTMLImageElement;
+      clonedImg.style.width = '80px';
+      clonedImg.style.height = '60px';
+      clonedImg.style.objectFit = 'cover';
+      
+      dragPreview.appendChild(clonedImg);
+      document.body.appendChild(dragPreview);
+      
+      e.dataTransfer.setDragImage(dragPreview, 40, 30);
+      
+      // Clean up the preview element after drag starts
+      setTimeout(() => {
+        document.body.removeChild(dragPreview);
+      }, 0);
     }
   };
   
@@ -133,8 +157,8 @@ export const MediaGrid = <T extends MediaItem>({
                     src={getThumbnailUrl(item)}
                     alt={`${mediaType.slice(0, -1)} from ${item._sourceDisplayName}`}
                     fill
-                    sizes="(max-width: 640px) 50vw, 25vw"
-                    className={`rounded-sm object-cover transition-opacity duration-200 ${
+                    sizes="(max-width: 320px) 25vw, 12vw"
+                    className={`rounded-sm object-cover  ${
                       isItemLoading ? 'opacity-50' : 'hover:opacity-60'
                     }`}
                     draggable={false}
