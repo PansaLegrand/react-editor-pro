@@ -250,6 +250,7 @@ export const VideoOverlayPanel: React.FC = () => {
       }
       isReplaceMode={isReplaceMode}
       onCancelReplace={handleCancelReplace}
+      enableTimelineDrag={!isReplaceMode && !localOverlay}
     />
   );
 };

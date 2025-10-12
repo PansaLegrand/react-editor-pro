@@ -66,6 +66,7 @@ export interface TimelineProps {
   onSelectedItemsChange?: (itemIds: string[]) => void; // Callback when selection changes
   onTracksChange?: (tracks: TimelineTrack[]) => void; // New callback for when tracks are updated internally
   onAddNewItem?: (item: Partial<TimelineItem> & { trackId: string; start: number; end: number }) => void; // Callback when new item should be added
+  onNewItemDrop?: (itemType: string, trackIndex: number, startTime: number, itemData?: { duration?: number; label?: string; data?: any }) => void; // Callback when new item is dropped from external source
   showZoomControls?: boolean; // Optional zoom controls
   // Playback controls
   isPlaying?: boolean; // Current playback state

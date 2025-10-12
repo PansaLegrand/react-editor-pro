@@ -3,6 +3,10 @@ import { Overlay, OverlayType } from '../../../../types';
 import { TimelineTrack } from '../../../advanced-timeline/types';
 import { FPS } from '../../../../../../constants';
 import { useTimelineTransforms } from './use-timeline-transforms';
+import { getSrcDuration } from '../../../../hooks/use-src-duration';
+import { useMediaAdaptors } from '../../../../contexts/media-adaptor-context';
+import { useAspectRatio } from '../../../../hooks/use-aspect-ratio';
+import { calculateIntelligentAssetSize, getAssetDimensions } from '../../../../utils/asset-sizing';
 
 interface UseTimelineHandlersProps {
   overlays: Overlay[];
@@ -34,6 +38,8 @@ export const useTimelineHandlers = ({
   setActivePanel
 }: UseTimelineHandlersProps) => {
   const { transformTracksToOverlays } = useTimelineTransforms();
+  const { videoAdaptors, imageAdaptors } = useMediaAdaptors();
+  const { getAspectRatioDimensions } = useAspectRatio();
   
   /** Ref to prevent circular updates between overlays and tracks */
   const isUpdatingFromTimelineRef = React.useRef(false);
@@ -195,6 +201,140 @@ export const useTimelineHandlers = ({
     }
   }, [overlays, handleOverlayChange, isUpdatingFromTimelineRef]);
 
+  // Handler for new item drop from external sources (e.g., media grid)
+  const handleNewItemDrop = React.useCallback(async (
+    itemType: string,
+    trackIndex: number,
+    startTime: number,
+    itemData?: {
+      duration?: number;
+      label?: string;
+      data?: any;
+    }
+  ) => {
+    console.log('[TIMELINE-HANDLERS] New item drop', { itemType, trackIndex, startTime, itemData });
+    
+    // Only handle video and image types from media grid
+    if (itemType !== 'video' && itemType !== 'image') {
+      console.warn('[TIMELINE-HANDLERS] Unsupported item type:', itemType);
+      return;
+    }
+
+    try {
+      const canvasDimensions = getAspectRatioDimensions();
+      let newOverlay: Partial<Overlay>;
+      
+      if (itemType === 'video' && itemData?.data) {
+        const video = itemData.data;
+        const adaptor = videoAdaptors.find((a) => a.name === video._source);
+        const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
+
+        // Get actual video duration
+        let durationInFrames = 150; // 5 seconds fallback at 30fps
+        let mediaSrcDuration: number | undefined;
+        
+        try {
+          const result = await getSrcDuration(videoUrl);
+          durationInFrames = result.durationInFrames;
+          mediaSrcDuration = result.durationInSeconds;
+        } catch (error) {
+          console.warn("Failed to get video duration, using fallback:", error);
+        }
+
+        const assetDimensions = getAssetDimensions(video);
+        const { width, height } = assetDimensions 
+          ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+          : canvasDimensions;
+
+        newOverlay = {
+          left: 0,
+          top: 0,
+          width,
+          height,
+          durationInFrames,
+          from: Math.round(startTime * FPS),
+          rotation: 0,
+          row: trackIndex,
+          isDragging: false,
+          type: OverlayType.VIDEO,
+          content: video.thumbnail,
+          src: videoUrl,
+          videoStartTime: 0,
+          mediaSrcDuration,
+          styles: {
+            opacity: 1,
+            zIndex: 100,
+            transform: "none",
+            objectFit: "contain",
+            animation: {
+              enter: "none",
+              exit: "none",
+            },
+          },
+        };
+      } else if (itemType === 'image' && itemData?.data) {
+        const image = itemData.data;
+        const adaptor = imageAdaptors.find((a) => a.name === image._source);
+        const imageUrl = adaptor?.getImageUrl(image, "large") || image.src || "";
+
+        const assetDimensions = getAssetDimensions(image);
+        const { width, height } = assetDimensions 
+          ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+          : canvasDimensions;
+
+        newOverlay = {
+          left: 0,
+          top: 0,
+          width,
+          height,
+          durationInFrames: 150, // 5 seconds default
+          from: Math.round(startTime * FPS),
+          rotation: 0,
+          row: trackIndex,
+          isDragging: false,
+          type: OverlayType.IMAGE,
+          content: imageUrl,
+          src: imageUrl,
+          styles: {
+            opacity: 1,
+            zIndex: 100,
+            transform: "none",
+            objectFit: "contain",
+            animation: {
+              enter: "none",
+              exit: "none",
+            },
+          },
+        };
+      } else {
+        console.warn('[TIMELINE-HANDLERS] No data provided for item drop');
+        return;
+      }
+
+      // Generate new ID
+      const newId = overlays.length > 0 ? Math.max(...overlays.map((o) => o.id)) + 1 : 0;
+      const overlayWithId = { ...newOverlay, id: newId } as Overlay;
+      
+      // Add to overlays
+      const updatedOverlays = [...overlays, overlayWithId];
+      setOverlays(updatedOverlays);
+      
+      // Select the new overlay
+      setSelectedOverlayId(newId);
+      
+      // Open the appropriate sidebar panel
+      if (itemType === 'video') {
+        setActivePanel(OverlayType.VIDEO);
+      } else if (itemType === 'image') {
+        setActivePanel(OverlayType.IMAGE);
+      }
+      
+      console.log('[TIMELINE-HANDLERS] Successfully created overlay', overlayWithId);
+    } catch (error) {
+      console.error('[TIMELINE-HANDLERS] Error creating overlay from drop:', error);
+    }
+  }, [overlays, setOverlays, setSelectedOverlayId, setActivePanel, videoAdaptors, imageAdaptors, getAspectRatioDimensions]);
+
   return {
     isUpdatingFromTimelineRef,
     handleTracksChange,
@@ -206,5 +346,6 @@ export const useTimelineHandlers = ({
     handleSplitItems,
     handleItemMove,
     handleItemResize,
+    handleNewItemDrop,
   };
 }; 

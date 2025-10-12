@@ -56,6 +56,7 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
   onSelectedItemsChange,
   onTracksChange,
   onAddNewItem,
+  onNewItemDrop,
   showZoomControls = false,
   isPlaying = false,
   onPlay,
@@ -397,6 +398,7 @@ export const Timeline = forwardRef<TimelineRef, TimelineProps>(({
             onSelectedItemsChange={onSelectedItemsChange}
             onItemMove={handleCombinedItemMove}
             onItemResize={handleCombinedItemResize}
+            onNewItemDrop={onNewItemDrop}
             timelineRef={timelineRef}
             ghostMarkerPosition={ghostMarkerPosition}
             isDragging={isDragging}

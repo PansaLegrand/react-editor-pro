@@ -1,6 +1,8 @@
 import { MediaLoadingGrid } from "./media-loading-grid";
 import { MediaEmptyState } from "./media-empty-state";
 import Image from "next/image";
+import { setCurrentNewItemDragData, setCurrentNewItemDragType } from "../../advanced-timeline/hooks/use-new-item-drag";
+
 
 interface MediaItem {
   id: string | number;
@@ -30,6 +32,7 @@ interface MediaGridProps<T extends MediaItem> {
   getThumbnailUrl: (item: T) => string;
   getItemKey: (item: T) => string;
   showSourceBadge?: boolean;
+  enableTimelineDrag?: boolean; // Enable dragging to timeline
 }
 
 /**
@@ -37,6 +40,8 @@ interface MediaGridProps<T extends MediaItem> {
  * 
  * Provides consistent masonry grid layout and state handling across all media panels.
  * Handles loading states, empty states, and media item display with hover effects.
+ * 
+ * New: Supports dragging items to timeline with ghost element preview
  */
 export const MediaGrid = <T extends MediaItem>({
   items,
@@ -50,7 +55,8 @@ export const MediaGrid = <T extends MediaItem>({
   mediaType,
   onItemClick,
   getThumbnailUrl,
-  getItemKey
+  getItemKey,
+  enableTimelineDrag = false,
 }: MediaGridProps<T>) => {
   // Get active tab display name for empty state
   const activeTabDisplayName = sourceResults.find(
@@ -60,6 +66,41 @@ export const MediaGrid = <T extends MediaItem>({
   if (isLoading) {
     return <MediaLoadingGrid />;
   }
+
+  // Handle drag start for timeline integration
+  const handleDragStart = (item: T) => (e: React.DragEvent) => {
+    if (!enableTimelineDrag) return;
+    
+    // Set drag data for timeline
+    const dragData = {
+      isNewItem: true,
+      type: mediaType === "videos" ? "video" : "image",
+      label: item._sourceDisplayName,
+      duration: 5, // Default 5 seconds, will be updated with actual duration
+      data: item, // Full item data
+    };
+    
+    e.dataTransfer.effectAllowed = 'copy';
+    e.dataTransfer.setData("application/json", JSON.stringify(dragData));
+    
+    // Set global drag state for timeline
+    setCurrentNewItemDragType(dragData.type);
+    setCurrentNewItemDragData(dragData);
+    
+    // Create a custom drag image (thumbnail)
+    const thumbnail = e.currentTarget.querySelector('img');
+    if (thumbnail) {
+      e.dataTransfer.setDragImage(thumbnail, 50, 50);
+    }
+  };
+  
+  const handleDragEnd = () => {
+    if (!enableTimelineDrag) return;
+    
+    // Clear drag state
+    setCurrentNewItemDragType(null);
+    setCurrentNewItemDragData(null);
+  };
 
   if (items.length > 0) {
     return (
@@ -74,6 +115,9 @@ export const MediaGrid = <T extends MediaItem>({
               className="relative block w-full cursor-pointer border border-transparent rounded-sm overflow-hidden break-inside-avoid mb-3"
               onClick={() => !isItemLoading && onItemClick(item)}
               disabled={isItemLoading}
+              draggable={enableTimelineDrag && !isItemLoading}
+              onDragStart={handleDragStart(item)}
+              onDragEnd={handleDragEnd}
             >
               <div className="relative w-full">
                 {/* Container with padding-bottom trick to maintain aspect ratio */}
@@ -86,6 +130,7 @@ export const MediaGrid = <T extends MediaItem>({
                     className={`rounded-sm object-cover transition-opacity duration-200 ${
                       isItemLoading ? 'opacity-50' : 'hover:opacity-60'
                     }`}
+                    draggable={false}
                   />
                   {/* Loading overlay for individual item */}
                   {isItemLoading && (
