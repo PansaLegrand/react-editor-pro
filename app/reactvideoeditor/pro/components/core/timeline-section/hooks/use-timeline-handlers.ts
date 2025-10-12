@@ -3,7 +3,6 @@ import { Overlay, OverlayType } from '../../../../types';
 import { TimelineTrack } from '../../../advanced-timeline/types';
 import { FPS } from '../../../../../../constants';
 import { useTimelineTransforms } from './use-timeline-transforms';
-import { getSrcDuration } from '../../../../hooks/use-src-duration';
 import { useMediaAdaptors } from '../../../../contexts/media-adaptor-context';
 import { useAspectRatio } from '../../../../hooks/use-aspect-ratio';
 import { calculateIntelligentAssetSize, getAssetDimensions } from '../../../../utils/asset-sizing';
@@ -202,7 +201,7 @@ export const useTimelineHandlers = ({
   }, [overlays, handleOverlayChange, isUpdatingFromTimelineRef]);
 
   // Handler for new item drop from external sources (e.g., media grid)
-  const handleNewItemDrop = React.useCallback(async (
+  const handleNewItemDrop = React.useCallback((
     itemType: string,
     trackIndex: number,
     startTime: number,
@@ -229,17 +228,11 @@ export const useTimelineHandlers = ({
         const adaptor = videoAdaptors.find((a) => a.name === video._source);
         const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
 
-        // Get actual video duration
-        let durationInFrames = 150; // 5 seconds fallback at 30fps
-        let mediaSrcDuration: number | undefined;
-        
-        try {
-          const result = await getSrcDuration(videoUrl);
-          durationInFrames = result.durationInFrames;
-          mediaSrcDuration = result.durationInSeconds;
-        } catch (error) {
-          console.warn("Failed to get video duration, using fallback:", error);
-        }
+        // Use duration from drag data (already available from video metadata)
+        // This avoids the async fetch delay and provides instant feedback
+        const durationFromMetadata = itemData.duration || 5; // Default to 5 seconds if not provided
+        const durationInFrames = Math.round(durationFromMetadata * FPS);
+        const mediaSrcDuration = durationFromMetadata;
 
         const assetDimensions = getAssetDimensions(video);
         const { width, height } = assetDimensions 
