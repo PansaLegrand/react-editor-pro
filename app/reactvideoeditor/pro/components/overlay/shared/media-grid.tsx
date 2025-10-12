@@ -71,12 +71,19 @@ export const MediaGrid = <T extends MediaItem>({
   const handleDragStart = (item: T) => (e: React.DragEvent) => {
     if (!enableTimelineDrag) return;
     
+    // Extract duration from item if available (videos may have duration metadata)
+    const itemDuration = (item as any).duration;
+    const defaultDuration = mediaType === "videos" ? 5 : 5; // Default to 5 seconds
+    const duration = typeof itemDuration === 'number' && itemDuration > 0 
+      ? itemDuration 
+      : defaultDuration;
+    
     // Set drag data for timeline
     const dragData = {
       isNewItem: true,
       type: mediaType === "videos" ? "video" : "image",
       label: item._sourceDisplayName,
-      duration: 5, // Default 5 seconds, will be updated with actual duration
+      duration, // Use actual duration from video metadata or default
       data: item, // Full item data
     };
     
