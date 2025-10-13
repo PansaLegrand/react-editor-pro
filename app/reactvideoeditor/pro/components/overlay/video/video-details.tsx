@@ -99,6 +99,27 @@ export const VideoDetails: React.FC<VideoDetailsProps> = ({
     setOverlays(finalOverlays);
   };
 
+  /**
+   * Handles position and size changes for the video overlay
+   */
+  const handlePositionChange = (updates: { 
+    left?: number; 
+    top?: number; 
+    width?: number; 
+    height?: number 
+  }) => {
+    const updatedOverlay = {
+      ...localOverlay,
+      ...updates,
+    };
+    
+    // Update local state immediately for responsive UI
+    setLocalOverlay(updatedOverlay);
+    
+    // Update global state immediately
+    changeOverlay(updatedOverlay.id, () => updatedOverlay);
+  };
+
   return (
     <div className="space-y-2">
       {/* Preview */}
@@ -116,6 +137,7 @@ export const VideoDetails: React.FC<VideoDetailsProps> = ({
                 localOverlay={localOverlay}
                 handleStyleChange={handleStyleChange}
                 onSpeedChange={handleSpeedChange}
+                onPositionChange={handlePositionChange}
               />
             ),
           },

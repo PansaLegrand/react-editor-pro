@@ -31,7 +31,7 @@ export const AnimationSettings: React.FC<AnimationSettingsProps> = ({
     enter: boolean;
     exit: boolean;
   }>({
-    enter: true,
+    enter: false,
     exit: false,
   });
 

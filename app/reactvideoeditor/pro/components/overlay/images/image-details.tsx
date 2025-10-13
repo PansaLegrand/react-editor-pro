@@ -58,6 +58,22 @@ export const ImageDetails: React.FC<ImageDetailsProps> = ({
     setLocalOverlay(updatedOverlay);
   };
 
+  /**
+   * Handles position and size changes for the image overlay
+   */
+  const handlePositionChange = (updates: {
+    left?: number;
+    top?: number;
+    width?: number;
+    height?: number;
+  }) => {
+    const updatedOverlay = {
+      ...localOverlay,
+      ...updates,
+    };
+    setLocalOverlay(updatedOverlay);
+  };
+
   return (
     <div className="space-y-4">
       {/* Preview */}
@@ -68,6 +84,7 @@ export const ImageDetails: React.FC<ImageDetailsProps> = ({
           <ImageSettingsPanel
             localOverlay={localOverlay}
             handleStyleChange={handleStyleChange}
+            onPositionChange={handlePositionChange}
           />
         }
         styleContent={

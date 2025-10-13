@@ -3,6 +3,7 @@ import { ImageOverlay } from "../../../types";
 import { AnimationSettings } from "../../shared/animation/animation-settings";
 import { VisualLayoutSettings } from "../../shared/visual-layout/visual-layout-settings";
 import { CropSettings } from "../video/crop-settings";
+import { PositionSettings } from "../../shared/position/position-settings";
 
 /**
  * Props for the ImageSettingsPanel component
@@ -12,6 +13,13 @@ interface ImageSettingsPanelProps {
   localOverlay: ImageOverlay;
   /** Callback to update the overlay's style properties */
   handleStyleChange: (updates: Partial<ImageOverlay["styles"]>) => void;
+  /** Callback to update the overlay's position and size */
+  onPositionChange?: (updates: {
+    left?: number;
+    top?: number;
+    width?: number;
+    height?: number;
+  }) => void;
 }
 
 /**
@@ -22,6 +30,7 @@ interface ImageSettingsPanelProps {
  * of animation templates, as well as 3D layout transformations.
  *
  * Features:
+ * - Positioning controls for quick layout adjustments
  * - Crop settings with aspect ratio presets
  * - Enter animation selection
  * - Exit animation selection
@@ -31,6 +40,7 @@ interface ImageSettingsPanelProps {
 export const ImageSettingsPanel: React.FC<ImageSettingsPanelProps> = ({
   localOverlay,
   handleStyleChange,
+  onPositionChange,
 }) => {
   // Handlers for animation selection
   const handleEnterAnimationSelect = (animationKey: string) => {
@@ -69,6 +79,15 @@ export const ImageSettingsPanel: React.FC<ImageSettingsPanelProps> = ({
 
   return (
     <div className="space-y-2">
+      {/* Positioning Controls */}
+      {onPositionChange && (
+        <PositionSettings
+          overlayWidth={localOverlay.width}
+          overlayHeight={localOverlay.height}
+          onPositionChange={onPositionChange}
+        />
+      )}
+
       <CropSettings
         localOverlay={localOverlay as any}
         handleStyleChange={handleStyleChange}
