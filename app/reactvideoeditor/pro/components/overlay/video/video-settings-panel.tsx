@@ -12,6 +12,7 @@ import { Slider } from "../../ui/slider";
 import { Toggle } from "../../ui/toggle";
 import { AnimationSettings } from "../../shared/animation/animation-settings";
 import { CropSettings } from "./crop-settings";
+import { PositionSettings } from "../../shared/position/position-settings";
 
 const SPEED_OPTIONS = [
   { value: 0.25, label: "0.25x" },
@@ -32,18 +33,22 @@ const SPEED_OPTIONS = [
  * @property {ClipOverlay} localOverlay - The current overlay object containing video settings and styles
  * @property {Function} handleStyleChange - Callback function to update overlay styles
  * @property {Function} onSpeedChange - Callback function to update speed and duration
+ * @property {Function} onPositionChange - Callback function to update overlay position and size
  */
 interface VideoSettingsPanelProps {
   localOverlay: ClipOverlay;
   handleStyleChange: (updates: Partial<ClipOverlay["styles"]>) => void;
   onSpeedChange?: (speed: number, newDuration: number) => void;
+  onPositionChange?: (updates: { left?: number; top?: number; width?: number; height?: number }) => void;
 }
 
 /**
  * VideoSettingsPanel Component
  *
  * A panel that provides controls for configuring video overlay settings including:
+ * - Positioning controls for quick layout adjustments
  * - Volume control with mute/unmute functionality
+ * - Playback speed control
  * - Enter/Exit animation selection
  *
  * The component uses a local overlay state and provides a UI for users to modify
@@ -57,6 +62,7 @@ export const VideoSettingsPanel: React.FC<VideoSettingsPanelProps> = ({
   localOverlay,
   handleStyleChange,
   onSpeedChange,
+  onPositionChange,
 }) => {
   // Add state to control select open state
   const [isSelectOpen, setIsSelectOpen] = React.useState(false);
@@ -110,11 +116,22 @@ export const VideoSettingsPanel: React.FC<VideoSettingsPanelProps> = ({
 
   return (
     <div className="space-y-2">
+     
       {/* Crop Settings */}
       <CropSettings
         localOverlay={localOverlay}
         handleStyleChange={handleStyleChange}
       />
+
+       {/* Positioning Controls */}
+       {onPositionChange && (
+        <PositionSettings
+          overlayWidth={localOverlay.width}
+          overlayHeight={localOverlay.height}
+          onPositionChange={onPositionChange}
+        />
+      )}
+
 
       {/* Volume Settings */}
       <div className="space-y-2 rounded-md bg-card p-4 border">

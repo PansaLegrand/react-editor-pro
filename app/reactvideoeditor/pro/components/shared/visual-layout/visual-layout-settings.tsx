@@ -22,7 +22,7 @@ export const VisualLayoutSettings: React.FC<VisualLayoutSettingsProps> = ({
   selectedLayout,
   onLayoutSelect,
 }) => {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
 
   const toggleSection = () => {
     setIsOpen(prev => !prev);
