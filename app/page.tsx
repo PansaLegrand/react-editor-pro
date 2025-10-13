@@ -49,7 +49,7 @@ export default function SimplePage() {
   // );
 
     return (
-    <div className="w-full h-screen">
+    <div className="w-full h-full fixed inset-0">
       <ReactVideoEditor
         projectId={PROJECT_ID}
         defaultOverlays={DEFAULT_OVERLAYS as any}
