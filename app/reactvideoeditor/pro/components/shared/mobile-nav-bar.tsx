@@ -266,7 +266,7 @@ export function MobileNavBar() {
       </div>
 
       {/* Bottom Sheet for Mobile */}
-      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen} modal={false}>
+      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetContent
           side="bottom"
           className="pt-4 h-[70vh] rounded-t-xl pb-0 px-0 overflow-hidden"
