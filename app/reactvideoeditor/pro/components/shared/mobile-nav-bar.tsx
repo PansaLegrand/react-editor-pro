@@ -266,14 +266,10 @@ export function MobileNavBar() {
       </div>
 
       {/* Bottom Sheet for Mobile */}
-      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen} modal={false}>
         <SheetContent
           side="bottom"
-          className="pt-4 rounded-t-xl pb-0 px-0 overflow-hidden"
-          style={{
-            height: "calc(var(--vh, 1vh) * 70)",
-            maxHeight: "70vh", // Fallback for older browsers
-          }}
+          className="pt-4 h-[70vh] rounded-t-xl pb-0 px-0 overflow-hidden"
         >
           <div className="flex flex-col h-full">
             <SheetHeader className="px-4 pb-3 border-b">
