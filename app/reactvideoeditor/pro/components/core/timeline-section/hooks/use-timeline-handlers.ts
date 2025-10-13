@@ -213,8 +213,8 @@ export const useTimelineHandlers = ({
   ) => {
     console.log('[TIMELINE-HANDLERS] New item drop', { itemType, trackIndex, startTime, itemData });
     
-    // Only handle video, image, and audio types from media grid
-    if (itemType !== 'video' && itemType !== 'image' && itemType !== 'audio') {
+    // Only handle video, image, audio, and text types from media grid
+    if (itemType !== 'video' && itemType !== 'image' && itemType !== 'audio' && itemType !== 'text') {
       console.warn('[TIMELINE-HANDLERS] Unsupported item type:', itemType);
       return;
     }
@@ -346,6 +346,34 @@ export const useTimelineHandlers = ({
             opacity: 1,
           },
         };
+      } else if (itemType === 'text' && itemData?.data) {
+        const template = itemData.data;
+        
+        // Use duration from drag data
+        const durationFromMetadata = itemData.duration || 3; // Default to 3 seconds if not provided
+        const durationInFrames = Math.round(durationFromMetadata * FPS);
+
+        newOverlay = {
+          left: 100,
+          top: 100,
+          width: 500,
+          height: 180,
+          durationInFrames,
+          from: Math.round(startTime * FPS),
+          rotation: 0,
+          row: trackIndex,
+          isDragging: false,
+          type: OverlayType.TEXT,
+          content: template.content ?? "Testing",
+          styles: {
+            ...template.styles,
+            opacity: 1,
+            zIndex: 1,
+            transform: "none",
+            textAlign: template.styles.textAlign as "left" | "center" | "right",
+            fontSizeScale: 1, // Default scale factor
+          },
+        };
       } else {
         console.warn('[TIMELINE-HANDLERS] No data provided for item drop');
         return;
@@ -369,6 +397,8 @@ export const useTimelineHandlers = ({
         setActivePanel(OverlayType.IMAGE);
       } else if (itemType === 'audio') {
         setActivePanel(OverlayType.SOUND);
+      } else if (itemType === 'text') {
+        setActivePanel(OverlayType.TEXT);
       }
       
       console.log('[TIMELINE-HANDLERS] Successfully created overlay', overlayWithId);

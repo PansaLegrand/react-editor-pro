@@ -3,6 +3,7 @@ import { useEditorContext } from "../../../contexts/editor-context";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
 import { OverlayType, TextOverlay } from "../../../types";
 import { textOverlayTemplates } from "../../../templates/text-overlay-templates";
+import { setCurrentNewItemDragData, setCurrentNewItemDragType } from "../../advanced-timeline/hooks/use-new-item-drag";
 
 /**
  * Interface for the SelectTextOverlay component props
@@ -72,6 +73,56 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
     setSelectedOverlayId(newId);
   }, [currentFrame, overlays, addAtPlayhead, setOverlays, setSelectedOverlayId]);
 
+  /**
+   * Handle drag start for timeline integration
+   */
+  const handleDragStart = useCallback((option: (typeof textOverlayTemplates)[0]) => (e: React.DragEvent) => {
+    // Set drag data for timeline
+    const dragData = {
+      isNewItem: true,
+      type: 'text',
+      label: option.name,
+      duration: 3, // Default 3 seconds (90 frames / 30 fps)
+      data: option, // Pass template data
+    };
+    
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData("application/json", JSON.stringify(dragData));
+    
+    // Set global drag state for timeline
+    setCurrentNewItemDragType(dragData.type);
+    setCurrentNewItemDragData(dragData);
+    
+    // Create a custom drag preview with text
+    const dragPreview = document.createElement('div');
+    dragPreview.style.position = 'absolute';
+    dragPreview.style.top = '-9999px';
+    dragPreview.style.padding = '8px 12px';
+    dragPreview.style.backgroundColor = 'rgba(0,0,0,0.8)';
+    dragPreview.style.color = 'white';
+    dragPreview.style.borderRadius = '4px';
+    dragPreview.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+    dragPreview.style.fontSize = '14px';
+    dragPreview.style.whiteSpace = 'nowrap';
+    dragPreview.textContent = option.name;
+    
+    document.body.appendChild(dragPreview);
+    e.dataTransfer.setDragImage(dragPreview, 40, 20);
+    
+    // Clean up the preview element after drag starts
+    setTimeout(() => {
+      document.body.removeChild(dragPreview);
+    }, 0);
+  }, []);
+  
+  /**
+   * Handle drag end - clear drag state
+   */
+  const handleDragEnd = useCallback(() => {
+    setCurrentNewItemDragType(null);
+    setCurrentNewItemDragData(null);
+  }, []);
+
   return useMemo(
     () => (
       <div className="grid grid-cols-1 gap-3 p-2">
@@ -79,6 +130,9 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
           <div
             key={key}
             onClick={() => handleAddOverlay(option)}
+            draggable={true}
+            onDragStart={handleDragStart(option)}
+            onDragEnd={handleDragEnd}
             className="group relative overflow-hidden border-2  bg-card rounded-md transition-all duration-200 hover:border-secondary hover:bg-accent/30 cursor-pointer"
           >
             {/* Preview Container */}
@@ -110,6 +164,6 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
         ))}
       </div>
     ),
-    [handleAddOverlay]
+    [handleAddOverlay, handleDragStart, handleDragEnd]
   );
 };
