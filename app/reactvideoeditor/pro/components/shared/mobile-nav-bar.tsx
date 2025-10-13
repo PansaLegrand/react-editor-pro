@@ -269,7 +269,11 @@ export function MobileNavBar() {
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetContent
           side="bottom"
-          className="pt-4 h-[70vh] rounded-t-xl pb-0 px-0 overflow-hidden"
+          className="pt-4 rounded-t-xl pb-0 px-0 overflow-hidden"
+          style={{
+            height: "calc(var(--vh, 1vh) * 70)",
+            maxHeight: "70vh", // Fallback for older browsers
+          }}
         >
           <div className="flex flex-col h-full">
             <SheetHeader className="px-4 pb-3 border-b">
