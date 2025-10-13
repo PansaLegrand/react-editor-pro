@@ -12,7 +12,7 @@ import {
   AlignHorizontalJustifyEnd,
   SquareDot,
 } from "lucide-react";
-import { useAspectRatio } from "../../../hooks/use-aspect-ratio";
+import { useEditorContext } from "../../../contexts/editor-context";
 
 /**
  * Position preset type for quick positioning
@@ -54,9 +54,10 @@ interface PositionSettingsProps {
  *
  * Features:
  * - Collapsible interface to save space
- * - Horizontal layout for subtle appearance
+ * - 3x3 grid layout for intuitive positioning
  * - One-click positioning presets
  * - Fullscreen/fill canvas option
+ * - Automatically uses current aspect ratio from EditorContext
  *
  * @component
  */
@@ -66,7 +67,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
   onPositionChange,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const { getAspectRatioDimensions } = useAspectRatio();
+  const { getAspectRatioDimensions } = useEditorContext();
 
   /**
    * Handles positioning preset selection
