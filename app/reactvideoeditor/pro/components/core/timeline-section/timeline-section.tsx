@@ -71,6 +71,7 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
     handleSplitItems,
     handleItemMove,
     handleItemResize,
+    handleNewItemDrop,
   } = useTimelineHandlers({
     overlays,
     playerRef,
@@ -210,6 +211,7 @@ export const TimelineSection: React.FC<TimelineSectionProps> = () => {
         onSplitItems={handleSplitItems}
         selectedItemIds={selectedOverlayIds.filter((id): id is number => typeof id === 'number' && !isNaN(id)).map((id: number) => id.toString())}
         onTracksChange={handleTracksChange}
+        onNewItemDrop={handleNewItemDrop}
         showZoomControls={true}
         showTimelineGuidelines={true}
         enableTrackDrag={true}

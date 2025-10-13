@@ -1,18 +1,20 @@
 import { renderHook, act } from '@testing-library/react';
 import { useNewItemDrag, setCurrentNewItemDragType, setCurrentNewItemDragData, getCurrentNewItemDragType, getCurrentNewItemDragData } from '../../../app/reactvideoeditor/pro/components/advanced-timeline/hooks/use-new-item-drag';
 import { TimelineTrack } from '../../../app/reactvideoeditor/pro/components/advanced-timeline/types';
-import { TIMELINE_CONSTANTS } from '../../../app/reactvideoeditor/pro/components/advanced-timeline/constants';
 
 // Mock the timeline store
 const mockSetGhostElement = jest.fn();
 const mockSetNewItemDragState = jest.fn();
+const mockSetIsValidDrop = jest.fn();
 
 jest.mock('../../../app/reactvideoeditor/pro/components/advanced-timeline/stores/use-timeline-store', () => ({
   __esModule: true,
   default: () => ({
     setGhostElement: mockSetGhostElement,
     setNewItemDragState: mockSetNewItemDragState,
+    setIsValidDrop: mockSetIsValidDrop,
     ghostElement: null,
+    isValidDrop: true,
   }),
 }));
 
@@ -60,6 +62,10 @@ describe('useNewItemDrag', () => {
     // Reset global state
     setCurrentNewItemDragType(null);
     setCurrentNewItemDragData(null);
+    // Reset mocks
+    mockSetGhostElement.mockClear();
+    mockSetNewItemDragState.mockClear();
+    mockSetIsValidDrop.mockClear();
   });
 
   describe('initialization', () => {

@@ -213,6 +213,7 @@ export const ImageOverlayPanel: React.FC = () => {
       }
       isReplaceMode={isReplaceMode}
       onCancelReplace={handleCancelReplace}
+      enableTimelineDrag={!isReplaceMode && !localOverlay}
     />
   );
 };

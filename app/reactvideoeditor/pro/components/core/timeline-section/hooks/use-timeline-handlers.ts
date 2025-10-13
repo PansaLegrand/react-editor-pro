@@ -3,6 +3,9 @@ import { Overlay, OverlayType } from '../../../../types';
 import { TimelineTrack } from '../../../advanced-timeline/types';
 import { FPS } from '../../../../../../constants';
 import { useTimelineTransforms } from './use-timeline-transforms';
+import { useMediaAdaptors } from '../../../../contexts/media-adaptor-context';
+import { useAspectRatio } from '../../../../hooks/use-aspect-ratio';
+import { calculateIntelligentAssetSize, getAssetDimensions } from '../../../../utils/asset-sizing';
 
 interface UseTimelineHandlersProps {
   overlays: Overlay[];
@@ -34,6 +37,8 @@ export const useTimelineHandlers = ({
   setActivePanel
 }: UseTimelineHandlersProps) => {
   const { transformTracksToOverlays } = useTimelineTransforms();
+  const { videoAdaptors, imageAdaptors } = useMediaAdaptors();
+  const { getAspectRatioDimensions } = useAspectRatio();
   
   /** Ref to prevent circular updates between overlays and tracks */
   const isUpdatingFromTimelineRef = React.useRef(false);
@@ -195,6 +200,213 @@ export const useTimelineHandlers = ({
     }
   }, [overlays, handleOverlayChange, isUpdatingFromTimelineRef]);
 
+  // Handler for new item drop from external sources (e.g., media grid)
+  const handleNewItemDrop = React.useCallback((
+    itemType: string,
+    trackIndex: number,
+    startTime: number,
+    itemData?: {
+      duration?: number;
+      label?: string;
+      data?: any;
+    }
+  ) => {
+    console.log('[TIMELINE-HANDLERS] New item drop', { itemType, trackIndex, startTime, itemData });
+    
+    // Only handle video, image, audio, and text types from media grid
+    if (itemType !== 'video' && itemType !== 'image' && itemType !== 'audio' && itemType !== 'text') {
+      console.warn('[TIMELINE-HANDLERS] Unsupported item type:', itemType);
+      return;
+    }
+
+    try {
+      const canvasDimensions = getAspectRatioDimensions();
+      let newOverlay: Partial<Overlay>;
+      
+      if (itemType === 'video' && itemData?.data) {
+        const video = itemData.data;
+        
+        // Check if this is local media (has src already) or external media (needs adaptor)
+        let videoUrl: string;
+        if (video._isLocalMedia && video.src) {
+          // Local media - use src directly
+          videoUrl = video.src;
+        } else {
+          // External media - use adaptor
+          const adaptor = videoAdaptors.find((a) => a.name === video._source);
+          videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
+        }
+
+        // Use duration from drag data (already available from video metadata)
+        // This avoids the async fetch delay and provides instant feedback
+        const durationFromMetadata = itemData.duration || 5; // Default to 5 seconds if not provided
+        const durationInFrames = Math.round(durationFromMetadata * FPS);
+        const mediaSrcDuration = durationFromMetadata;
+
+        const assetDimensions = getAssetDimensions(video);
+        const { width, height } = assetDimensions 
+          ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+          : canvasDimensions;
+
+        newOverlay = {
+          left: 0,
+          top: 0,
+          width,
+          height,
+          durationInFrames,
+          from: Math.round(startTime * FPS),
+          rotation: 0,
+          row: trackIndex,
+          isDragging: false,
+          type: OverlayType.VIDEO,
+          content: video.thumbnail,
+          src: videoUrl,
+          videoStartTime: 0,
+          mediaSrcDuration,
+          styles: {
+            opacity: 1,
+            zIndex: 100,
+            transform: "none",
+            objectFit: "contain",
+            animation: {
+              enter: "none",
+              exit: "none",
+            },
+          },
+        };
+      } else if (itemType === 'image' && itemData?.data) {
+        const image = itemData.data;
+        
+        // Check if this is local media (has src already) or external media (needs adaptor)
+        let imageUrl: string;
+        if (image._isLocalMedia && image.src) {
+          // Local media - use src directly
+          imageUrl = image.src;
+        } else {
+          // External media - use adaptor
+          const adaptor = imageAdaptors.find((a) => a.name === image._source);
+          imageUrl = adaptor?.getImageUrl(image, "large") || image.src || "";
+        }
+
+        const assetDimensions = getAssetDimensions(image);
+        const { width, height } = assetDimensions 
+          ? calculateIntelligentAssetSize(assetDimensions, canvasDimensions)
+          : canvasDimensions;
+
+        newOverlay = {
+          left: 0,
+          top: 0,
+          width,
+          height,
+          durationInFrames: 150, // 5 seconds default
+          from: Math.round(startTime * FPS),
+          rotation: 0,
+          row: trackIndex,
+          isDragging: false,
+          type: OverlayType.IMAGE,
+          content: imageUrl,
+          src: imageUrl,
+          styles: {
+            opacity: 1,
+            zIndex: 100,
+            transform: "none",
+            objectFit: "contain",
+            animation: {
+              enter: "none",
+              exit: "none",
+            },
+          },
+        };
+      } else if (itemType === 'audio' && itemData?.data) {
+        const sound = itemData.data;
+        
+        // Use duration from drag data (audio duration in seconds)
+        const durationFromMetadata = itemData.duration || 5; // Default to 5 seconds if not provided
+        const durationInFrames = Math.round(durationFromMetadata * FPS);
+        const mediaSrcDuration = durationFromMetadata;
+
+        // Get audio source URL (works for both local and external media)
+        const audioSrc = sound.src || sound.file || "";
+
+        newOverlay = {
+          left: 0,
+          top: 0,
+          width: 1920,
+          height: 100,
+          durationInFrames,
+          from: Math.round(startTime * FPS),
+          rotation: 0,
+          row: trackIndex,
+          isDragging: false,
+          type: OverlayType.SOUND,
+          content: sound.title || sound.name || 'Audio',
+          src: audioSrc,
+          mediaSrcDuration,
+          styles: {
+            opacity: 1,
+          },
+        };
+      } else if (itemType === 'text' && itemData?.data) {
+        const template = itemData.data;
+        
+        // Use duration from drag data
+        const durationFromMetadata = itemData.duration || 3; // Default to 3 seconds if not provided
+        const durationInFrames = Math.round(durationFromMetadata * FPS);
+
+        newOverlay = {
+          left: 100,
+          top: 100,
+          width: 500,
+          height: 180,
+          durationInFrames,
+          from: Math.round(startTime * FPS),
+          rotation: 0,
+          row: trackIndex,
+          isDragging: false,
+          type: OverlayType.TEXT,
+          content: template.content ?? "Testing",
+          styles: {
+            ...template.styles,
+            opacity: 1,
+            zIndex: 1,
+            transform: "none",
+            textAlign: template.styles.textAlign as "left" | "center" | "right",
+            fontSizeScale: 1, // Default scale factor
+          },
+        };
+      } else {
+        console.warn('[TIMELINE-HANDLERS] No data provided for item drop');
+        return;
+      }
+
+      // Generate new ID
+      const newId = overlays.length > 0 ? Math.max(...overlays.map((o) => o.id)) + 1 : 0;
+      const overlayWithId = { ...newOverlay, id: newId } as Overlay;
+      
+      // Add to overlays
+      const updatedOverlays = [...overlays, overlayWithId];
+      setOverlays(updatedOverlays);
+      
+      // Select the new overlay
+      setSelectedOverlayId(newId);
+      
+      // Open the appropriate sidebar panel
+      if (itemType === 'video') {
+        setActivePanel(OverlayType.VIDEO);
+      } else if (itemType === 'image') {
+        setActivePanel(OverlayType.IMAGE);
+      } else if (itemType === 'audio') {
+        setActivePanel(OverlayType.SOUND);
+      } else if (itemType === 'text') {
+        setActivePanel(OverlayType.TEXT);
+      }
+      
+      console.log('[TIMELINE-HANDLERS] Successfully created overlay', overlayWithId);
+    } catch (error) {
+      console.error('[TIMELINE-HANDLERS] Error creating overlay from drop:', error);
+    }
+  }, [overlays, setOverlays, setSelectedOverlayId, setActivePanel, videoAdaptors, imageAdaptors, getAspectRatioDimensions]);
+
   return {
     isUpdatingFromTimelineRef,
     handleTracksChange,
@@ -206,5 +418,6 @@ export const useTimelineHandlers = ({
     handleSplitItems,
     handleItemMove,
     handleItemResize,
+    handleNewItemDrop,
   };
 }; 

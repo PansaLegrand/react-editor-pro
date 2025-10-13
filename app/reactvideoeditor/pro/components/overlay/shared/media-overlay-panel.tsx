@@ -48,6 +48,9 @@ interface MediaOverlayPanelProps<T extends MediaItem> {
   // Replace mode
   isReplaceMode?: boolean;
   onCancelReplace?: () => void;
+  
+  // Timeline drag support
+  enableTimelineDrag?: boolean;
 }
 
 /**
@@ -76,6 +79,7 @@ export const MediaOverlayPanel = <T extends MediaItem>({
   editComponent,
   isReplaceMode = false,
   onCancelReplace,
+  enableTimelineDrag = false,
 }: MediaOverlayPanelProps<T>) => {
   const [activeTab, setActiveTab] = useState<string>("all");
 
@@ -144,6 +148,7 @@ export const MediaOverlayPanel = <T extends MediaItem>({
               getThumbnailUrl={getThumbnailUrl}
               getItemKey={getItemKey}
               showSourceBadge={showSourceBadge}
+              enableTimelineDrag={enableTimelineDrag}
             />
           </div>
         </>
