@@ -186,7 +186,6 @@ export const VideoOverlayPanel: React.FC = () => {
           },
         };
 
-        console.log("newOverlay", newOverlay);
         // Update overlays with both the shifted overlays and the new overlay in a single operation
         const newId = updatedOverlays.length > 0 ? Math.max(...updatedOverlays.map((o) => o.id)) + 1 : 0;
         const overlayWithId = { ...newOverlay, id: newId } as Overlay;

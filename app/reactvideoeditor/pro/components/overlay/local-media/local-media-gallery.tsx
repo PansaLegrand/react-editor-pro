@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "../../ui/dialog";
 import { UnifiedTabs } from "../shared/unified-tabs";
+import { setCurrentNewItemDragData, setCurrentNewItemDragType } from "../../advanced-timeline/hooks/use-new-item-drag";
 
 /**
  * User Media Gallery Component
@@ -101,6 +102,115 @@ export function LocalMediaGallery({
     }
   }, [selectedFile, onSelectMedia]);
 
+  // Handle drag start for timeline integration
+  const handleDragStart = useCallback((file: any) => (e: React.DragEvent) => {
+    // Extract duration from file if available
+    const fileDuration = file.duration;
+    const defaultDuration = file.type === "video" ? 5 : file.type === "audio" ? 5 : 5; // Default to 5 seconds
+    const duration = typeof fileDuration === 'number' && fileDuration > 0 
+      ? fileDuration 
+      : defaultDuration;
+    
+    // Use file type directly - timeline expects 'video', 'image', or 'audio'
+    const timelineType = file.type; // video, image, or audio
+    
+    // Convert file path to proper src URL for timeline
+    // Handle both server paths and blob URLs
+    let mediaSrc: string;
+    if (file.path.startsWith('blob:')) {
+      // Direct blob URL - use as-is
+      mediaSrc = file.path;
+    } else {
+      // Server path - convert to use the API route for better content-type handling
+      const apiPath = file.path.startsWith('/') ? file.path.substring(1) : file.path;
+      mediaSrc = `/api/latest/local-media/serve/${apiPath}`;
+    }
+    
+    // Create enriched file data with proper src for timeline
+    const enrichedFileData = {
+      ...file,
+      src: mediaSrc, // Add src property that timeline expects
+      file: mediaSrc, // Also add file property for audio fallback
+      title: file.name, // Add title for audio content display
+      thumbnail: file.thumbnail || mediaSrc, // Ensure thumbnail is set
+      _isLocalMedia: true, // Flag to indicate this is local media
+    };
+    
+    // Set drag data for timeline
+    const dragData = {
+      isNewItem: true,
+      type: timelineType,
+      label: file.name,
+      duration,
+      data: enrichedFileData, // Pass enriched file data
+    };
+    
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData("application/json", JSON.stringify(dragData));
+    
+    // Set global drag state for timeline
+    setCurrentNewItemDragType(dragData.type);
+    setCurrentNewItemDragData(dragData);
+    
+    // Create a custom drag image (smaller thumbnail)
+    const thumbnail = e.currentTarget.querySelector('img');
+    if (thumbnail) {
+      // Create a smaller version of the thumbnail for dragging
+      const dragPreview = document.createElement('div');
+      dragPreview.style.position = 'absolute';
+      dragPreview.style.top = '-9999px';
+      dragPreview.style.width = '60px';
+      dragPreview.style.height = '40px';
+      dragPreview.style.overflow = 'hidden';
+      dragPreview.style.borderRadius = '4px';
+      dragPreview.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+      dragPreview.style.cursor = 'none';
+      
+      const clonedImg = thumbnail.cloneNode(true) as HTMLImageElement;
+      clonedImg.style.width = '80px';
+      clonedImg.style.height = '60px';
+      clonedImg.style.objectFit = 'cover';
+      
+      dragPreview.appendChild(clonedImg);
+      document.body.appendChild(dragPreview);
+      
+      e.dataTransfer.setDragImage(dragPreview, 40, 30);
+      
+      // Clean up the preview element after drag starts
+      setTimeout(() => {
+        document.body.removeChild(dragPreview);
+      }, 0);
+    } else if (file.type === "audio") {
+      // For audio files without thumbnail, create a simple preview
+      const dragPreview = document.createElement('div');
+      dragPreview.style.position = 'absolute';
+      dragPreview.style.top = '-9999px';
+      dragPreview.style.width = '60px';
+      dragPreview.style.height = '40px';
+      dragPreview.style.backgroundColor = 'rgba(0,0,0,0.8)';
+      dragPreview.style.borderRadius = '4px';
+      dragPreview.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+      dragPreview.style.display = 'flex';
+      dragPreview.style.alignItems = 'center';
+      dragPreview.style.justifyContent = 'center';
+      dragPreview.innerHTML = '🎵';
+      dragPreview.style.fontSize = '20px';
+      
+      document.body.appendChild(dragPreview);
+      e.dataTransfer.setDragImage(dragPreview, 30, 20);
+      
+      setTimeout(() => {
+        document.body.removeChild(dragPreview);
+      }, 0);
+    }
+  }, []);
+  
+  const handleDragEnd = useCallback(() => {
+    // Clear drag state
+    setCurrentNewItemDragType(null);
+    setCurrentNewItemDragData(null);
+  }, []);
+
   // Render preview content based on file type
   const renderPreviewContent = () => {
     if (!selectedFile) return null;
@@ -169,6 +279,9 @@ export function LocalMediaGallery({
           hover:border-primary transition-all 
           bg-card shadow-sm hover:shadow-md"
         onClick={() => handleMediaSelect(file)}
+        draggable={true}
+        onDragStart={handleDragStart(file)}
+        onDragEnd={handleDragEnd}
       >
         {/* Thumbnail */}
         <div className="aspect-video relative">
@@ -178,6 +291,7 @@ export function LocalMediaGallery({
               alt={file.name}
               fill
               className="object-cover bg-card"
+              draggable={false}
             />
           )}
           {file.type === "video" && (
@@ -187,6 +301,7 @@ export function LocalMediaGallery({
                 alt={file.name}
                 fill
                 className="object-cover bg-card"
+                draggable={false}
               />
               <div className="absolute bottom-1.5 right-1.5 bg-black/75 text-foreground text-xs px-1.5 py-0.5 rounded-md">
                 {formatDuration(file.duration)}
@@ -225,7 +340,7 @@ export function LocalMediaGallery({
         </button>
       </div>
     );
-  }, [handleMediaSelect, removeMediaFile]);
+  }, [handleMediaSelect, removeMediaFile, handleDragStart, handleDragEnd]);
 
   return (
     <div className="h-full flex flex-col">

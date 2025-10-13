@@ -225,8 +225,17 @@ export const useTimelineHandlers = ({
       
       if (itemType === 'video' && itemData?.data) {
         const video = itemData.data;
-        const adaptor = videoAdaptors.find((a) => a.name === video._source);
-        const videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
+        
+        // Check if this is local media (has src already) or external media (needs adaptor)
+        let videoUrl: string;
+        if (video._isLocalMedia && video.src) {
+          // Local media - use src directly
+          videoUrl = video.src;
+        } else {
+          // External media - use adaptor
+          const adaptor = videoAdaptors.find((a) => a.name === video._source);
+          videoUrl = adaptor?.getVideoUrl(video, "hd") || "";
+        }
 
         // Use duration from drag data (already available from video metadata)
         // This avoids the async fetch delay and provides instant feedback
@@ -267,8 +276,17 @@ export const useTimelineHandlers = ({
         };
       } else if (itemType === 'image' && itemData?.data) {
         const image = itemData.data;
-        const adaptor = imageAdaptors.find((a) => a.name === image._source);
-        const imageUrl = adaptor?.getImageUrl(image, "large") || image.src || "";
+        
+        // Check if this is local media (has src already) or external media (needs adaptor)
+        let imageUrl: string;
+        if (image._isLocalMedia && image.src) {
+          // Local media - use src directly
+          imageUrl = image.src;
+        } else {
+          // External media - use adaptor
+          const adaptor = imageAdaptors.find((a) => a.name === image._source);
+          imageUrl = adaptor?.getImageUrl(image, "large") || image.src || "";
+        }
 
         const assetDimensions = getAssetDimensions(image);
         const { width, height } = assetDimensions 
@@ -307,6 +325,9 @@ export const useTimelineHandlers = ({
         const durationInFrames = Math.round(durationFromMetadata * FPS);
         const mediaSrcDuration = durationFromMetadata;
 
+        // Get audio source URL (works for both local and external media)
+        const audioSrc = sound.src || sound.file || "";
+
         newOverlay = {
           left: 0,
           top: 0,
@@ -318,8 +339,8 @@ export const useTimelineHandlers = ({
           row: trackIndex,
           isDragging: false,
           type: OverlayType.SOUND,
-          content: sound.title || 'Audio',
-          src: sound.src || sound.file,
+          content: sound.title || sound.name || 'Audio',
+          src: audioSrc,
           mediaSrcDuration,
           styles: {
             opacity: 1,
