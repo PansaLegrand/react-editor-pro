@@ -277,13 +277,13 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
             
             {/* Fullscreen button - separate row */}
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() => handlePositionPreset("fullscreen")}
               className="h-7 w-full flex items-center justify-center gap-1.5"
               title="Fill Canvas"
             >
-              <span className="text-[9px]">Fill Canvas</span>
+              <span className="text-xs">Fill Canvas</span>
             </Button>
           </div>
         </CollapsibleContent>

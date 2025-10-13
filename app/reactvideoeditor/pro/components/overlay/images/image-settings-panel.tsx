@@ -80,19 +80,20 @@ export const ImageSettingsPanel: React.FC<ImageSettingsPanelProps> = ({
   return (
     <div className="space-y-2">
       {/* Positioning Controls */}
-      {onPositionChange && (
-        <PositionSettings
-          overlayWidth={localOverlay.width}
-          overlayHeight={localOverlay.height}
-          onPositionChange={onPositionChange}
-        />
-      )}
 
       <CropSettings
         localOverlay={localOverlay as any}
         handleStyleChange={handleStyleChange}
-      />
+        />
 
+        {onPositionChange && (
+          <PositionSettings
+            overlayWidth={localOverlay.width}
+            overlayHeight={localOverlay.height}
+            onPositionChange={onPositionChange}
+          />
+        )}
+        
       <AnimationSettings
         selectedEnterAnimation={localOverlay.styles.animation?.enter || "none"}
         selectedExitAnimation={localOverlay.styles.animation?.exit || "none"}
