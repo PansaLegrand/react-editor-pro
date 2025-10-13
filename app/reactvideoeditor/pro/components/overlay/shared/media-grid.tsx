@@ -120,7 +120,7 @@ export const MediaGrid = <T extends MediaItem>({
       
       // Clean up the preview element after drag starts
       setTimeout(() => {
-        document.body.removeChild(dragPreview);
+        dragPreview.remove();
       }, 0);
     }
   };

@@ -50,11 +50,8 @@ const SoundCard: React.FC<SoundCardProps> = ({
       label: sound.title,
       duration: sound.duration, // Duration in seconds
       data: {
+        ...sound, // Include all sound metadata
         src: sound.file, // Audio source URL for waveform generation
-        duration: sound.duration,
-        artist: sound.artist,
-        title: sound.title,
-        ...sound, // Include all other sound metadata
       },
     };
     
@@ -83,7 +80,7 @@ const SoundCard: React.FC<SoundCardProps> = ({
     
     // Clean up the preview element after drag starts
     setTimeout(() => {
-      document.body.removeChild(dragPreview);
+      dragPreview.remove();
     }, 0);
   };
   

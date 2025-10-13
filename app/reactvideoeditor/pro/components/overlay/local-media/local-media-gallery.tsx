@@ -178,7 +178,7 @@ export function LocalMediaGallery({
       
       // Clean up the preview element after drag starts
       setTimeout(() => {
-        document.body.removeChild(dragPreview);
+        dragPreview.remove();
       }, 0);
     } else if (file.type === "audio") {
       // For audio files without thumbnail, create a simple preview
@@ -200,7 +200,7 @@ export function LocalMediaGallery({
       e.dataTransfer.setDragImage(dragPreview, 30, 20);
       
       setTimeout(() => {
-        document.body.removeChild(dragPreview);
+        dragPreview.remove();
       }, 0);
     }
   }, []);
