@@ -256,6 +256,7 @@ const SoundsOverlayPanel: React.FC = () => {
                   onTogglePlay={togglePlay}
                   onAddToTimeline={handleAddToTimeline}
                   showSourceBadge={activeTab === "all"}
+                  enableTimelineDrag={!localOverlay}
                 />
               ))}
             </div>

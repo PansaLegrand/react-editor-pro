@@ -213,8 +213,8 @@ export const useTimelineHandlers = ({
   ) => {
     console.log('[TIMELINE-HANDLERS] New item drop', { itemType, trackIndex, startTime, itemData });
     
-    // Only handle video and image types from media grid
-    if (itemType !== 'video' && itemType !== 'image') {
+    // Only handle video, image, and audio types from media grid
+    if (itemType !== 'video' && itemType !== 'image' && itemType !== 'audio') {
       console.warn('[TIMELINE-HANDLERS] Unsupported item type:', itemType);
       return;
     }
@@ -299,6 +299,32 @@ export const useTimelineHandlers = ({
             },
           },
         };
+      } else if (itemType === 'audio' && itemData?.data) {
+        const sound = itemData.data;
+        
+        // Use duration from drag data (audio duration in seconds)
+        const durationFromMetadata = itemData.duration || 5; // Default to 5 seconds if not provided
+        const durationInFrames = Math.round(durationFromMetadata * FPS);
+        const mediaSrcDuration = durationFromMetadata;
+
+        newOverlay = {
+          left: 0,
+          top: 0,
+          width: 1920,
+          height: 100,
+          durationInFrames,
+          from: Math.round(startTime * FPS),
+          rotation: 0,
+          row: trackIndex,
+          isDragging: false,
+          type: OverlayType.SOUND,
+          content: sound.title || 'Audio',
+          src: sound.src || sound.file,
+          mediaSrcDuration,
+          styles: {
+            opacity: 1,
+          },
+        };
       } else {
         console.warn('[TIMELINE-HANDLERS] No data provided for item drop');
         return;
@@ -320,6 +346,8 @@ export const useTimelineHandlers = ({
         setActivePanel(OverlayType.VIDEO);
       } else if (itemType === 'image') {
         setActivePanel(OverlayType.IMAGE);
+      } else if (itemType === 'audio') {
+        setActivePanel(OverlayType.SOUND);
       }
       
       console.log('[TIMELINE-HANDLERS] Successfully created overlay', overlayWithId);
