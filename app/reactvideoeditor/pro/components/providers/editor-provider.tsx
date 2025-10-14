@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { EditorProvider as EditorContextProvider, EditorContextProps } from "../../contexts/editor-context";
 import { useOverlays } from "../../hooks/use-overlays";
 import { useVideoPlayer } from "../../hooks/use-video-player";
@@ -12,6 +12,7 @@ import { useRendering } from "../../hooks/use-rendering";
 import { useRenderer } from "../../contexts/renderer-context";
 import { PlayerRef } from "@remotion/player";
 import { TIMELINE_CONSTANTS } from "../advanced-timeline/constants";
+import { transformOverlaysForAspectRatio, shouldTransformOverlays, getDimensionsForAspectRatio } from "../../utils/aspect-ratio-transform";
 
 interface EditorProviderProps {
   children: React.ReactNode;
@@ -125,7 +126,32 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
   const { durationInFrames, durationInSeconds } = useCompositionDuration(overlays, fps);
   
   
-  const { aspectRatio, setAspectRatio, playerDimensions, updatePlayerDimensions, getAspectRatioDimensions } = useAspectRatio();
+  const { aspectRatio, setAspectRatio: setAspectRatioBase, playerDimensions, updatePlayerDimensions, getAspectRatioDimensions } = useAspectRatio();
+  
+  // Track previous canvas dimensions for aspect ratio transformations
+  const previousDimensionsRef = useRef(getAspectRatioDimensions());
+  
+  // Wrapped setAspectRatio that transforms overlays when aspect ratio changes
+  const setAspectRatio = useCallback((newRatio: typeof aspectRatio) => {
+    const oldDimensions = previousDimensionsRef.current;
+    const newDimensions = getDimensionsForAspectRatio(newRatio);
+    
+    // Update the aspect ratio first
+    setAspectRatioBase(newRatio);
+    
+    // Transform all overlays if dimensions changed
+    if (shouldTransformOverlays(oldDimensions, newDimensions)) {
+      const transformedOverlays = transformOverlaysForAspectRatio(
+        overlays,
+        oldDimensions,
+        newDimensions
+      );
+      setOverlays(transformedOverlays);
+    }
+    
+    // Update the previous dimensions ref
+    previousDimensionsRef.current = newDimensions;
+  }, [setAspectRatioBase, overlays, setOverlays]);
 
   // Set up rendering functionality
   const { renderMedia: triggerRender, state: renderState } = useRendering(
@@ -175,7 +201,11 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
         setOverlays(loadedState.overlays);
       }
       if (loadedState.aspectRatio) {
-        setAspectRatio(loadedState.aspectRatio);
+        // Use the base setter directly when loading from autosave to avoid transformation
+        setAspectRatioBase(loadedState.aspectRatio);
+        
+        // Update the previous dimensions ref to match the loaded aspect ratio
+        previousDimensionsRef.current = getDimensionsForAspectRatio(loadedState.aspectRatio);
       }
       if (loadedState.playbackRate) {
         setPlaybackRate(loadedState.playbackRate);
