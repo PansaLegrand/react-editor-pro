@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { AspectRatio } from "../types";
+import { getDimensionsForAspectRatio } from "../utils/aspect-ratio-transform";
 
 /**
  * Custom hook for managing aspect ratio and player dimensions.
@@ -70,18 +71,7 @@ export const useAspectRatio = (
    * @returns An object containing the width and height for the current aspect ratio
    */
   const getAspectRatioDimensions = useCallback(() => {
-    switch (aspectRatio) {
-      case "9:16":
-        return { width: 1080, height: 1920 }; // TikTok/Story
-      case "4:5":
-        return { width: 1080, height: 1350 }; // Instagram Post
-      case "1:1":
-        return { width: 1080, height: 1080 }; // Square Post
-      case "16:9":
-        return { width: 1280, height: 720 }; // Square Post
-      default:
-        return { width: 1920, height: 1080 }; // Laptop (16:9)
-    }
+    return getDimensionsForAspectRatio(aspectRatio);
   }, [aspectRatio]);
 
   return {

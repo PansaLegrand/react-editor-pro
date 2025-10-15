@@ -72,6 +72,12 @@ export const AspectRatioDropdown: React.FC<AspectRatioDropdownProps> = ({
 }) => {
   // Find the current aspect ratio option
   const currentOption = ASPECT_RATIO_OPTIONS.find(option => option.value === aspectRatio);
+  
+  /**
+   * When aspect ratio changes, all overlays are automatically transformed
+   * to maintain their relative positions on the new canvas size.
+   * This is handled by the editor provider using aspect-ratio-transform utility.
+   */
 
   return (
     <div className="hidden md:block">
