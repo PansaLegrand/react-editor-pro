@@ -59,8 +59,7 @@
   --timeline-tick: hsla(213, 11%, 31%, 0.588);
   --timeline-tick-hover: hsl(213 25% 55%);
   --timeline-ghost: hsl(0, 0%, 100%);
-  --timeline-row: hsl(212.5, 27.91%, 16.86%);
-
+  --timeline-row: hsl(219, 42%, 13%);
   /* === Keyframe colors === */
   --keyframe-pink: hsl(310 70% 55%);
   --keyframe-pink-hover: hsl(310 70% 60%);
@@ -70,7 +69,7 @@
   --timeline-item-selected-border: hsl(215 65% 35%);
 
   /* === Blue-themed sidebar === */
-  --sidebar: hsl(221.54, 44.83%, 11.37%);
+  --sidebar: 	hsl(219, 42%, 11%);
   --sidebar-foreground: hsl(220 80% 90%);
   --sidebar-primary: hsl(215 65% 45%);
   --sidebar-primary-foreground: hsl(220 80% 95%);
