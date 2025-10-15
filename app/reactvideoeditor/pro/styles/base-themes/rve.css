@@ -59,7 +59,7 @@
   --timeline-tick: hsla(213, 11%, 31%, 0.588);
   --timeline-tick-hover: hsl(213 25% 55%);
   --timeline-ghost: hsl(0, 0%, 100%);
-  --timeline-row: hsl(219, 42%, 13%);
+  --timeline-row: 	 	hsl(219, 42%, 14%);
   /* === Keyframe colors === */
   --keyframe-pink: hsl(310 70% 55%);
   --keyframe-pink-hover: hsl(310 70% 60%);
