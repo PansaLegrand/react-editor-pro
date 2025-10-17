@@ -132,12 +132,12 @@ export const SoundDetails: React.FC<SoundDetailsProps> = ({
           variant="ghost"
           size="sm"
           onClick={togglePlay}
-          className="h-8 w-8 rounded-full bg-transparent hover:bg-accent text-foreground"
+          className="h-8 w-8 rounded-full bg-transparent hover:bg-accent text-foreground text-foreground  "
         >
           {isPlaying ? (
-            <Pause className="h-4 w-4" />
+            <Pause className="h-4 w-4 text-foreground" />
           ) : (
-            <Play className="h-4 w-4" />
+            <Play className="h-4 w-4 text-foreground" />
           )}
         </Button>
         <div className="min-w-0 flex-1">

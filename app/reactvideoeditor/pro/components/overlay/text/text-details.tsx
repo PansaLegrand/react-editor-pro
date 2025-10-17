@@ -77,7 +77,7 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
           value={localOverlay.content || ""}
           onChange={(e) => handleInputChange("content", e.target.value)}
           placeholder="Enter your text here..."
-          className="w-full min-h-[60px] resize-none [&]:text-sm bg-input border-gray-300"
+          className="w-full min-h-[60px] resize-none text-base bg-input border-gray-300 text-foreground"
           spellCheck="false"
         />
       </div>

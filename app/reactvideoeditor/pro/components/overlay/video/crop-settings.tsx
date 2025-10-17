@@ -135,7 +135,7 @@ export const CropSettings: React.FC<CropSettingsProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Crop className="w-4 h-4 text-muted-foreground" />
-          <h3 className="text-xs font-extralight">Crop</h3>
+          <h3 className="text-xs font-extralight text-foreground">Crop</h3>
         </div>
         <Switch
           checked={isCropEnabled}
@@ -149,7 +149,7 @@ export const CropSettings: React.FC<CropSettingsProps> = ({
           <Separator/>
           <div className="space-y-3">
             <div>
-              <label className="text-xs mb-2 block font-extralight">
+              <label className="text-xs mb-2 block font-extralight text-foreground">
                 Aspect Ratios
               </label>
               <div className="grid grid-cols-4 gap-2">

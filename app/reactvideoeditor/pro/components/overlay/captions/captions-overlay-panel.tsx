@@ -182,7 +182,7 @@ export const CaptionsOverlayPanel: React.FC = () => {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <FileText className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-extralight">Generate from Text</span>
+                  <span className="text-sm font-extralight text-foreground">Generate from Text</span>
                 </div>
                 <Textarea
                   value={script}

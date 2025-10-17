@@ -30,7 +30,7 @@ export const MediaSearchForm: React.FC<MediaSearchFormProps> = ({
       <Input
         placeholder={placeholder}
         value={searchQuery}
-        className="bg-input text-base font-extralight shadow-none"
+        className="bg-input text-base font-extralight shadow-none text-foreground"
         style={{ fontSize: '16px', touchAction: 'manipulation' }}
         disabled={isDisabled}
         onChange={(e) => onSearchQueryChange(e.target.value)}
