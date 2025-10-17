@@ -1,5 +1,5 @@
 import type { Config } from "tailwindcss";
-import { fontFamily } from "tailwindcss/defaultTheme";
+import defaultTheme from "tailwindcss/defaultTheme";
 
 const config: Config = {
   content: [
@@ -11,8 +11,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Inter', ...fontFamily.sans],
-        text: ['Inter', ...fontFamily.sans],
+        display: ['Inter', ...defaultTheme.fontFamily.sans],
+        text: ['Inter', ...defaultTheme.fontFamily.sans],
       },
       colors: {
         base: {
