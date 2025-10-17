@@ -1,5 +1,4 @@
 import React, { useState, useRef, useMemo, useCallback } from "react";
-import Image from "next/image";
 import { useLocalMedia } from "../../../contexts/local-media-context";
 import { formatBytes, formatDuration } from "../../../utils/general/format-utils";
 import { Button } from "../../ui/button";
@@ -222,11 +221,9 @@ export function LocalMediaGallery({
       case "image":
         return (
           <div className="relative bg-card rounded-lg p-2 flex justify-center">
-            <Image
+            <img
               src={selectedFile.path}
               alt={selectedFile.name}
-              width={800}
-              height={600}
               className={`${commonClasses} object-contain`}
             />
           </div>
@@ -286,21 +283,19 @@ export function LocalMediaGallery({
         {/* Thumbnail */}
         <div className="aspect-video relative">
           {file.type === "image" && (
-            <Image
+            <img
               src={file.thumbnail || `/api/latest/local-media/serve/${file.path.startsWith('/') ? file.path.substring(1) : file.path}`}
               alt={file.name}
-              fill
-              className="object-cover bg-card"
+              className="absolute inset-0 w-full h-full object-cover bg-card"
               draggable={false}
             />
           )}
           {file.type === "video" && (
             <>
-              <Image
+              <img
                 src={file.thumbnail}
                 alt={file.name}
-                fill
-                className="object-cover bg-card"
+                className="absolute inset-0 w-full h-full object-cover bg-card"
                 draggable={false}
               />
               <div className="absolute bottom-1.5 right-1.5 bg-black/75 text-foreground text-xs px-1.5 py-0.5 rounded-md">

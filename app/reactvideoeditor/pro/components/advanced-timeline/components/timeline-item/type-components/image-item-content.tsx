@@ -1,6 +1,5 @@
 import React from 'react';
 import { Image } from 'lucide-react';
-import NextImage from 'next/image';
 import { TimelineItemLabel } from './timeline-item-label';
 
 interface ImageItemContentProps {
@@ -39,14 +38,12 @@ export const ImageItemContent: React.FC<ImageItemContentProps> = ({
         {/* Small image thumbnail on the left */}
         <div className="h-full aspect-square flex-shrink-0 mr-2">
             <div className="h-full w-full flex items-center py-2 relative">
-            <NextImage
+            <img
               src={imageSource}
               alt=""
               draggable={false}
               onDragStart={(e) => e.preventDefault()}
-              className="rounded-[1px] ml-6 object-cover"
-              fill
-              unoptimized
+              className="absolute inset-0 w-full h-full rounded-[1px] ml-6 object-cover"
             />
           </div>
         </div>

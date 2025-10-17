@@ -1,6 +1,5 @@
 import { MediaLoadingGrid } from "./media-loading-grid";
 import { MediaEmptyState } from "./media-empty-state";
-import Image from "next/image";
 import { setCurrentNewItemDragData, setCurrentNewItemDragType } from "../../advanced-timeline/hooks/use-new-item-drag";
 
 
@@ -153,12 +152,10 @@ export const MediaGrid = <T extends MediaItem>({
               <div className="relative w-full">
                 {/* Container with padding-bottom trick to maintain aspect ratio */}
                 <div className="relative w-full pb-[75%]"> {/* 4:3 aspect ratio */}
-                  <Image
+                  <img
                     src={getThumbnailUrl(item)}
                     alt={`${mediaType.slice(0, -1)} from ${item._sourceDisplayName}`}
-                    fill
-                    sizes="(max-width: 320px) 25vw, 12vw"
-                    className={`rounded-sm object-cover  ${
+                    className={`absolute inset-0 w-full h-full rounded-sm object-cover  ${
                       isItemLoading ? 'opacity-50' : 'hover:opacity-60'
                     }`}
                     draggable={false}

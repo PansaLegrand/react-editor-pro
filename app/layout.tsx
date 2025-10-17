@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-import { ThemeProvider } from "next-themes";
 import { Toaster } from "./reactvideoeditor/pro/components/ui/toaster";
 import { PostHogProvider } from "./reactvideoeditor/pro/components/providers/posthog-provider";
 
@@ -20,17 +19,10 @@ export default function RootLayout({
       <head />
       <body suppressHydrationWarning>
         <PostHogProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            disableTransitionOnChange
-          >
             <main>
               {children}
               <Toaster />
             </main>
-          </ThemeProvider>
         </PostHogProvider>
       </body>
     </html>
