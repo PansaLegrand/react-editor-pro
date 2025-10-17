@@ -1,5 +1,4 @@
 import * as React from "react";
-import Image from "next/image";
 import {
   Film,
   Music,
@@ -217,7 +216,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
                 <a href="#">
                   <div className="flex aspect-square size-9 items-center justify-center rounded-lg">
                     {logo || (
-                      <Image
+                      <img
                         src="/icons/logo-rve.png"
                         alt="RVE Logo"
                         width={27}

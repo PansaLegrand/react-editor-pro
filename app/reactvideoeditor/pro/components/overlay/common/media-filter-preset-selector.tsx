@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import Image from "next/image";
 import { ChevronDown, Check } from "lucide-react";
 import { defaultMediaFilterPresets, MediaFilterPreset } from "../../../types/media-filters";
 import { ClipOverlay, ImageOverlay } from "../../../types";
@@ -132,11 +131,10 @@ export const MediaFilterPresetSelector: React.FC<
               >
                 {/* Media thumbnail with filter applied */}
                 <div className="relative h-12 w-full mb-1 rounded overflow-hidden">
-                  <Image
+                  <img
                     src={getMediaContent()}
                     alt={`${preset.name} preview`}
-                    fill
-                    className="object-cover"
+                    className="absolute inset-0 w-full h-full object-cover"
                     style={{ filter: preset.filter }}
                   />
                   {isActive && (

@@ -8,7 +8,6 @@
  */
 
 import React, { useState } from "react";
-import Image from "next/image";
 import { ClipOverlay } from "../../../types";
 import { RefreshCw } from "lucide-react";
 import { Button } from "../../../../../../components/ui/button";
@@ -42,11 +41,10 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <Image
+      <img
         src={overlay.content}
         alt="Video preview"
-        fill
-        className="object-contain"
+        className="absolute inset-0 w-full h-full object-contain"
         style={{
           filter: overlay.styles?.filter || 'none',
           opacity: overlay.styles?.opacity ?? 1,
