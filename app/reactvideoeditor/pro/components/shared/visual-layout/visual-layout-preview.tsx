@@ -63,7 +63,7 @@ export const VisualLayoutPreview: React.FC<VisualLayoutPreviewProps> = ({
           >
             {/* Main 3D Element */}
             <div
-              className="w-10 h-8 bg-gradient-to-br from-sky-200 to-sky-700 rounded border border-slate-400/30 shadow-sm"
+              className="w-10 h-8 bg-linear-to-br from-sky-200 to-sky-700 rounded border border-slate-400/30 shadow-sm"
               style={{
                 transform: getScaledTransform(previewTransform.transform),
                 transformStyle: previewTransform.transformStyle as any || "flat",
@@ -75,7 +75,7 @@ export const VisualLayoutPreview: React.FC<VisualLayoutPreviewProps> = ({
             {/* Subtle depth indicator for complex transforms */}
             {previewTransform.transform && previewTransform.transform !== "none" && (
               <div
-                className="absolute w-10 h-6 bg-gradient-to-br from-slate-400/40 to-slate-600/40 rounded border border-slate-500/20 shadow-sm"
+                className="absolute w-10 h-6 bg-linear-to-br from-slate-400/40 to-slate-600/40 rounded border border-slate-500/20 shadow-sm"
                 style={{
                   transform: `${getScaledTransform(previewTransform.transform)} translateZ(-1px)`,
                   transformStyle: "preserve-3d",
@@ -89,7 +89,7 @@ export const VisualLayoutPreview: React.FC<VisualLayoutPreviewProps> = ({
         
         {/* Layout Name - Added top border for visual separation */}
         <div className="text-center w-full pt-1 border-t border-border/30">
-          <div className="text-[9px] text-muted-foreground font-light leading-tight px-1">
+          <div className="text-[9px] text-muted-foreground font-extralight leading-tight px-1">
             {layout.name}
           </div>
         </div>

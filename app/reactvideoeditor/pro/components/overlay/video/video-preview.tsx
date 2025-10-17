@@ -37,7 +37,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
 
   return (
     <div 
-      className={`relative aspect-[16/5] overflow-hidden rounded-sm border bg-background group ${className}`}
+      className={`relative aspect-16/5 overflow-hidden rounded-sm border bg-background group ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >

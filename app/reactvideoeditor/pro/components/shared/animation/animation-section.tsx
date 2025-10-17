@@ -35,10 +35,10 @@ export const AnimationSection: React.FC<AnimationSectionProps> = ({
       <div className="border rounded-md overflow-hidden bg-card">
         <CollapsibleTrigger className="w-full flex justify-between items-center px-4 py-3 bg-card hover:bg-accent/50 duration-200 ease-out">
           <div className="flex items-center gap-2">
-            <span className="font-light text-xs">
+            <span className="font-extralight text-xs">
               {title}
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+            <span className="text-xs px-1 py-0.5 rounded-full bg-muted text-muted-foreground font-extralight">
               ({count})
             </span>
           </div>

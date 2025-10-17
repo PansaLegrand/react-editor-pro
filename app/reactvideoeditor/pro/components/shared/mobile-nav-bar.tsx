@@ -203,7 +203,7 @@ export function MobileNavBar() {
         <div className="relative flex-1 flex">
           {/* Left fade gradient to indicate scrollable content */}
           {showScrollIndicator && (
-            <div className="absolute left-0 top-0 bottom-0 w-4 bg-gradient-to-r from-white/90 to-transparent dark:from-gray-900/90 z-10 pointer-events-none" />
+            <div className="absolute left-0 top-0 bottom-0 w-4 bg-linear-to-r from-white/90 to-transparent dark:from-gray-900/90 z-10 pointer-events-none" />
           )}
 
           <div
@@ -260,7 +260,7 @@ export function MobileNavBar() {
 
           {/* Right fade gradient to indicate scrollable content */}
           {showScrollIndicator && (
-            <div className="absolute right-0 top-0 bottom-0 w-4 bg-gradient-to-l from-white/90 to-transparent dark:from-gray-900/90 z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-4 bg-linear-to-l from-white/90 to-transparent dark:from-gray-900/90 z-10 pointer-events-none" />
           )}
         </div>
       </div>
@@ -273,7 +273,7 @@ export function MobileNavBar() {
         >
           <div className="flex flex-col h-full">
             <SheetHeader className="px-4 pb-3 border-b">
-              <SheetTitle className="text-left text-lg font-light">
+              <SheetTitle className="text-left text-lg font-extralight">
                 {activePanel && getPanelTitle(activePanel)}
               </SheetTitle>
               <SheetClose className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">

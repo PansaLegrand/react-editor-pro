@@ -312,7 +312,7 @@ export function LocalMediaGallery({
 
         {/* Media info */}
         <div className="p-2.5">
-          <p className="text-sm font-light truncate text-foreground">
+          <p className="text-sm font-extralight truncate text-foreground">
             {file.name}
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -340,7 +340,7 @@ export function LocalMediaGallery({
   return (
     <div className="h-full flex flex-col">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-sm">Saved Uploads</h2>
+        <h2 className="text-sm font-extralight">Saved Uploads</h2>
         <div>
           <Button
             variant="default"
@@ -389,7 +389,7 @@ export function LocalMediaGallery({
               <p>Loading media files...</p>
             </div>
           ) : filteredMedia.length === 0 ? (
-            <div className="h-full flex flex-col font-light items-center justify-center py-8 text-muted-foreground text-center">
+            <div className="h-full flex flex-col font-extralight items-center justify-center py-8 text-muted-foreground text-center">
               <Upload className="h-8 w-8 mb-2" />
               <p className="text-sm text-center">No media files</p>
               <p className="text-xs text-center mt-1">

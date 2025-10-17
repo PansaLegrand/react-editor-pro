@@ -100,10 +100,10 @@ export const CaptionsErrorDisplay: React.FC<CaptionsErrorDisplayProps> = ({
             <div key={type} className="space-y-2">
               <div className="flex items-center gap-2">
                 {getErrorIcon(type as SRTParseError['type'])}
-                <h4 className="font-light text-sm">
+                <h4 className="font-extralight text-sm">
                   {getErrorTitle(type as SRTParseError['type'])}
                 </h4>
-                <span className="inline-flex items-center px-2 py-1 text-xs font-light bg-destructive/10 text-destructive rounded-full">
+                <span className="inline-flex items-center px-2 py-1 text-xs font-extralight bg-destructive/10 text-destructive rounded-full">
                   {typeErrors.length}
                 </span>
               </div>
@@ -133,7 +133,7 @@ export const CaptionsErrorDisplay: React.FC<CaptionsErrorDisplayProps> = ({
 
         {/* Common Solutions */}
         <div className="mt-4 p-3 bg-muted/50 rounded-lg">
-          <h4 className="font-light text-sm mb-2">Common Solutions:</h4>
+          <h4 className="font-extralight text-sm mb-2">Common Solutions:</h4>
           <ul className="text-xs text-muted-foreground space-y-1">
             <li>• Ensure your SRT file follows the standard format</li>
             <li>• Check that timestamps use the format HH:MM:SS,mmm → HH:MM:SS,mmm</li>
@@ -145,7 +145,7 @@ export const CaptionsErrorDisplay: React.FC<CaptionsErrorDisplayProps> = ({
 
         {/* Example Format */}
         <div className="mt-4 p-3 bg-muted/50 rounded-lg">
-          <h4 className="font-light text-sm mb-2">Expected SRT Format:</h4>
+          <h4 className="font-extralight text-sm mb-2">Expected SRT Format:</h4>
           <pre className="text-xs font-mono text-muted-foreground whitespace-pre-wrap">
 {`1
 00:00:01,000 --> 00:00:03,500

@@ -133,7 +133,7 @@ export function StickersPanel() {
           value: category,
           label: category,
           content: (
-            <div className="overflow-y-auto scrollbar-hide h-[calc(100vh-180px)]">
+            <div className="overflow-y-auto scrollbar-hide h-[calc(100vh-100px)]">
               {renderStickerContent(category)}
             </div>
           ),

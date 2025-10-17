@@ -115,7 +115,7 @@ export const TimelineHeader: React.FC<TimelineHeaderProps> = ({
   // };
 
   return (
-    <div className="flex justify-between items-center border border-border bg-surface-elevated/95 px-3 py-2.5">
+    <div className=" bg-background flex justify-between items-center border border-border px-3 py-2.5">
       {/* Left section: Undo/Redo and Split at Selection */}
       <div className="flex items-center gap-2 flex-1 justify-start">
         {showUndoRedoControls && onUndo && onRedo && (
@@ -157,7 +157,7 @@ export const TimelineHeader: React.FC<TimelineHeaderProps> = ({
       </div>
 
       {/* Center section: Playback controls */}
-      <div className="flex items-center justify-center gap-2 flex-grow">
+      <div className="flex items-center justify-center gap-2 grow">
         {showPlaybackControls && (
           <PlaybackControls
             isPlaying={isPlaying}

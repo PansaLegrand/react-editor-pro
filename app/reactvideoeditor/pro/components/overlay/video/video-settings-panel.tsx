@@ -136,7 +136,7 @@ export const VideoSettingsPanel: React.FC<VideoSettingsPanelProps> = ({
       {/* Volume Settings */}
       <div className="space-y-2 rounded-md bg-card p-4 border">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-light">
+          <h3 className="text-xs font-extralight">
             Volume
           </h3>
           <Toggle
@@ -173,7 +173,7 @@ export const VideoSettingsPanel: React.FC<VideoSettingsPanelProps> = ({
       {/* Speed Settings */}
       <div className="space-y-2 rounded-md bg-card p-4 border">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-light">
+          <h3 className="text-xs font-extralight">
             Playback Speed
           </h3>
         </div>
@@ -185,12 +185,12 @@ export const VideoSettingsPanel: React.FC<VideoSettingsPanelProps> = ({
             value={String(localOverlay?.speed ?? 1)}
             onValueChange={(value) => handleSpeedChange(parseFloat(value))}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger className="w-full font-extralight shadow-xs">
               <SelectValue placeholder="Select speed" />
             </SelectTrigger>
             <SelectContent>
               {SPEED_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={String(option.value)}>
+                <SelectItem className="font-extralight" key={option.value} value={String(option.value)}>
                   {option.label}
                 </SelectItem>
               ))}

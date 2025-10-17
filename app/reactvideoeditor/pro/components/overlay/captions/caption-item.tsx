@@ -35,11 +35,11 @@ export const CaptionItem = forwardRef<HTMLDivElement, CaptionItemProps>(
       <Card
         ref={ref}
         className={cn(
-          "group transition-all duration-200 rounded-sm",
+          "bg-background group transition-all duration-200 rounded-sm",
           isActive
-            ? "bg-caption-overlay/10  text-foreground border border-caption-overlay"
+            ? "bg-background text-foreground border border-caption-overlay"
             : isUpcoming || isPast
-            ? "border bg-caption-overlay/10 text-caption-item-foreground opacity-70"
+            ? "border bg-background text-caption-item-foreground opacity-70"
             : "border bg-muted text-muted-foreground hover:bg-caption-item/5 hover:border-caption-item/50"
         )}
       >
@@ -62,7 +62,7 @@ export const CaptionItem = forwardRef<HTMLDivElement, CaptionItemProps>(
               />
             </div>
             {timingError && (
-              <div className="text-xs text-destructive font-light">
+              <div className="text-xs text-destructive font-extralight">
                 {timingError}
               </div>
             )}

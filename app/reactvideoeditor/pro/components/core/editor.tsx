@@ -113,8 +113,8 @@ export const Editor: React.FC<EditorProps> = ({
       <div className="flex items-center justify-center h-screen bg-background p-6">
         <div className="text-center ">
           <div className="animate-spin rounded-full h-6 w-6 border-2 border-primary border-t-transparent mx-auto mb-3"></div>
-          <h3 className="text-lg font-light mb-2">Loading Editor</h3>
-          <p className="text-sm font-light">
+          <h3 className="text-lg font-extralight mb-2">Loading Editor</h3>
+          <p className="text-sm font-extralight">
             Checking for saved work...
           </p>
         </div>
@@ -130,13 +130,13 @@ export const Editor: React.FC<EditorProps> = ({
     return (
       <div className="flex items-center justify-center h-screen bg-background p-6">
         <div className="text-center text-primary">
-          <h2 className="text-xl font-light mb-3">React Video Editor</h2>
-          <p className="text-sm text-secondary font-light mb-4">
+          <h2 className="text-xl font-extralight mb-3">React Video Editor</h2>
+          <p className="text-sm text-secondary font-extralight mb-4">
             Currently, React Video Editor is designed as a full-screen desktop
             experience. We&apos;re actively working on making it
             mobile-friendly! 👀
           </p>
-          <p className="text-sm text-secondary font-light">
+          <p className="text-sm text-secondary font-extralight">
             Want mobile support? Let us know by voting{" "}
             <a
               href="https://reactvideoeditor.featurebase.app/p/bulb-mobile-layout-version-2"
@@ -177,7 +177,7 @@ export const Editor: React.FC<EditorProps> = ({
         hideThemeToggle={hideThemeToggle}
         defaultTheme={defaultTheme}
       />
-      <div className="flex-grow flex flex-col lg:flex-row overflow-hidden">
+      <div className="grow flex flex-col lg:flex-row overflow-hidden">
         <VideoPlayer playerRef={playerRef} />
       </div>
 

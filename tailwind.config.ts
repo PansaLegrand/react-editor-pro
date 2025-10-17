@@ -2,14 +2,12 @@ import type { Config } from "tailwindcss";
 import { fontFamily } from "tailwindcss/defaultTheme";
 
 const config: Config = {
-  darkMode: ["class"],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./node_modules/@react-video-editor/core/**/*.{js,ts,jsx,tsx,mdx}",
   ],
-  safelist: ['scrollbar-hide'],
   theme: {
     extend: {
       fontFamily: {

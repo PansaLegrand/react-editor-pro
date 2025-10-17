@@ -33,7 +33,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
         </div>
         
         <div className="space-y-2">
-          <CardTitle className="text-sm text-foreground font-light leading-tight">
+          <CardTitle className="text-sm text-foreground font-extralight leading-tight">
             {template.name}
           </CardTitle>
           <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
@@ -47,7 +47,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
               {template.tags.slice(0, 3).map((tag, index) => (
                 <span
                   key={index}
-                  className="px-2 py-1 bg-primary/10 text-primary rounded text-[10px] font-light"
+                  className="px-2 py-1 bg-primary/10 text-primary rounded text-[10px] font-extralight"
                 >
                   {tag}
                 </span>

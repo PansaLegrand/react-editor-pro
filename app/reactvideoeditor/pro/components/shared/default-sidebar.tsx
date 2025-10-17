@@ -202,12 +202,12 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
   return (
     <Sidebar
       collapsible="icon"
-      className="overflow-hidden [&>[data-sidebar=sidebar]]:flex-row"
+      className="overflow-hidden *:data-[sidebar=sidebar]:flex-row"
     >
       {/* First sidebar */}
       <Sidebar
         collapsible="none"
-        className="!w-[calc(var(--sidebar-width-icon)_+_1px)] border-r border-border "
+        className="w-[calc(var(--sidebar-width-icon)+1px)]! border-r border-border "
       >
         <SidebarHeader>
           <SidebarMenu>
@@ -294,7 +294,7 @@ export const DefaultSidebar: React.FC<DefaultSidebarProps> = ({
       <SidebarHeader className="gap-3.5 border-b border-border px-4 py-3">
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center justify-between w-full">
-              <h3 className="text-base font-base text-sidebar-foreground">
+              <h3 className="font-extralight text-sidebar-foreground">
                 {activePanel ? getPanelTitle(activePanel) : ""} 
               </h3>
               {shouldShowBackButton && (

@@ -47,10 +47,10 @@ export const VideoStylePanel: React.FC<VideoStylePanelProps> = ({
     <div className="space-y-2">
       {/* Appearance Settings */}
       <div className="space-y-4 rounded-md bg-card p-4 border">
-        <h3 className="text-sm font-light text-foreground">Appearance</h3>
+        <h3 className="text-sm font-extralight text-foreground">Appearance</h3>
 
         <div className="space-y-2">
-          <label className="text-xs">
+          <label className="text-xs font-extralight">
             Fit
           </label>
           <Select
@@ -59,7 +59,7 @@ export const VideoStylePanel: React.FC<VideoStylePanelProps> = ({
               handleStyleChange({ objectFit: value as any })
             }
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger className="w-full font-extralight shadow-none">
               <SelectValue placeholder="Select fit" />
             </SelectTrigger>
             <SelectContent>
@@ -79,7 +79,7 @@ export const VideoStylePanel: React.FC<VideoStylePanelProps> = ({
         {/* Border Radius */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs">
+            <label className="text-xs font-extralight">
               Border Radius
             </label>
             <span className="text-xs min-w-[40px] text-right">
@@ -105,7 +105,7 @@ export const VideoStylePanel: React.FC<VideoStylePanelProps> = ({
         {/* Brightness */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs">Brightness</label>
+            <label className="text-xs font-extralight">Brightness</label>
             <span className="text-xs min-w-[40px] text-right">
               {parseInt(
                 localOverlay?.styles?.filter?.match(

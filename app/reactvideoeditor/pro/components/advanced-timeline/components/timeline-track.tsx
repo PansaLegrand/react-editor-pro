@@ -101,7 +101,7 @@ export const TimelineTrack: React.FC<TimelineTrackProps> = ({
 
   return (
     <div 
-      className="track relative bg-[var(--timeline-row)] border-b border-[var(--border)] w-full transition-all duration-200 ease-in-out"
+      className="track relative bg-(--timeline-row) border-b border-(--border) w-full transition-all duration-200 ease-in-out"
       style={{ 
         height: `${TIMELINE_CONSTANTS.TRACK_HEIGHT}px`,
       }}

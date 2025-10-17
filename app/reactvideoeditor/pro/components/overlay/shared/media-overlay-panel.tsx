@@ -97,10 +97,10 @@ export const MediaOverlayPanel = <T extends MediaItem>({
         <>
           {/* Replace Mode Banner */}
           {isReplaceMode && onCancelReplace && (
-            <div className="flex-shrink-0 flex items-center justify-between px-3 py-2 mb-4 bg-blue-500/10 border border-blue-500/20 rounded-md">
+            <div className="shrink-0 flex items-center justify-between px-3 py-2 mb-4 bg-blue-500/10 border border-blue-500/20 rounded-md">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                <span className="text-sm font-light">Select an asset to replace</span>
+                <span className="text-sm font-extralight">Select an asset to replace</span>
               </div>
               <button
                 onClick={onCancelReplace}
@@ -111,7 +111,7 @@ export const MediaOverlayPanel = <T extends MediaItem>({
             </div>
           )}
 
-          <div className="flex-shrink-0 mb-4">
+          <div className="shrink-0 mb-4">
             <MediaSearchForm
               searchQuery={searchQuery}
               onSearchQueryChange={onSearchQueryChange}
@@ -124,7 +124,7 @@ export const MediaOverlayPanel = <T extends MediaItem>({
 
           {/* Source Tabs */}
           {sourceResults.length > 0 && (
-            <div className="flex-shrink-0 mb-4">
+            <div className="shrink-0 mb-4">
               <UnifiedTabs
                 sourceResults={sourceResults}
                 activeTab={activeTab}

@@ -150,7 +150,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           bg-card-foreground
           bg-[linear-gradient(to_right,#80808015_1px,transparent_1px),linear-gradient(to_bottom,#80808015_1px,transparent_1px)] 
           dark:bg-[linear-gradient(to_right,#80808010_1px,transparent_1px),linear-gradient(to_bottom,#80808010_1px,transparent_1px)]
-          bg-[size:16px_16px] 
+          bg-size-[16px_16px] 
           shadow-lg"
         >
           {/* Player wrapper with centering */}

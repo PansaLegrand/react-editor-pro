@@ -60,7 +60,7 @@ export const TimelineTrackHandles: React.FC<TimelineTrackHandlesProps> = ({
 
   return (
     <div 
-      className="flex-shrink-0 bg-background border-r border-border border-l"
+      className="shrink-0 bg-background border-r border-border border-l"
       style={{ width: `${TIMELINE_CONSTANTS.HANDLE_WIDTH}px` }}
     >
       {/* Header spacer to match TimelineMarkers height */}
@@ -81,10 +81,10 @@ export const TimelineTrackHandles: React.FC<TimelineTrackHandlesProps> = ({
             
             if (isBeingDragged) {
               // Track being dragged - make it very obvious
-              return `${baseClasses} bg-muted border-l-[2px] border-l-border transform scale-105 z-50 opacity-90`;
+              return `${baseClasses} bg-muted border-l-2 border-l-border transform scale-105 z-50 opacity-90`;
             } else if (isDropTarget) {
               // Drop target - highlight clearly
-              return `${baseClasses} bg-[hsl(var(--primary)/0.1)]  border-l-[2px] border-l-primary scale-102`;
+              return `${baseClasses} bg-[hsl(var(--primary)/0.1)]  border-l-2 border-l-primary scale-102`;
             } else if (isDragging) {
               // Other tracks during drag - subtle dimming
               return `${baseClasses} bg-background opacity-70`;

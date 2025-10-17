@@ -62,11 +62,11 @@ export const CaptionItemContent: React.FC<CaptionItemContentProps> = ({
             isHovering ? 'ml-6' : 'ml-4'
           }`}>
             <div className="flex items-center p-1 rounded-sm overflow-hidden bg-caption-overlay/90">
-              <div className="flex-shrink-0 mr-2 flex items-center overflow-hidden">
-                <LetterText className="w-4 h-4 flex-shrink-0 text-caption-item-active-foreground" />
+              <div className="shrink-0 mr-2 flex items-center overflow-hidden">
+                <LetterText className="w-4 h-4 shrink-0 text-caption-item-active-foreground" />
               </div>
               <div className="min-w-0 overflow-hidden">
-                <div className="truncate text-xs font-normal whitespace-nowrap text-caption-item-active-foreground">
+                <div className="truncate text-xs font-extralight whitespace-nowrap text-caption-item-active-foreground">
  CAPTIONS   ({totalWords} words)
                 </div>
               </div>
@@ -136,7 +136,7 @@ export const CaptionItemContent: React.FC<CaptionItemContentProps> = ({
               return (
                 <div
                   key={wordIndex}
-                  className={`flex p-[3px] items-center justify-center mx-[1px] rounded-[3px] transition-all duration-150 ${
+                  className={`flex p-[3px] items-center justify-center mx-px rounded-[3px] transition-all duration-150 ${
                     isWordActive ? "bg-caption-item-active " : "bg-caption-item-foreground"
                   }`}
                   style={{

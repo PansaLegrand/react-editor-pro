@@ -63,7 +63,7 @@ export const AnimationPreview: React.FC<AnimationPreviewProps> = ({
       {/* Animation Name */}
       <p
         className={cn(
-          "text-[10px] font-light text-center",
+          "text-[10px] font-extralight text-center",
           isSelected ? "text-primary" : "text-muted-foreground"
         )}
       >

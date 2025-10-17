@@ -41,7 +41,7 @@ export const ImageStylePanel: React.FC<ImageStylePanelProps> = ({
     <div className="space-y-6">
       {/* Appearance Settings */}
       <div className="space-y-4 rounded-md bg-card p-4 border">
-        <h3 className="text-sm font-light text-foreground">Appearance</h3>
+        <h3 className="text-sm font-extralight text-foreground">Appearance</h3>
 
         {/* Object Fit Setting */}
         <div className="space-y-2">

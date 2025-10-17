@@ -131,7 +131,7 @@ const RenderControls: React.FC<RenderControlsProps> = ({
         </PopoverTrigger>
         <PopoverContent className="w-60 p-3">
           <div className="space-y-1.5">
-            <h4 className="text-sm font-light">Recent Renders</h4>
+            <h4 className="text-sm font-extralight">Recent Renders</h4>
             {renders.length === 0 ? (
               <p className="text-xs text-muted-foreground">No renders yet</p>
             ) : (
@@ -147,7 +147,7 @@ const RenderControls: React.FC<RenderControlsProps> = ({
                   <div className="flex flex-col">
                     <div className="text-xs text-primary">
                       {render.status === "error" ? (
-                        <span className="text-red-400 font-light">
+                        <span className="text-red-400 font-extralight">
                           Render Failed
                         </span>
                       ) : (
@@ -189,7 +189,7 @@ const RenderControls: React.FC<RenderControlsProps> = ({
         onClick={handleRender}
         size="sm"
         variant="outline"
-        className="font-light"
+        className="font-extralight"
         disabled={true}
         // disabled={state.status === "rendering" || state.status === "invoking"}
       >

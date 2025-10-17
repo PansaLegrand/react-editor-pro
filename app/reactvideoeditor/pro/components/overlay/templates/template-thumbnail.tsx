@@ -18,7 +18,7 @@ export const TemplateThumbnail: React.FC<TemplateThumbnailProps> = ({
   if (!thumbnail || imageError) {
     return (
       <div
-        className={`relative aspect-video overflow-hidden rounded-lg ${className} bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center`}
+        className={`relative aspect-video overflow-hidden rounded-lg ${className} bg-linear-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center`}
       >
         <Play className="w-8 h-8 text-gray-400 dark:text-gray-500" />
       </div>

@@ -158,14 +158,14 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
           <div className="p-4">
             <div className="space-y-3">
               <div>
-                <h4 className="text-sm font-light text-foreground mb-1">
+                <h4 className="text-sm font-extralight text-foreground mb-1">
                   Auto Captions
                 </h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs text-muted-foreground leading-relaxed font-extralight">
                   Generate captions from the video&apos;s audio track using AI
                 </p>
                 {!isServiceReady && (
-                  <p className="text-xs text-amber-600 mt-1">
+                  <p className="text-xs text-amber-600 mt-1 font-extralight">
                     AI service not configured. Using demo mode.
                   </p>
                 )}
@@ -173,7 +173,7 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
               
               {error && (
                 <div className="p-2 rounded bg-destructive/10 border border-destructive/20">
-                  <p className="text-xs text-destructive">{error}</p>
+                  <p className="text-xs text-destructive font-extralight">{error}</p>
                 </div>
               )}
               
@@ -185,7 +185,7 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
                       style={{ width: `${progress}%` }}
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">Processing audio...</p>
+                  <p className="text-xs text-muted-foreground font-extralight">Processing audio...</p>
                 </div>
               )}
               

@@ -167,7 +167,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
       <div className="border rounded-md overflow-hidden bg-card">
         <CollapsibleTrigger className="w-full flex justify-between items-center px-4 py-3 bg-card hover:bg-accent/50 duration-200 ease-out">
           <div className="flex items-center gap-2">
-            <span className="font-light text-xs">Position</span>
+            <span className="font-extralight text-xs">Position</span>
           </div>
           <svg
             width="16"

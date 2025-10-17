@@ -132,7 +132,7 @@ export const UnifiedTabs: React.FC<UnifiedTabsProps> = (props) => {
             {showAllTab && (
               <TabsTrigger
                 value="all"
-                className="text-xs font-light border-b-2 border-transparent rounded-none"
+                className="text-xs font-extralight border-b-2 border-transparent rounded-none"
               >
                 All ({totalCount})
               </TabsTrigger>
@@ -143,7 +143,7 @@ export const UnifiedTabs: React.FC<UnifiedTabsProps> = (props) => {
               <TabsTrigger
                 key={source.adaptorName}
                 value={source.adaptorName}
-                className="text-xs font-light border-b-2 border-transparent rounded-none"
+                className="text-xs font-extralight border-b-2 border-transparent rounded-none"
               >
                 <span>{source.adaptorDisplayName}</span>
                 <span className="text-[10px] opacity-70">({source.itemCount})</span>
@@ -179,7 +179,7 @@ export const UnifiedTabs: React.FC<UnifiedTabsProps> = (props) => {
   const isControlled = 'activeTab' in props && 'onTabChange' in props;
 
   const getTabTriggerClassName = (tab: TabItem) => {
-    const baseClasses = "text-xs font-light border-b-2 border-transparent rounded-none";
+    const baseClasses = "text-xs font-extralight border-b-2 border-transparent rounded-none";
     
     if (tab.disabled) {
       return `${baseClasses} cursor-not-allowed opacity-50`;
@@ -212,7 +212,7 @@ export const UnifiedTabs: React.FC<UnifiedTabsProps> = (props) => {
                 <span className="text-[10px] opacity-70">({tab.count})</span>
               )}
               {tab.badge && (
-                <span className="text-[9px] ml-2 text-sidebar-accent-foreground font-light bg-sidebar-accent/60 rounded-sm">
+                <span className="text-[9px] ml-2 text-sidebar-accent-foreground font-extralight bg-sidebar-accent/60 rounded-sm">
                   {tab.badge}
                 </span>
               )}

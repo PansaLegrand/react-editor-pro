@@ -136,7 +136,7 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
             className="group relative overflow-hidden border-2  bg-card rounded-md transition-all duration-200 hover:border-secondary hover:bg-accent/30 cursor-pointer"
           >
             {/* Preview Container */}
-            <div className="aspect-[16/6] w-full flex items-center justify-center p-2 pb-12">
+            <div className="aspect-16/6 w-full flex items-center justify-center p-2 pb-12">
               <div
                 className="text-base transform-gpu transition-transform duration-200 group-hover:scale-102 text-foreground"
                 style={{
@@ -153,7 +153,7 @@ export const SelectTextOverlay: React.FC<SelectTextOverlayProps> = () => {
 
             {/* Label */}
             <div className="absolute bottom-0 left-0 right-0 backdrop-blur-[2px] px-3 py-1.5">
-              <div className="font-light text-foreground text-[11px]">
+              <div className="font-extralight text-foreground text-[11px]">
                 {option.name}
               </div>
               <div className="text-muted-foreground text-[9px] leading-tight">

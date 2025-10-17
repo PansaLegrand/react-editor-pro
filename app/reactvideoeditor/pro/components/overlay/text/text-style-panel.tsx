@@ -207,7 +207,7 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
 
       {/* Colors */}
       <div className="space-y-2 rounded-md bg-sidebar p-2.5 border">
-        <h5 className="text-sm font-light leading-none">Colors</h5>
+        <h5 className="text-sm font-extralight leading-none">Colors</h5>
 
         <div className="grid grid-cols-3 gap-2">
           {!localOverlay.styles.WebkitBackgroundClip ? (

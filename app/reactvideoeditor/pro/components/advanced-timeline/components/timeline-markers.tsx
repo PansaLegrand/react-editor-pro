@@ -296,7 +296,7 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
           }}
         >
           <div className="w-px bg-gray-400 dark:bg-gray-400 h-3" />
-          <span className="text-xs mt-1 select-none whitespace-nowrap text-text-secondary">
+          <span className="text-xs mt-1 select-none whitespace-nowrap text-text-secondary font-extralight">
             {formatTime(time, totalDuration)}
           </span>
         </div>
@@ -308,7 +308,7 @@ export const TimelineMarkers: React.FC<TimelineMarkersProps> = ({
 
   return (
     <div
-      className="relative bg-surface-elevated/95 border-b border-border cursor-pointer w-full timeline-markers-container"
+      className="relative bg-background border-b border-border cursor-pointer w-full timeline-markers-container"
       style={{ 
         height: `${TIMELINE_CONSTANTS.MARKERS_HEIGHT}px`,
         minWidth: zoomScale >= 1.0 ? "100%" : "auto"

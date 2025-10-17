@@ -33,19 +33,19 @@ export const ApplyTemplateDialog: React.FC<ApplyTemplateDialogProps> = ({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="w-[90%] max-w-md mx-auto rounded-lg p-6">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-lg font-light text-foreground">
+          <AlertDialogTitle className="text-lg font-extralight text-foreground">
             Apply Template
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-sm text-muted-foreground">
+          <AlertDialogDescription className="text-sm text-muted-foreground font-extralight">
             Are you sure you want to add this template to your timeline? It
             will replace all existing overlays.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="gap-3">
-          <AlertDialogCancel className="h-8 text-xs font-light text-muted-foreground">
+          <AlertDialogCancel className="h-8 text-xs font-extralight text-muted-foreground">
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction className="h-8 text-xs font-light" onClick={handleApply}>
+          <AlertDialogAction className="h-8 text-xs font-extralight" onClick={handleApply}>
             Apply Template
           </AlertDialogAction>
         </AlertDialogFooter>

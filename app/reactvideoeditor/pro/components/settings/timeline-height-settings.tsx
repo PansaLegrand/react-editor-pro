@@ -50,7 +50,7 @@ export const TimelineHeightSettings: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-light">Timeline</h3>
+      <h3 className="text-sm font-extralight">Timeline</h3>
       
       {/* Size Selection */}
       <div className="space-y-2">
