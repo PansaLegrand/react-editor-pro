@@ -86,7 +86,7 @@ export const TemplateOverlayPanel: React.FC = () => {
     <div className="flex flex-col p-2 h-full overflow-hidden">
       {/* Source Tabs */}
       {sourceResults.length > 0 && (
-        <div className="flex-shrink-0 mb-4">
+        <div className="shrink-0 mb-4">
           <UnifiedTabs
             sourceResults={sourceResults}
             activeTab={activeTab}

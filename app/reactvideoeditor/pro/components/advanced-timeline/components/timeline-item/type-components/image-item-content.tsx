@@ -36,7 +36,7 @@ export const ImageItemContent: React.FC<ImageItemContentProps> = ({
     return (
       <div className="flex items-center h-full w-full overflow-hidden relative rounded-[3px]">
         {/* Small image thumbnail on the left */}
-        <div className="h-full aspect-square flex-shrink-0 mr-2">
+        <div className="h-full aspect-square shrink-0 mr-2">
             <div className="h-full w-full flex items-center py-2 relative">
             <img
               src={imageSource}

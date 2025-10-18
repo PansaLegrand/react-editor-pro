@@ -113,7 +113,7 @@ export const TimelineGuidelines: React.FC<TimelineGuidelinesProps> = ({
         return (
           <div
             key={`guideline-${guideline.position}-${index}`}
-            className="absolute transition-opacity duration-150 border-l border-dashed border-[var(--timeline-ghost)]"
+            className="absolute transition-opacity duration-150 border-l border-dashed border-(--timeline-ghost)"
             style={{
               left: `${leftPercentage}%`,
               top: `${TIMELINE_CONSTANTS.MARKERS_HEIGHT}px`,

@@ -41,7 +41,7 @@ export const MediaEmptyState: React.FC<MediaEmptyStateProps> = ({
 
   // Initial state
   return (
-    <div className="flex flex-col font-light items-center justify-center py-8 text-muted-foreground text-center">
+    <div className="flex flex-col font-extralight items-center justify-center py-8 text-muted-foreground text-center">
       <Search className="h-8 w-8 mb-2" />
       <p className="text-sm text-center">
         Use the search to find {mediaType}

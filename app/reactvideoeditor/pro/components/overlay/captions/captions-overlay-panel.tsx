@@ -132,7 +132,7 @@ export const CaptionsOverlayPanel: React.FC = () => {
           )}
 
 
-          <div className="flex-shrink-0 space-y-4">
+          <div className="shrink-0 space-y-4">
             <div className="flex flex-col gap-4">
               {/* SRT File Upload */}
               <div className="flex flex-col gap-2 rounded-sm">
@@ -150,7 +150,7 @@ export const CaptionsOverlayPanel: React.FC = () => {
                   ) : (
                     <Upload className="w-4 h-4 text-foreground" />
                   )}
-                  <div className="flex flex-col items-center font-light">
+                  <div className="flex flex-col items-center font-extralight">
                     <span className="text-foreground">
                       {isProcessing ? 'Processing SRT File...' : 'Upload SRT File'}
                     </span>
@@ -171,25 +171,25 @@ export const CaptionsOverlayPanel: React.FC = () => {
 
               {/* Divider */}
               <div className="relative flex items-center">
-                <div className="flex-grow border-t border-border"></div>
-                <span className="mx-4 px-3 py-1 text-xs font-light text-muted-foreground bg-background border border-border rounded-full">
+                <div className="grow border-t border-border"></div>
+                <span className="mx-4 px-3 py-1 text-xs font-extralight text-muted-foreground bg-background border border-border rounded-full">
                   or
                 </span>
-                <div className="flex-grow border-t border-border"></div>
+                <div className="grow border-t border-border"></div>
               </div>
               
               {/* Text Input */}
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <FileText className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-light">Generate from Text</span>
+                  <span className="text-sm font-extralight text-foreground">Generate from Text</span>
                 </div>
                 <Textarea
                   value={script}
                   onChange={(e) => setScript(e.target.value)}
                   placeholder="Type your script here. Sentences will be automatically split into timed captions..."
                   rows={8}
-                  className="bg-input border-gray-300"
+                  className="bg-input border-gray-300 font-extralight"
                   disabled={isProcessing}
                 />
               </div>

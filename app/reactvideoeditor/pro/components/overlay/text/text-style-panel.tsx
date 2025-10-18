@@ -104,8 +104,8 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
               value={normalizeFontFamily(localOverlay.styles.fontFamily)}
               onValueChange={(value) => handleStyleChange("fontFamily", value)}
             >
-              <SelectTrigger className="w-full text-xs">
-                <SelectValue placeholder="Select a font" />
+              <SelectTrigger className="w-full text-xs text-foreground">
+                <SelectValue className="text-foreground" placeholder="Select a font" />
               </SelectTrigger>
               <SelectContent>
                 {fonts.map((font) => (
@@ -129,8 +129,8 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
               value={localOverlay.styles.fontWeight || "400"}
               onValueChange={(value) => handleStyleChange("fontWeight", value)}
             >
-              <SelectTrigger className="w-full text-xs">
-                <SelectValue placeholder="Select weight" />
+              <SelectTrigger className="w-full text-xs text-foreground">
+                <SelectValue className="text-foreground" placeholder="Select weight" />
               </SelectTrigger>
               <SelectContent>
                 {fontWeights.map((weight) => (
@@ -173,7 +173,7 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
             <ToggleGroup
               type="single"
               size="sm"
-              className="justify-start gap-1"
+              className="justify-start gap-1 text-foreground"
               value={localOverlay.styles.textAlign || "left"}
               onValueChange={(value) => {
                 if (value) handleStyleChange("textAlign", value);
@@ -184,21 +184,21 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
                 aria-label="Align left"
                 className="h-10 w-10"
               >
-                <AlignLeft className="h-4 w-4" />
+                <AlignLeft className="h-4 w-4 text-foreground" />
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="center"
                 aria-label="Align center"
                 className="h-10 w-10"
               >
-                <AlignCenter className="h-4 w-4" />
+                <AlignCenter className="h-4 w-4 text-foreground" />
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="right"
                 aria-label="Align right"
                 className="h-10 w-10"
               >
-                <AlignRight className="h-4 w-4" />
+                <AlignRight className="h-4 w-4 text-foreground" />
               </ToggleGroupItem>
             </ToggleGroup>
           </div>
@@ -207,7 +207,7 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
 
       {/* Colors */}
       <div className="space-y-2 rounded-md bg-sidebar p-2.5 border">
-        <h5 className="text-sm font-light leading-none">Colors</h5>
+        <h5 className="text-sm font-light leading-none text-foreground">Colors</h5>
 
         <div className="grid grid-cols-3 gap-2">
           {!localOverlay.styles.WebkitBackgroundClip ? (

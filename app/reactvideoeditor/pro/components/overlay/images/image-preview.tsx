@@ -38,7 +38,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
 
   return (
     <div 
-      className={`relative aspect-[16/5] w-full overflow-hidden rounded-sm border border-border bg-muted/40 group ${className}`}
+      className={`relative aspect-16/5 w-full overflow-hidden rounded-sm border border-border bg-muted/40 group ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >

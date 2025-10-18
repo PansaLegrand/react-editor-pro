@@ -128,7 +128,7 @@ export function EditorHeader({
       )}
 
       {/* Spacer to push rendering controls to the right */}
-      <div className="flex-grow" />
+      <div className="grow" />
 
       {/* Save controls */}
       <SaveControls onSave={saveProject || (() => Promise.resolve())} />

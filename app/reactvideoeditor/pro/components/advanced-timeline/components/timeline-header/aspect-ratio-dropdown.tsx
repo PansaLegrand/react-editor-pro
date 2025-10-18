@@ -87,7 +87,7 @@ export const AspectRatioDropdown: React.FC<AspectRatioDropdownProps> = ({
           variant="outline" 
           size="sm"
           disabled={disabled}
-          className={`gap-2 min-w-[90px] justify-between border-border bg-background hover:bg-accent hover:text-accent-foreground ${className}`}
+          className={`gap-2 min-w-[90px] justify-between border-border bg-background hover:bg-accent hover:text-accent-foreground shadow-none ${className}`}
           onTouchStart={(e) => e.preventDefault()}
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
@@ -95,7 +95,7 @@ export const AspectRatioDropdown: React.FC<AspectRatioDropdownProps> = ({
             {currentOption && (
               <>
                 <currentOption.icon className={`h-3.5 w-3.5 ${currentOption.color}`} />
-                <span className="ext-text-primary font-light text-xs">{currentOption.label}</span>
+                <span className="ext-text-primary font-extralight text-xs">{currentOption.label}</span>
               </>
             )}
           </div>
@@ -104,7 +104,7 @@ export const AspectRatioDropdown: React.FC<AspectRatioDropdownProps> = ({
       </DropdownMenuTrigger>
       
       <DropdownMenuContent className="w-56 border-border bg-popover" align="start">
-        <DropdownMenuLabel className="flex items-center gap-2 text-popover-foreground">
+        <DropdownMenuLabel className="flex items-center gap-2 text-popover-foreground font-extralight">
           <Settings2 className="h-4 w-4" />
           Aspect Ratio
         </DropdownMenuLabel>
@@ -123,12 +123,12 @@ export const AspectRatioDropdown: React.FC<AspectRatioDropdownProps> = ({
               <option.icon className={`h-4 w-4 ${option.color}`} />
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-medium">{option.label}</span>
+                  <span className="font-mono text-xs font-extralight">{option.label}</span>
                   {aspectRatio === option.value && (
                     <Check className="h-3 w-3 text-primary" />
                   )}
                 </div>
-                <span className="text-xs text-muted-foreground">{option.description}</span>
+                <span className="text-xs text-muted-foreground font-extralight">{option.description}</span>
               </div>
             </DropdownMenuRadioItem>
           ))}

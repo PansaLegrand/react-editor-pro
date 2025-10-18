@@ -109,7 +109,7 @@ const SoundCard: React.FC<SoundCardProps> = ({
           e.stopPropagation();
           onTogglePlay(sound.id);
         }}
-        className="h-8 w-8 rounded-full flex-shrink-0"
+        className="h-8 w-8 rounded-full shrink-0"
       >
         {playingTrack === sound.id ? (
           <Pause className="h-4 w-4" />
@@ -119,17 +119,17 @@ const SoundCard: React.FC<SoundCardProps> = ({
       </Button>
       
       <div className="min-w-0 flex-1 pr-2">
-        <p className="text-sm font-light text-foreground truncate mb-1">
+        <p className="text-sm font-extralight text-foreground truncate mb-1">
           {sound.title}
         </p>
-        <p className="text-xs text-muted-foreground truncate">
+        <p className="text-xs font-extralight text-muted-foreground truncate">
           {sound.artist} • {sound.duration}s
         </p>
       </div>
 
       {/* Source Attribution Badge - positioned absolutely on the right */}
       {showSourceBadge && (
-        <span className="absolute top-2 right-2 text-[10px] px-1 py-0.5 bg-muted text-muted-foreground rounded text-center leading-none">
+        <span className="absolute font-extralight top-2 right-2 text-[10px] px-1 py-0.5 bg-muted text-muted-foreground rounded text-center leading-none">
           {sound._sourceDisplayName}
         </span>
       )}

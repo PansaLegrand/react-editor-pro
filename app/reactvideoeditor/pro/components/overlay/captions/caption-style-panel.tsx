@@ -67,7 +67,7 @@ export const CaptionStylePanel: React.FC<CaptionStylePanelProps> = ({
             }
           >
             {/* Preview Area with demo text */}
-            <div className="relative aspect-[16/7] w-full overflow-hidden bg-card">
+            <div className="relative aspect-16/7 w-full overflow-hidden bg-card">
               <div className="absolute inset-0 flex items-center justify-center p-10">
                 <span
                   style={{
@@ -96,11 +96,11 @@ export const CaptionStylePanel: React.FC<CaptionStylePanelProps> = ({
             <div className="flex items-center justify-between p-3 bg-card/50 backdrop-blur-sm">
               {/* Template Name and Status */}
               <div className="flex items-center gap-2">
-                <span className="text-xs font-light text-primary-foreground">
+                <span className="text-xs font-extralight text-primary-foreground">
                   {template.name}
                 </span>
                 {localOverlay?.template === templateId && (
-                  <span className="text-[10px] text-primary font-light bg-primary/10 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] text-primary font-extralight bg-primary/10 px-2 py-0.5 rounded-full">
                     Active
                   </span>
                 )}

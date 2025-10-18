@@ -62,7 +62,7 @@ export const VideoItemContent: React.FC<VideoItemContentProps> = ({
           {thumbnails.map((thumbnail, index) => (
             <div
               key={index}
-              className="flex-shrink-0 h-full last:border-r-0 overflow-hidden relative"
+              className="shrink-0 h-full last:border-r-0 overflow-hidden relative"
               style={{ width: thumbnailWidth }}
             >
               <img

@@ -60,7 +60,7 @@ export const AutosaveStatus: React.FC<AutosaveStatusProps> = ({
         border-muted-foreground/50
         text-text-primary
         px-4 py-3 rounded-md
-        text-sm font-light
+        text-sm font-extralight
         flex items-center gap-3 
         z-50
         transition-all duration-300 ease-out

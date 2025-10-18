@@ -57,7 +57,7 @@ export const ThemeDropdown: React.FC<ThemeDropdownProps> = ({
     if (theme.color) {
       return (
         <div 
-          className="w-2.5 h-2.5 rounded-full border flex-shrink-0 border border-foreground"
+          className="w-2.5 h-2.5 rounded-full border shrink-0 border border-foreground"
           style={{ backgroundColor: theme.color }}
         />
       );
@@ -99,8 +99,8 @@ export const ThemeDropdown: React.FC<ThemeDropdownProps> = ({
             onClick={() => handleThemeChange(themeOption.id)}
             className={`text-xs py-1.5 flex items-center gap-2 cursor-pointer ${
               displayTheme === themeOption.id
-                ? "bg-accent text-accent-foreground font-light"
-                : "font-normal"
+                ? "bg-accent text-accent-foreground font-extralight"
+                : "font-extralight"
             }`}
           >
             {getThemeDisplay(themeOption)}

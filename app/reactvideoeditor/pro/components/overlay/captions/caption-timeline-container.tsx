@@ -27,7 +27,7 @@ export const CaptionTimelineContainer: React.FC<CaptionTimelineContainerProps> =
 }) => {
   return (
     <div
-      className="space-y-2 max-h-screen overflow-y-auto scrollbar-none scrollbar-hidden rounded-sm" 
+      className="bg-background space-y-2 max-h-screen overflow-y-auto scrollbar-none scrollbar-hidden rounded-sm" 
       ref={containerRef}
     >
       {localOverlay?.captions?.map((caption, index) => {

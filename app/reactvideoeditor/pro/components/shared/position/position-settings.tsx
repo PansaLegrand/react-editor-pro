@@ -167,7 +167,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
       <div className="border rounded-md overflow-hidden bg-card">
         <CollapsibleTrigger className="w-full flex justify-between items-center px-4 py-3 bg-card hover:bg-accent/50 duration-200 ease-out">
           <div className="flex items-center gap-2">
-            <span className="font-light text-xs">Position</span>
+            <span className="font-extralight text-xs text-foreground  ">Position</span>
           </div>
           <svg
             width="16"
@@ -197,7 +197,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
                 className="h-7 w-full p-0 flex items-center justify-center"
                 title="Top Left"
               >
-                <AlignHorizontalJustifyStart className="h-3 w-3 rotate-90" />
+                <AlignHorizontalJustifyStart className="h-3 w-3 rotate-90 text-foreground" />
               </Button>
               <Button
                 variant="ghost"
@@ -206,7 +206,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
                 className="h-7 w-full p-0 flex items-center justify-center"
                 title="Top Center"
               >
-                <AlignVerticalJustifyStart className="h-3 w-3" />
+                <AlignVerticalJustifyStart className="h-3 w-3 text-foreground" />
               </Button>
               <Button
                 variant="ghost"
@@ -215,7 +215,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
                 className="h-7 w-full p-0 flex items-center justify-center"
                 title="Top Right"
               >
-                <AlignHorizontalJustifyEnd className="h-3 w-3 rotate-90" />
+                <AlignHorizontalJustifyEnd className="h-3 w-3 rotate-90 text-foreground" />
               </Button>
               
               <Button
@@ -225,7 +225,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
                 className="h-7 w-full p-0 flex items-center justify-center"
                 title="Center Left"
               >
-                <AlignHorizontalJustifyStart className="h-3 w-3" />
+                <AlignHorizontalJustifyStart className="h-3 w-3 text-foreground " />
               </Button>
               <Button
                 variant="ghost"
@@ -234,7 +234,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
                 className="h-7 w-full p-0 flex items-center justify-center"
                 title="Center"
               >
-                <SquareDot className="h-3 w-3" />
+                <SquareDot className="h-3 w-3 text-foreground " />
               </Button>
               <Button
                 variant="ghost"
@@ -243,17 +243,17 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
                 className="h-7 w-full p-0 flex items-center justify-center"
                 title="Center Right"
               >
-                <AlignHorizontalJustifyEnd className="h-3 w-3" />
+                <AlignHorizontalJustifyEnd className="h-3 w-3 text-foreground" />
               </Button>
               
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => handlePositionPreset("bottom-left")}
-                className="h-7 w-full p-0 flex items-center justify-center"
+                className="h-7 w-full p-0 flex items-center justify-center "
                 title="Bottom Left"
               >
-                <AlignHorizontalJustifyStart className="h-3 w-3 rotate-90 transform scale-y-[-1]" />
+                <AlignHorizontalJustifyStart className="h-3 w-3 rotate-90 transform scale-y-[-1] text-foreground" />
               </Button>
               <Button
                 variant="ghost"
@@ -262,7 +262,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
                 className="h-7 w-full p-0 flex items-center justify-center"
                 title="Bottom Center"
               >
-                <AlignVerticalJustifyEnd className="h-3 w-3" />
+                <AlignVerticalJustifyEnd className="h-3 w-3 text-foreground" />
               </Button>
               <Button
                 variant="ghost"
@@ -271,7 +271,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
                 className="h-7 w-full p-0 flex items-center justify-center"
                 title="Bottom Right"
               >
-                <AlignHorizontalJustifyEnd className="h-3 w-3 rotate-90 transform scale-y-[-1]" />
+                <AlignHorizontalJustifyEnd className="h-3 w-3 rotate-90 transform scale-y-[-1] text-foreground  " />
               </Button>
             </div>
             
@@ -283,7 +283,7 @@ export const PositionSettings: React.FC<PositionSettingsProps> = ({
               className="h-7 w-full flex items-center justify-center gap-1.5"
               title="Fill Canvas"
             >
-              <span className="text-xs">Fill Canvas</span>
+              <span className="text-xs text-foreground">Fill Canvas</span>
             </Button>
           </div>
         </CollapsibleContent>

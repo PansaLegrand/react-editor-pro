@@ -33,14 +33,14 @@ export const SettingsPanel: React.FC = () => {
   return (
     <div className="p-2 space-y-6">
       <div className="space-y-4">
-        <h3 className="text-sm font-light">Player</h3>
+        <h3 className="text-sm font-extralight">Player</h3>
         
         {/* Background Color Setting */}
         <div className="space-y-2">
-          <label className="text-xs">
+          <label className="text-xs font-extralight">
             Background Color
           </label>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mt-2">
             <div className="space-y-2">
               <Popover>
                 <PopoverTrigger asChild>
@@ -91,7 +91,7 @@ export const SettingsPanel: React.FC = () => {
         {/* Alignment Guides Setting */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs">
+            <label className="text-xs font-extralight ">
               Show Alignment Guide
             </label>
             <Switch

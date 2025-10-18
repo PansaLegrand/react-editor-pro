@@ -96,12 +96,12 @@ const DefaultItemContent: React.FC<BaseItemContentProps & { type?: string }> = (
 }) => {
   return (
     <div className="flex items-center h-full w-full overflow-hidden px-2">
-      <div className="flex-shrink-0 mr-2">
+      <div className="shrink-0 mr-2">
         <div className="w-4 h-4 bg-white/40 rounded border border-white/60" />
       </div>
       
       <div className="flex-1 min-w-0">
-        <div className="truncate text-xs font-light">
+        <div className="truncate text-xs font-extralight">
           {label || type || 'Unknown'}
         </div>
         

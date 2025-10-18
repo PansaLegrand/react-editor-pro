@@ -102,9 +102,9 @@ export const SaveHistory: React.FC = () => {
   }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-light">Save History</h3>
+        <h3 className="text-sm font-extralight">Save History</h3>
         <div className="flex items-center gap-1">
           {saveRecords.length > 0 && (
             <Button
@@ -112,10 +112,10 @@ export const SaveHistory: React.FC = () => {
               variant="ghost"
               size="sm"
               disabled={loading}
-              className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
+              className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive"
               title="Clear all saves"
             >
-              <Trash2 className="h-3 w-3" />
+              <Trash2 className="h-3.5 w-3.5" />
             </Button>
           )}
           <Button
@@ -123,16 +123,17 @@ export const SaveHistory: React.FC = () => {
             variant="ghost"
             size="sm"
             disabled={loading}
-            className="h-6 w-6 p-0"
+            className="h-7 w-7 p-0"
+            title="Refresh"
           >
-            <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           </Button>
         </div>
       </div>
 
       {error && (
         <Card className="border-destructive/20 bg-destructive/5">
-          <CardContent className="p-3">
+          <CardContent className="p-2.5">
             <div className="text-xs text-destructive">
               {error}
             </div>
@@ -141,57 +142,53 @@ export const SaveHistory: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-8">
+        <div className="flex items-center justify-center py-6">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Loader2 className="h-3 w-3 animate-spin" />
-            Loading saves...
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <span>Loading saves...</span>
           </div>
         </div>
       ) : saveRecords.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center justify-center text-center space-y-2">
-              <FileVideo2 className="h-8 w-8 text-muted-foreground/50" />
+          <CardContent className="p-4">
+            <div className="flex flex-col items-center justify-center text-center space-y-1.5">
+              <FileVideo2 className="h-8 w-8 text-muted-foreground/40" />
               <div className="text-xs text-muted-foreground">
                 No save history found
               </div>
-              <div className="text-xs text-muted-foreground/70">
+              <div className="text-[11px] text-muted-foreground/60">
                 Your autosaved projects will appear here
               </div>
             </div>
           </CardContent>
         </Card>
       ) : (
-        <ScrollArea className="h-48">
-          <div className="rounded border">
+        <ScrollArea className="h-52">
+          <div className="rounded-md border">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b bg-muted/50">
-                  <th className="text-left p-2 font-medium">Overlays</th>
-                  <th className="text-left p-2 font-medium">Aspect</th>
-                  <th className="text-left p-2 font-medium">Time</th>
-                  <th className="text-right p-2 font-medium w-16">Actions</th>
+                  <th className="text-left px-3 py-2 text-muted-foreground font-extralight">Aspect</th>
+                  <th className="text-left px-3 py-2 text-muted-foreground font-extralight">Time</th>
+                  <th className="text-right px-3 py-2 text-muted-foreground font-extralight w-20">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {saveRecords.map((record) => (
-                  <tr key={`${record.id}-${record.timestamp}`} className="border-b hover:bg-muted/30">
-                    <td className="p-2">
-                      {record.editorState.overlays?.length || 0}
-                    </td>
-                    <td className="p-2">
+                  <tr key={`${record.id}-${record.timestamp}`} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                    <td className="px-3 py-2.5">
                       {record.editorState.aspectRatio || 'Unknown'}
                     </td>
-                    <td className="p-2 text-muted-foreground">
+                    <td className="px-3 py-2.5 text-muted-foreground">
                       {formatTimestamp(record.timestamp)}
                     </td>
-                    <td className="p-2">
+                    <td className="px-3 py-2.5">
                       <div className="flex items-center gap-1 justify-end">
                         <Button
                           onClick={() => loadSave(record)}
                           variant="ghost"
                           size="sm"
-                          className="h-5 w-5 p-0 hover:bg-primary/10 hover:text-primary"
+                          className="h-6 w-6 p-0 hover:bg-primary/10 hover:text-primary font-extralight"
                           title="Load this save"
                         >
                           <Download className="h-3 w-3" />
@@ -200,7 +197,7 @@ export const SaveHistory: React.FC = () => {
                           onClick={() => deleteSave(record.id)}
                           variant="ghost"
                           size="sm"
-                          className="h-5 w-5 p-0 hover:bg-destructive/10 hover:text-destructive"
+                          className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive font-extralight"
                           title="Delete this save"
                         >
                           <Trash2 className="h-3 w-3" />
