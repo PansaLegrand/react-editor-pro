@@ -19,7 +19,7 @@ export function useTimelineHistory(
   // Track batching state for drag operations and slider changes
   const isBatchingRef = useRef(false);
   const batchStartStateRef = useRef<TimelineTrack[] | null>(null);
-  const batchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const batchTimeoutRef = useRef<any| null>(null);
 
   const [history, setHistory] = useState<HistoryState>({
     past: [],

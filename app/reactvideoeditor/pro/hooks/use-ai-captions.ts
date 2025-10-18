@@ -15,7 +15,8 @@ export const useAICaptions = () => {
   const [error, setError] = useState<string | null>(null);
 
   // Check if AI service is configured (has API key)
-  const isServiceReady = !!process.env.NEXT_PUBLIC_OPENAI_API_KEY;
+  // TODO: Lots of work to do here relating to ai integrations.
+  const isServiceReady = false;
 
   const generateCaptions = useCallback(async (params: GenerateCaptionsParams): Promise<Caption[]> => {
     setIsProcessing(true);

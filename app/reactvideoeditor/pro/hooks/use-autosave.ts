@@ -37,7 +37,7 @@ export const useAutosave = (
 ) => {
   const { interval = 5000, onLoad, onSave } = options;
 
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<any | null>(null);
   const lastSavedStateRef = useRef<string>("");
   const [hasCheckedForAutosave, setHasCheckedForAutosave] = useState(false);
   const [isInitialLoadComplete, setIsInitialLoadComplete] = useState(false);

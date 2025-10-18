@@ -10,7 +10,7 @@ export function debounce<T extends (...args: any[]) => any>(
   func: T,
   wait: number
 ): (...args: Parameters<T>) => void {
-  let timeoutId: NodeJS.Timeout | null = null;
+  let timeoutId: any | null = null;
   
   return (...args: Parameters<T>) => {
     if (timeoutId !== null) {
