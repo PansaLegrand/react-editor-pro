@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CompositionProps, ProgressResponse as BaseProgressResponse } from "./index";
+import { CompositionProps, type ProgressResponse as BaseProgressResponse } from "./index";
 
 // Re-export ProgressResponse for consistency
 export type ProgressResponse = BaseProgressResponse;

@@ -10,7 +10,7 @@
 import React, { useState } from "react";
 import { ClipOverlay } from "../../../types";
 import { RefreshCw } from "lucide-react";
-import { Button } from "../../../../../../components/ui/button";
+import { Button } from "../../ui/button";
 
 interface VideoPreviewProps {
   /** The video overlay to preview */

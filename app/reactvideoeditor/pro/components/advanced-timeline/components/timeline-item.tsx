@@ -2,14 +2,13 @@ import React, { useRef, useCallback } from 'react';
 import { TimelineItem as TimelineItemType } from '../types';
 import { TIMELINE_CONSTANTS } from '../constants';
 
-import {
-  TimelineItemContent,
-  TimelineItemResizeHandles,
-  TimelineItemSplitLine,
-  TimelineItemContextMenu,
-  TimelineItemFadeOverlays,
-} from './timeline-item/';
+
 import { ContextMenu, ContextMenuTrigger } from '../../ui/context-menu';
+import { TimelineItemContent } from './timeline-item/timeline-item-content';
+import { TimelineItemContextMenu } from './timeline-item/timeline-item-context-menu';
+import { TimelineItemFadeOverlays } from './timeline-item/timeline-item-fade-overlays';
+import { TimelineItemResizeHandles } from './timeline-item/timeline-item-resize-handles';
+import { TimelineItemSplitLine } from './timeline-item/timeline-item-split-line';
 
 interface TimelineItemProps {
   item: TimelineItemType;
