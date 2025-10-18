@@ -104,7 +104,7 @@ export const SaveHistory: React.FC = () => {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm">Save History</h3>
+        <h3 className="text-sm font-extralight">Save History</h3>
         <div className="flex items-center gap-1">
           {saveRecords.length > 0 && (
             <Button
