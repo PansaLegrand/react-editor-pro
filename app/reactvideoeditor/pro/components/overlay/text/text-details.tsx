@@ -68,6 +68,26 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
     changeOverlay(updatedLocalOverlay.id, () => updatedLocalOverlay);
   };
 
+  /**
+   * Handles position and size changes for the text overlay
+   */
+  const handlePositionChange = (updates: {
+    left?: number;
+    top?: number;
+    width?: number;
+    height?: number;
+  }) => {
+    const updatedOverlay = {
+      ...localOverlay,
+      ...updates,
+    };
+    // Update local state immediately for responsive UI
+    setLocalOverlay(updatedOverlay);
+
+    // Update global state immediately
+    changeOverlay(updatedOverlay.id, () => updatedOverlay);
+  };
+
   return (
     <div className="space-y-4">
       {/* Preview and Edit Section */}
@@ -96,6 +116,7 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
               localOverlay={localOverlay}
               handleInputChange={handleInputChange}
               handleStyleChange={handleStyleChange}
+              onPositionChange={handlePositionChange}
             />
           }
         />

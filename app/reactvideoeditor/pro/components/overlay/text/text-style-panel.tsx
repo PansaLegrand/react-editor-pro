@@ -17,6 +17,7 @@ import { useFontPreviewLoader } from "../../../utils/text/load-font-preview";
 import { Input } from "../../ui/input";
 import { Search } from "lucide-react";
 import type { FontInfo } from "@remotion/google-fonts";
+import { PositionSettings } from "../../shared/position/position-settings";
 
 /**
  * Font weight options
@@ -141,6 +142,7 @@ interface TextStylePanelProps {
   localOverlay: TextOverlay;
   handleInputChange: (field: keyof TextOverlay, value: string) => void;
   handleStyleChange: (field: keyof TextOverlay["styles"], value: any) => void;
+  onPositionChange?: (updates: { left?: number; top?: number; width?: number; height?: number }) => void;
 }
 
 /**
@@ -154,6 +156,7 @@ interface TextStylePanelProps {
 export const TextStylePanel: React.FC<TextStylePanelProps> = ({
   localOverlay,
   handleStyleChange,
+  onPositionChange,
 }) => {
   const [fontSearch, setFontSearch] = useState("");
   const [availableWeights, setAvailableWeights] = useState<string[]>(["400"]); // Default to regular
@@ -208,6 +211,15 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
 
   return (
     <div className="space-y-2">
+      {/* Positioning Controls */}
+      {onPositionChange && (
+        <PositionSettings
+          overlayWidth={localOverlay.width}
+          overlayHeight={localOverlay.height}
+          onPositionChange={onPositionChange}
+        />
+      )}
+
       {/* Typography Settings */}
       <div className="space-y-4 rounded-md bg-sidebar p-2.5 border">
         <div className="grid grid-cols-2 gap-2">
