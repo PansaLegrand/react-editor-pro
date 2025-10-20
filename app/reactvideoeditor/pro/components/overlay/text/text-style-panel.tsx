@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { TextOverlay } from "../../../types";
 import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
-import { AlignLeft, AlignCenter, AlignRight } from "lucide-react";
+import { AlignLeft, AlignCenter, AlignRight, RotateCcw } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -18,6 +18,7 @@ import { Input } from "../../ui/input";
 import { Search } from "lucide-react";
 import type { FontInfo } from "@remotion/google-fonts";
 import { PositionSettings } from "../../shared/position/position-settings";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../ui/tooltip";
 
 /**
  * Font weight options
@@ -209,7 +210,21 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
     );
   }, [fontSearch]);
 
+  // Parse current letter spacing into em units for the slider control
+  const currentLetterSpacingEm = useMemo(() => {
+    const ls = localOverlay.styles.letterSpacing;
+    if (!ls) return 0;
+    const numeric = parseFloat(ls);
+    if (Number.isNaN(numeric)) return 0;
+    if (ls.endsWith("px")) return numeric / 16; // Convert px to em (approx.)
+    return numeric; // Treat bare number or em as em
+  }, [localOverlay.styles.letterSpacing]);
+
+  const showFontSizeReset = (localOverlay.styles.fontSizeScale ?? 1) !== 1;
+  const showLetterSpacingReset = currentLetterSpacingEm !== 0;
+
   return (
+    <TooltipProvider>
     <div className="space-y-2">
       {/* Positioning Controls */}
       {onPositionChange && (
@@ -303,12 +318,25 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
 
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <label className="text-xs text-muted-foreground/50">
+            <label className="text-xs text-muted-foreground/50 py-1">
               Font Size
             </label>
-            <span className="text-xs text-muted-foreground">
-              {Math.round((localOverlay.styles.fontSizeScale || 1) * 100)}%
-            </span>
+            <div className="flex items-center gap-2">
+              {showFontSizeReset && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => handleStyleChange("fontSizeScale", undefined)}
+                      className="text-xs px-2 py-1.5 rounded-md transition-colors bg-secondary hover:bg-secondary/80 text-secondary-foreground"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">Reset font size</TooltipContent>
+                </Tooltip>
+              )}
+            </div>
           </div>
           <Slider
             value={[localOverlay.styles.fontSizeScale || 1]}
@@ -316,6 +344,41 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
             min={0.3}
             max={3}
             step={0.1}
+            className="w-full"
+          />
+        </div>
+
+        {/* Letter Spacing */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="text-xs text-muted-foreground/50 py-1">
+              Letter Spacing
+            </label>
+            <div className="flex items-center gap-2">
+              {showLetterSpacingReset && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => handleStyleChange("letterSpacing", undefined)}
+                      className="text-xs px-2 py-1.5 rounded-md transition-colors bg-secondary hover:bg-secondary/80 text-secondary-foreground"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">Reset letter spacing</TooltipContent>
+                </Tooltip>
+              )}
+            </div>
+          </div>
+          <Slider
+            value={[currentLetterSpacingEm]}
+            onValueChange={(value) =>
+              handleStyleChange("letterSpacing", `${value[0].toFixed(2)}em`)
+            }
+            min={-0.10}
+            max={1}
+            step={0.01}
             className="w-full"
           />
         </div>
@@ -441,5 +504,6 @@ export const TextStylePanel: React.FC<TextStylePanelProps> = ({
         </div>
       </div>
     </div>
+    </TooltipProvider>
   );
 };
