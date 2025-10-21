@@ -346,6 +346,16 @@ export const animationTemplates: Record<string, AnimationTemplate> = {
       }),
     }),
   },
+  typing: {
+    key: "typing",
+    name: "Typing",
+    preview: "Reveal characters",
+    enter: (frame) => ({
+      // Simple preview: fade in to hint behavior
+      opacity: interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" }),
+    }),
+    exit: () => ({})
+  },
 };
 
 /**
@@ -391,7 +401,9 @@ export const getAnimationKey = (kebabKey: string): string => {
     'snap-rotate': 'snapRotate',
     'glitch': 'glitch',
     'swipe-reveal': 'swipeReveal',
-    'float-in': 'floatIn'
+    'float-in': 'floatIn',
+    'typing': 'typing',
+    'explode': 'explode'
   };
   return keyMap[kebabKey] || kebabKey;
 };

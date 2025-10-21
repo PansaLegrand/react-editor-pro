@@ -153,6 +153,9 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
     previousDimensionsRef.current = newDimensions;
   }, [setAspectRatioBase, overlays, setOverlays]);
 
+  // Get dynamic dimensions based on current aspect ratio
+  const { width: dynamicWidth, height: dynamicHeight } = getAspectRatioDimensions();
+
   // Set up rendering functionality
   const { renderMedia: triggerRender, state: renderState } = useRendering(
     projectId, // Use projectId as composition ID
@@ -160,8 +163,8 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({
       overlays,
       durationInFrames,
       fps,
-      width: videoWidth,
-      height: videoHeight,
+      width: dynamicWidth,
+      height: dynamicHeight,
       src: "", // Base video src if any
       // Note: selectedOverlayId and baseUrl are not part of CompositionProps
       // They are editor state, not render parameters

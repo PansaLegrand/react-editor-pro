@@ -2,6 +2,7 @@ import { AwsRegion, RenderMediaOnLambdaOutput } from "@remotion/lambda/client";
 import { renderMediaOnLambda } from "@remotion/lambda/client";
 import { RenderRequest } from "../../../../reactvideoeditor/pro/types";
 import { executeApi } from "../helpers/api-response";
+import { collectFontInfoFromOverlays } from "../../../../reactvideoeditor/pro/utils/text/collect-font-info-from-items";
 
 import {
   LAMBDA_FUNCTION_NAME,
@@ -58,6 +59,15 @@ export const POST = executeApi<RenderMediaOnLambdaOutput, typeof RenderRequest>(
     // Validate AWS credentials
     validateAwsCredentials();
 
+    // Collect font infos before rendering
+    const fontInfos = collectFontInfoFromOverlays(body.inputProps.overlays || []);
+    
+    // Add fontInfos to inputProps
+    const inputPropsWithFonts = {
+      ...body.inputProps,
+      fontInfos: fontInfos,
+    };
+
     try {
       console.log("Rendering media on Lambda....");
       const result = await renderMediaOnLambda({
@@ -66,7 +76,7 @@ export const POST = executeApi<RenderMediaOnLambdaOutput, typeof RenderRequest>(
         region: REGION as AwsRegion,
         serveUrl: SITE_NAME,
         composition: body.id,
-        inputProps: body.inputProps,
+        inputProps: inputPropsWithFonts,
         framesPerLambda: LAMBDA_CONFIG.FRAMES_PER_LAMBDA,
         downloadBehavior: {
           type: "download",

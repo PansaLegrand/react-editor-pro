@@ -1,4 +1,5 @@
 import React from "react";
+import type { FontInfo } from "@remotion/google-fonts";
 import { TextLayerContent } from "./components/text-layer-content";
 import { OverlayType } from "../../types";
 import { CaptionLayerContent } from "./components/caption-layer-content";
@@ -13,10 +14,12 @@ import { Overlay } from "../../types";
  * @interface LayerContentProps
  * @property {Overlay} overlay - The overlay object to render
  * @property {string | undefined} baseUrl - Optional base URL for media assets
+ * @property {Record<string, FontInfo>} fontInfos - Font infos for rendering (populated during SSR/Lambda rendering)
  */
 export interface LayerContentProps {
   overlay: Overlay;
   baseUrl?: string;
+  fontInfos?: Record<string, FontInfo>;
 }
 
 /**
@@ -51,6 +54,7 @@ export interface LayerContentProps {
 export const LayerContent: React.FC<LayerContentProps> = ({
   overlay,
   baseUrl,
+  fontInfos,
 }) => {
   /**
    * Common styling applied to all layer types
@@ -72,7 +76,7 @@ export const LayerContent: React.FC<LayerContentProps> = ({
     case OverlayType.TEXT:
       return (
         <div style={{ ...commonStyle }}>
-          <TextLayerContent overlay={overlay} />
+          <TextLayerContent overlay={overlay} {...(fontInfos && { fontInfos })} />
         </div>
       );
 
@@ -93,7 +97,7 @@ export const LayerContent: React.FC<LayerContentProps> = ({
             display: "flex",
           }}
         >
-          <CaptionLayerContent overlay={overlay} />
+          <CaptionLayerContent overlay={overlay} {...(fontInfos && { fontInfos })} />
         </div>
       );
 

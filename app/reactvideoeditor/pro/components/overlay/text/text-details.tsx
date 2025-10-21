@@ -54,7 +54,7 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
    */
   const handleStyleChange = (
     field: keyof TextOverlay["styles"],
-    value: string
+    value: any
   ) => {
     console.log(field, value);
     // Update local state immediately for responsive UI
@@ -68,10 +68,30 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
     changeOverlay(updatedLocalOverlay.id, () => updatedLocalOverlay);
   };
 
+  /**
+   * Handles position and size changes for the text overlay
+   */
+  const handlePositionChange = (updates: {
+    left?: number;
+    top?: number;
+    width?: number;
+    height?: number;
+  }) => {
+    const updatedOverlay = {
+      ...localOverlay,
+      ...updates,
+    };
+    // Update local state immediately for responsive UI
+    setLocalOverlay(updatedOverlay);
+
+    // Update global state immediately
+    changeOverlay(updatedOverlay.id, () => updatedOverlay);
+  };
+
   return (
     <div className="space-y-4">
       {/* Preview and Edit Section */}
-      <div className="flex flex-col gap-4 px-2 mt-2">
+      <div className="flex flex-col px-2 mt-2">
         {/* Editor */}
         <Textarea
           value={localOverlay.content || ""}
@@ -96,6 +116,7 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
               localOverlay={localOverlay}
               handleInputChange={handleInputChange}
               handleStyleChange={handleStyleChange}
+              onPositionChange={handlePositionChange}
             />
           }
         />

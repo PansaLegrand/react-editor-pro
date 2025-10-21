@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { startRendering } from '../lib/remotion-renderer';
+import { collectFontInfoFromOverlays } from '../../../../reactvideoeditor/pro/utils/text/collect-font-info-from-items';
 
 // Define the request schema based on the VideoRenderer interface
 const RenderRequest = z.object({
@@ -32,10 +33,19 @@ export async function POST(request: NextRequest) {
     // Validate the request
     const validatedData = RenderRequest.parse(body);
     
+    // Collect font infos before rendering
+    const fontInfos = collectFontInfoFromOverlays(validatedData.inputProps.overlays || []);
+    
+    // Add fontInfos to inputProps
+    const inputPropsWithFonts = {
+      ...validatedData.inputProps,
+      fontInfos: fontInfos,
+    };
+    
     // Start the rendering process
     const renderId = await startRendering(
       validatedData.id,
-      validatedData.inputProps
+      inputPropsWithFonts
     );
     
     const endTime = performance.now();

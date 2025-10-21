@@ -189,8 +189,7 @@ const RenderControls: React.FC<RenderControlsProps> = ({
         onClick={handleRender}
         size="sm"
         variant="outline"
-        className="font-extralight"
-        disabled={true}
+        className="font-light"
         // disabled={state.status === "rendering" || state.status === "invoking"}
       >
         {state.status === "rendering" ? (

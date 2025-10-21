@@ -102,7 +102,13 @@ export async function startRendering(
       // Get the actual duration from inputProps or use composition's duration
       const actualDurationInFrames =
         (inputProps.durationInFrames as number) || composition.durationInFrames;
+      
+      // Get the actual dimensions from inputProps or use composition's dimensions
+      const actualWidth = (inputProps.width as number) || composition.width;
+      const actualHeight = (inputProps.height as number) || composition.height;
+      
       console.log(`Using actual duration: ${actualDurationInFrames} frames`);
+      console.log(`Using actual dimensions: ${actualWidth}x${actualHeight}`);
 
       // Render the video using chromium
       await renderMedia({
@@ -111,6 +117,9 @@ export async function startRendering(
           ...composition,
           // Override the duration to use the actual duration from inputProps
           durationInFrames: actualDurationInFrames,
+          // Override the dimensions to use the actual dimensions from inputProps
+          width: actualWidth,
+          height: actualHeight,
         },
         serveUrl: bundleLocation,
         outputLocation: path.join(VIDEOS_DIR, `${renderId}.mp4`),

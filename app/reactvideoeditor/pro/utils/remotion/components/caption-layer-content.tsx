@@ -1,16 +1,19 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
+import type { FontInfo } from "@remotion/google-fonts";
 import { Caption, CaptionOverlay } from "../../../types";
 import { defaultCaptionStyles } from "../../../components/overlay/captions/caption-settings";
-import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
+import { useLoadFontFromTextItem } from "../../text/load-font-from-text-item";
 
 /**
  * Props for the CaptionLayerContent component
  * @interface CaptionLayerContentProps
  * @property {CaptionOverlay} overlay - The caption overlay object containing timing and style information
+ * @property {Record<string, FontInfo>} fontInfos - Font infos for rendering (populated during SSR/Lambda rendering)
  */
 interface CaptionLayerContentProps {
   overlay: CaptionOverlay;
+  fontInfos?: Record<string, FontInfo>;
 }
 
 /**
@@ -41,32 +44,27 @@ interface CaptionLayerContentProps {
  */
 export const CaptionLayerContent: React.FC<CaptionLayerContentProps> = ({
   overlay,
+  fontInfos,
 }) => {
   const frame = useCurrentFrame();
   const frameMs = (frame / 30) * 1000;
   const styles = overlay.styles || defaultCaptionStyles;
-
-  // Load the font inside the component to ensure it's loaded during render cycle
-  const { fontFamily: interFontFamily } = loadInter("normal", {
-    weights: ["400", "600"],
-    subsets: ["latin"],
+  
+  // Use font from overlay styles or default to Inter
+  const fontFamily = styles.fontFamily || "Inter";
+  const fontWeight = String(styles.fontWeight || '400');
+  const fontStyle = 'normal' as 'normal' | 'italic'; // Captions don't typically use italic
+  
+  // Use the proper font loading hook
+  // During rendering, fontInfos will be provided and fontInfo will be extracted from it
+  // In editor, fontInfos will be undefined and font will be fetched from API
+  const fontInfo = fontInfos?.[fontFamily] || null;
+  useLoadFontFromTextItem({
+    fontFamily: fontFamily,
+    fontWeight: fontWeight,
+    fontStyle: fontStyle,
+    fontInfosDuringRendering: fontInfo,
   });
-
-  // Font family mapping function
-  const getFontFamily = (fontFamily: string) => {
-    // If it's a CSS class like "font-sans", map it to the loaded font
-    if (fontFamily.startsWith("font-")) {
-      switch (fontFamily) {
-        case "font-sans":
-          return interFontFamily;
-        default:
-          return interFontFamily;
-      }
-    }
-    // For now, use Inter for all fonts for reliability in Remotion
-    // TODO: Load additional Google Fonts as needed for better template support
-    return interFontFamily;
-  };
 
   /**
    * Finds the current caption based on the frame timestamp
@@ -118,7 +116,7 @@ export const CaptionLayerContent: React.FC<CaptionLayerContentProps> = ({
             padding: highlightStyle?.padding || "4px 8px",
             borderRadius: highlightStyle?.borderRadius || "4px",
             margin: "0 2px",
-            fontFamily: getFontFamily(styles.fontFamily || "font-sans"),
+            fontFamily: fontFamily, // Use original font name
           }}
         >
           {word.word}
@@ -134,7 +132,7 @@ export const CaptionLayerContent: React.FC<CaptionLayerContentProps> = ({
         ...styles,
         width: "100%",
         height: "100%",
-        fontFamily: getFontFamily(styles.fontFamily || "font-sans"),
+        fontFamily: fontFamily, // Use original font name
       }}
     >
       <div
