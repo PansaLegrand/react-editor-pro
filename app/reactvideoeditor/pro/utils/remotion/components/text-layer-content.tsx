@@ -211,10 +211,25 @@ export const TextLayerContent: React.FC<TextLayerContentProps> = ({
     ...(isExitPhase ? exitAnimation : enterAnimation),
   };
 
+  // Procedural behaviors keyed off animation.enter for text-only effects
+  const enterKey = overlay.styles.animation?.enter;
+  const content = overlay.content || "Enter text...";
+  let renderedContent: React.ReactNode = content;
+
+  if (enterKey === 'typing') {
+    const charDelay = 2; // frames per char
+    const speed = 0.5; // multiplier
+    const visibleCount = Math.min(
+      content.length,
+      Math.floor((frame * speed) / Math.max(1, charDelay))
+    );
+    renderedContent = content.slice(0, visibleCount);
+  } 
+
   return (
     <div style={containerStyle}>
       <div style={textStyle}>
-        {overlay.content || "Enter text..."}
+        {renderedContent}
       </div>
     </div>
   );

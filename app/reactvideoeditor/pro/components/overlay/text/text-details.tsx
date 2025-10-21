@@ -54,7 +54,7 @@ export const TextDetails: React.FC<TextDetailsProps> = ({
    */
   const handleStyleChange = (
     field: keyof TextOverlay["styles"],
-    value: string
+    value: any
   ) => {
     console.log(field, value);
     // Update local state immediately for responsive UI
