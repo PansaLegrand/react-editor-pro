@@ -45,7 +45,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
             <Button
               variant="ghost"
               size="sm"
-              className="hidden sm:flex border h-7 p-3 text-xs hover:bg-transparent"
+              className="text-foreground hidden sm:flex border h-7 p-3 text-xs hover:bg-transparent"
             >
               {playbackRate}x
             </Button>
