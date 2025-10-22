@@ -1,10 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
-import { useOverlays } from "@/app/reactvideoeditor/pro/hooks/use-overlays";
-import {
-  OverlayType,
-  ClipOverlay,
-  CaptionOverlay,
-} from "@/app/reactvideoeditor/pro/types";
+import { useOverlays } from "app/reactvideoeditor/pro/hooks/use-overlays";
+import { CaptionOverlay, OverlayType, ClipOverlay } from "app/reactvideoeditor/pro/types";
+
 
 describe("useOverlays", () => {
   // Mock data
