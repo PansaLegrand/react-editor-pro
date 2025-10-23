@@ -356,7 +356,7 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     if (imageLoaded && overlay.greenscreen?.enabled) {
       processImageWithGreenscreen();
     }
-  }, [imageLoaded, overlay.greenscreen, processImageWithGreenscreen]);
+  }, [imageLoaded, overlay.greenscreen, overlay.width, overlay.height, processImageWithGreenscreen]);
 
   // If greenscreen removal is enabled, use canvas-based rendering
   if (overlay.greenscreen?.enabled) {
