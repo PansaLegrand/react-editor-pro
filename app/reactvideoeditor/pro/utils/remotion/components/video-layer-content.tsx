@@ -2,8 +2,7 @@ import {
   OffthreadVideo,
   useCurrentFrame,
   delayRender,
-  continueRender,
-  useVideoConfig,
+  continueRender
 } from "remotion";
 import { ClipOverlay } from "../../../types";
 import { animationTemplates, getAnimationKey } from "../../../adaptors/default-animation-adaptors";
@@ -56,9 +55,8 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { baseUrl: contextBaseUrl } = useSafeEditorContext();
-  const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const videoConfig = useVideoConfig();
+  
 
   // Use prop baseUrl first, then context baseUrl
   const resolvedBaseUrl = baseUrl || contextBaseUrl;
@@ -120,15 +118,61 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
         return;
       }
 
-      // Get dimensions
-      const width = videoConfig.width;
-      const height = videoConfig.height;
+      // Get the actual rendered canvas dimensions (overlay size, not composition size)
+      const canvasWidth = canvasRef.current.width;
+      const canvasHeight = canvasRef.current.height;
+      
+      // Get video source dimensions
+      const videoWidth = (videoFrame as HTMLVideoElement).videoWidth || canvasWidth;
+      const videoHeight = (videoFrame as HTMLVideoElement).videoHeight || canvasHeight;
 
-      // Draw the video frame to canvas
-      context.drawImage(videoFrame, 0, 0, width, height);
+      // Clear canvas
+      context.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      // Calculate objectFit positioning
+      const objectFit = overlay.styles.objectFit || "cover";
+      let drawX = 0;
+      let drawY = 0;
+      let drawWidth = canvasWidth;
+      let drawHeight = canvasHeight;
+
+      if (objectFit === "contain") {
+        const scale = Math.min(canvasWidth / videoWidth, canvasHeight / videoHeight);
+        drawWidth = videoWidth * scale;
+        drawHeight = videoHeight * scale;
+        drawX = (canvasWidth - drawWidth) / 2;
+        drawY = (canvasHeight - drawHeight) / 2;
+      } else if (objectFit === "cover") {
+        const scale = Math.max(canvasWidth / videoWidth, canvasHeight / videoHeight);
+        drawWidth = videoWidth * scale;
+        drawHeight = videoHeight * scale;
+        drawX = (canvasWidth - drawWidth) / 2;
+        drawY = (canvasHeight - drawHeight) / 2;
+      } else if (objectFit === "fill") {
+        // Use full canvas dimensions (already set)
+      } else if (objectFit === "none") {
+        drawWidth = videoWidth;
+        drawHeight = videoHeight;
+        drawX = (canvasWidth - drawWidth) / 2;
+        drawY = (canvasHeight - drawHeight) / 2;
+      } else if (objectFit === "scale-down") {
+        if (videoWidth > canvasWidth || videoHeight > canvasHeight) {
+          const scale = Math.min(canvasWidth / videoWidth, canvasHeight / videoHeight);
+          drawWidth = videoWidth * scale;
+          drawHeight = videoHeight * scale;
+        } else {
+          drawWidth = videoWidth;
+          drawHeight = videoHeight;
+        }
+        drawX = (canvasWidth - drawWidth) / 2;
+        drawY = (canvasHeight - drawHeight) / 2;
+      }
+
+      // Draw the video frame to canvas with calculated dimensions
+      context.drawImage(videoFrame, drawX, drawY, drawWidth, drawHeight);
 
       // Get image data for pixel manipulation
-      const imageData = context.getImageData(0, 0, width, height);
+      const imageData = context.getImageData(0, 0, canvasWidth, canvasHeight);
       const { data } = imageData;
 
       // Get greenscreen configuration with defaults
@@ -169,21 +213,21 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
         const smoothedData = new Uint8ClampedArray(data);
         const radius = Math.min(10, smoothing);
         
-        for (let y = radius; y < height - radius; y++) {
-          for (let x = radius; x < width - radius; x++) {
+        for (let y = radius; y < canvasHeight - radius; y++) {
+          for (let x = radius; x < canvasWidth - radius; x++) {
             let alphaSum = 0;
             let count = 0;
 
             // Average alpha values in neighborhood
             for (let dy = -radius; dy <= radius; dy++) {
               for (let dx = -radius; dx <= radius; dx++) {
-                const idx = ((y + dy) * width + (x + dx)) * 4;
+                const idx = ((y + dy) * canvasWidth + (x + dx)) * 4;
                 alphaSum += data[idx + 3];
                 count++;
               }
             }
 
-            const idx = (y * width + x) * 4;
+            const idx = (y * canvasWidth + x) * 4;
             smoothedData[idx + 3] = alphaSum / count;
           }
         }
@@ -197,7 +241,7 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
       // Put processed image data back to canvas
       context.putImageData(imageData, 0, 0);
     },
-    [overlay.greenscreen, videoConfig.width, videoConfig.height]
+    [overlay.greenscreen, overlay.styles.objectFit]
   );
 
   // Calculate if we're in the exit phase (last 30 frames)
@@ -263,7 +307,6 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
           {/* Hidden video that feeds frames to canvas */}
           <OffthreadVideo
-            ref={videoRef}
             src={videoSrc}
             startFrom={startFromFrames}
             style={{ 
@@ -280,8 +323,8 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
           {/* Canvas that displays processed video with greenscreen removed */}
           <canvas
             ref={canvasRef}
-            width={videoConfig.width}
-            height={videoConfig.height}
+            width={overlay.width}
+            height={overlay.height}
             style={{
               ...videoStyle,
               position: 'absolute',

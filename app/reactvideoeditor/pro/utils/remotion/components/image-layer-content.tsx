@@ -1,5 +1,5 @@
-import React from "react";
-import { useCurrentFrame } from "remotion";
+import React, { useRef, useCallback, useEffect, useState } from "react";
+import { useCurrentFrame, useVideoConfig } from "remotion";
 import { ImageOverlay } from "../../../types";
 import { animationTemplates, getAnimationKey } from "../../../adaptors/default-animation-adaptors";
 import { layout3DTemplates, getLayout3DKey } from "../../../adaptors/default-3d-layout-adaptors";
@@ -71,6 +71,10 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
   const frame = useCurrentFrame();
   const { baseUrl: contextBaseUrl } = useSafeEditorContext();
   const isExitPhase = frame >= overlay.durationInFrames - 30;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const videoConfig = useVideoConfig();
 
   // Use prop baseUrl first, then context baseUrl
   const resolvedBaseUrl = baseUrl || contextBaseUrl;
@@ -243,6 +247,186 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
     imageSrc = toAbsoluteUrl(overlay.src, resolvedBaseUrl);
   }
 
+  // Process image with greenscreen removal when enabled
+  const processImageWithGreenscreen = useCallback(() => {
+    if (!canvasRef.current || !imageRef.current || !imageLoaded || !overlay.greenscreen?.enabled) {
+      return;
+    }
+
+    const context = canvasRef.current.getContext("2d", { willReadFrequently: true });
+    if (!context) {
+      return;
+    }
+
+    // Get the actual rendered canvas dimensions (overlay size, not composition size)
+    const canvasWidth = canvasRef.current.width;
+    const canvasHeight = canvasRef.current.height;
+    
+    // Get image source dimensions
+    const imgWidth = imageRef.current.naturalWidth || canvasWidth;
+    const imgHeight = imageRef.current.naturalHeight || canvasHeight;
+
+    // Clear canvas
+    context.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    // Calculate objectFit positioning
+    const objectFit = overlay.styles.objectFit || "cover";
+    let drawX = 0;
+    let drawY = 0;
+    let drawWidth = canvasWidth;
+    let drawHeight = canvasHeight;
+
+    if (objectFit === "contain") {
+      const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
+      drawWidth = imgWidth * scale;
+      drawHeight = imgHeight * scale;
+      drawX = (canvasWidth - drawWidth) / 2;
+      drawY = (canvasHeight - drawHeight) / 2;
+    } else if (objectFit === "cover") {
+      const scale = Math.max(canvasWidth / imgWidth, canvasHeight / imgHeight);
+      drawWidth = imgWidth * scale;
+      drawHeight = imgHeight * scale;
+      drawX = (canvasWidth - drawWidth) / 2;
+      drawY = (canvasHeight - drawHeight) / 2;
+    } else if (objectFit === "fill") {
+      // Use full canvas dimensions (already set)
+    } else if (objectFit === "none") {
+      drawWidth = imgWidth;
+      drawHeight = imgHeight;
+      drawX = (canvasWidth - drawWidth) / 2;
+      drawY = (canvasHeight - drawHeight) / 2;
+    } else if (objectFit === "scale-down") {
+      if (imgWidth > canvasWidth || imgHeight > canvasHeight) {
+        const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
+        drawWidth = imgWidth * scale;
+        drawHeight = imgHeight * scale;
+      } else {
+        drawWidth = imgWidth;
+        drawHeight = imgHeight;
+      }
+      drawX = (canvasWidth - drawWidth) / 2;
+      drawY = (canvasHeight - drawHeight) / 2;
+    }
+
+    // Draw the image to canvas with calculated dimensions
+    context.drawImage(imageRef.current, drawX, drawY, drawWidth, drawHeight);
+
+    // Get image data for pixel manipulation
+    const imageData = context.getImageData(0, 0, canvasWidth, canvasHeight);
+    const { data } = imageData;
+
+    // Get greenscreen configuration with defaults
+    const config = overlay.greenscreen;
+    const sensitivity = config.sensitivity ?? 100;
+    const redThreshold = config.threshold?.red ?? 100;
+    const greenMin = config.threshold?.green ?? 100;
+    const blueThreshold = config.threshold?.blue ?? 100;
+    const smoothing = config.smoothing ?? 0;
+    const spill = config.spill ?? 0;
+
+    // Process each pixel
+    for (let i = 0; i < data.length; i += 4) {
+      const red = data[i];
+      const green = data[i + 1];
+      const blue = data[i + 2];
+      const alpha = data[i + 3];
+
+      // Check if pixel is green (greenscreen)
+      if (green > greenMin && red < redThreshold && blue < blueThreshold) {
+        // Calculate how "green" this pixel is for smooth transition
+        const greenness = (green - Math.max(red, blue)) / 255;
+        const alphaReduction = Math.min(1, greenness * (sensitivity / 100));
+        
+        // Apply transparency based on greenness and sensitivity
+        data[i + 3] = alpha * (1 - alphaReduction);
+      } else if (spill > 0) {
+        // Remove green spill from non-green pixels
+        const greenSpill = Math.max(0, green - Math.max(red, blue));
+        if (greenSpill > 0) {
+          data[i + 1] = Math.max(0, green - greenSpill * spill);
+        }
+      }
+    }
+
+    // Apply smoothing if enabled (simple box blur on alpha channel)
+    if (smoothing > 0) {
+      const smoothedData = new Uint8ClampedArray(data);
+      const radius = Math.min(10, smoothing);
+      
+      for (let y = radius; y < canvasHeight - radius; y++) {
+        for (let x = radius; x < canvasWidth - radius; x++) {
+          let alphaSum = 0;
+          let count = 0;
+
+          // Average alpha values in neighborhood
+          for (let dy = -radius; dy <= radius; dy++) {
+            for (let dx = -radius; dx <= radius; dx++) {
+              const idx = ((y + dy) * canvasWidth + (x + dx)) * 4;
+              alphaSum += data[idx + 3];
+              count++;
+            }
+          }
+
+          const idx = (y * canvasWidth + x) * 4;
+          smoothedData[idx + 3] = alphaSum / count;
+        }
+      }
+
+      // Copy smoothed alpha back
+      for (let i = 3; i < data.length; i += 4) {
+        data[i] = smoothedData[i];
+      }
+    }
+
+    // Put processed image data back to canvas
+    context.putImageData(imageData, 0, 0);
+  }, [imageLoaded, overlay.greenscreen, overlay.styles.objectFit]);
+
+  // Process image when it loads and when greenscreen settings change
+  useEffect(() => {
+    if (imageLoaded && overlay.greenscreen?.enabled) {
+      processImageWithGreenscreen();
+    }
+  }, [imageLoaded, overlay.greenscreen, processImageWithGreenscreen]);
+
+  // If greenscreen removal is enabled, use canvas-based rendering
+  if (overlay.greenscreen?.enabled) {
+    return (
+      <div style={containerStyle}>
+        <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+          {/* Hidden image that we'll process */}
+          <img
+            ref={imageRef}
+            src={imageSrc}
+            onLoad={() => setImageLoaded(true)}
+            style={{ 
+              ...imageStyle,
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              opacity: 0,
+            }}
+            alt=""
+            crossOrigin="anonymous"
+          />
+          {/* Canvas that displays processed image with greenscreen removed */}
+          <canvas
+            ref={canvasRef}
+            width={overlay.width}
+            height={overlay.height}
+            style={{
+              ...imageStyle,
+              position: 'absolute',
+              top: 0,
+              left: 0,
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Normal rendering without greenscreen removal
   return (
     <div style={containerStyle}>
       <Img src={imageSrc} style={imageStyle} alt="" />

@@ -451,6 +451,7 @@ export interface ImageStyles extends BaseStyles {
     type: OverlayType.IMAGE;
     src: string;
     content?: string; // Optional thumbnail/preview
+    greenscreen?: GreenscreenConfig; // Greenscreen removal configuration
     styles: ImageStyles;
   }
   
