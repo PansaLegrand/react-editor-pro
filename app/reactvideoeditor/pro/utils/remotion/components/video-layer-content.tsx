@@ -10,6 +10,7 @@ import { toAbsoluteUrl } from "../../general/url-helper";
 import { useEffect, useRef, useCallback } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { FPS } from "../../../../../constants";
+import { calculateObjectFitDimensions } from "../helpers/object-fit-calculator";
 
 /**
  * Interface defining the props for the VideoLayerContent component
@@ -118,57 +119,26 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
         return;
       }
 
-      // Get the actual rendered canvas dimensions (overlay size, not composition size)
+      // Get dimensions
       const canvasWidth = canvasRef.current.width;
       const canvasHeight = canvasRef.current.height;
-      
-      // Get video source dimensions
       const videoWidth = (videoFrame as HTMLVideoElement).videoWidth || canvasWidth;
       const videoHeight = (videoFrame as HTMLVideoElement).videoHeight || canvasHeight;
 
       // Clear canvas
       context.clearRect(0, 0, canvasWidth, canvasHeight);
 
-      // Calculate objectFit positioning
+      // Calculate objectFit positioning using helper
       const objectFit = overlay.styles.objectFit || "cover";
-      let drawX = 0;
-      let drawY = 0;
-      let drawWidth = canvasWidth;
-      let drawHeight = canvasHeight;
+      const { drawX, drawY, drawWidth, drawHeight } = calculateObjectFitDimensions(
+        videoWidth,
+        videoHeight,
+        canvasWidth,
+        canvasHeight,
+        objectFit
+      );
 
-      if (objectFit === "contain") {
-        const scale = Math.min(canvasWidth / videoWidth, canvasHeight / videoHeight);
-        drawWidth = videoWidth * scale;
-        drawHeight = videoHeight * scale;
-        drawX = (canvasWidth - drawWidth) / 2;
-        drawY = (canvasHeight - drawHeight) / 2;
-      } else if (objectFit === "cover") {
-        const scale = Math.max(canvasWidth / videoWidth, canvasHeight / videoHeight);
-        drawWidth = videoWidth * scale;
-        drawHeight = videoHeight * scale;
-        drawX = (canvasWidth - drawWidth) / 2;
-        drawY = (canvasHeight - drawHeight) / 2;
-      } else if (objectFit === "fill") {
-        // Use full canvas dimensions (already set)
-      } else if (objectFit === "none") {
-        drawWidth = videoWidth;
-        drawHeight = videoHeight;
-        drawX = (canvasWidth - drawWidth) / 2;
-        drawY = (canvasHeight - drawHeight) / 2;
-      } else if (objectFit === "scale-down") {
-        if (videoWidth > canvasWidth || videoHeight > canvasHeight) {
-          const scale = Math.min(canvasWidth / videoWidth, canvasHeight / videoHeight);
-          drawWidth = videoWidth * scale;
-          drawHeight = videoHeight * scale;
-        } else {
-          drawWidth = videoWidth;
-          drawHeight = videoHeight;
-        }
-        drawX = (canvasWidth - drawWidth) / 2;
-        drawY = (canvasHeight - drawHeight) / 2;
-      }
-
-      // Draw the video frame to canvas with calculated dimensions
+      // Draw the video frame to canvas
       context.drawImage(videoFrame, drawX, drawY, drawWidth, drawHeight);
 
       // Get image data for pixel manipulation

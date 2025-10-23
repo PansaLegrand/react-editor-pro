@@ -1,11 +1,12 @@
 import React, { useRef, useCallback, useEffect, useState } from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { useCurrentFrame } from "remotion";
 import { ImageOverlay } from "../../../types";
 import { animationTemplates, getAnimationKey } from "../../../adaptors/default-animation-adaptors";
 import { layout3DTemplates, getLayout3DKey } from "../../../adaptors/default-3d-layout-adaptors";
 import { Img } from "remotion";
 import { toAbsoluteUrl } from "../../general/url-helper";
 import { useEditorContext } from "../../../contexts/editor-context";
+import { calculateObjectFitDimensions } from "../helpers/object-fit-calculator";
 
 /**
  * Props for the ImageLayerContent component
@@ -74,7 +75,6 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const videoConfig = useVideoConfig();
 
   // Use prop baseUrl first, then context baseUrl
   const resolvedBaseUrl = baseUrl || contextBaseUrl;
@@ -258,57 +258,26 @@ export const ImageLayerContent: React.FC<ImageLayerContentProps> = ({
       return;
     }
 
-    // Get the actual rendered canvas dimensions (overlay size, not composition size)
+    // Get dimensions
     const canvasWidth = canvasRef.current.width;
     const canvasHeight = canvasRef.current.height;
-    
-    // Get image source dimensions
     const imgWidth = imageRef.current.naturalWidth || canvasWidth;
     const imgHeight = imageRef.current.naturalHeight || canvasHeight;
 
     // Clear canvas
     context.clearRect(0, 0, canvasWidth, canvasHeight);
 
-    // Calculate objectFit positioning
+    // Calculate objectFit positioning using helper
     const objectFit = overlay.styles.objectFit || "cover";
-    let drawX = 0;
-    let drawY = 0;
-    let drawWidth = canvasWidth;
-    let drawHeight = canvasHeight;
+    const { drawX, drawY, drawWidth, drawHeight } = calculateObjectFitDimensions(
+      imgWidth,
+      imgHeight,
+      canvasWidth,
+      canvasHeight,
+      objectFit
+    );
 
-    if (objectFit === "contain") {
-      const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
-      drawWidth = imgWidth * scale;
-      drawHeight = imgHeight * scale;
-      drawX = (canvasWidth - drawWidth) / 2;
-      drawY = (canvasHeight - drawHeight) / 2;
-    } else if (objectFit === "cover") {
-      const scale = Math.max(canvasWidth / imgWidth, canvasHeight / imgHeight);
-      drawWidth = imgWidth * scale;
-      drawHeight = imgHeight * scale;
-      drawX = (canvasWidth - drawWidth) / 2;
-      drawY = (canvasHeight - drawHeight) / 2;
-    } else if (objectFit === "fill") {
-      // Use full canvas dimensions (already set)
-    } else if (objectFit === "none") {
-      drawWidth = imgWidth;
-      drawHeight = imgHeight;
-      drawX = (canvasWidth - drawWidth) / 2;
-      drawY = (canvasHeight - drawHeight) / 2;
-    } else if (objectFit === "scale-down") {
-      if (imgWidth > canvasWidth || imgHeight > canvasHeight) {
-        const scale = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
-        drawWidth = imgWidth * scale;
-        drawHeight = imgHeight * scale;
-      } else {
-        drawWidth = imgWidth;
-        drawHeight = imgHeight;
-      }
-      drawX = (canvasWidth - drawWidth) / 2;
-      drawY = (canvasHeight - drawHeight) / 2;
-    }
-
-    // Draw the image to canvas with calculated dimensions
+    // Draw the image to canvas
     context.drawImage(imageRef.current, drawX, drawY, drawWidth, drawHeight);
 
     // Get image data for pixel manipulation

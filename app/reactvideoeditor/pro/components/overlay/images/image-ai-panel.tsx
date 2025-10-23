@@ -116,7 +116,7 @@ export const ImageAIPanel: React.FC<ImageAIPanelProps> = ({
               <div>
                 <h4 className="text-sm font-extralight text-foreground flex items-center gap-2">
                   <Sparkles className="w-4 h-4" />
-                  Remove Background
+                  Green Screen Removal
                 </h4>
                 <p className="text-xs text-muted-foreground leading-relaxed font-extralight">
                   Remove green screen background from your image
