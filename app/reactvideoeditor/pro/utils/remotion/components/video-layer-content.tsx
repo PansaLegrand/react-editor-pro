@@ -3,11 +3,12 @@ import {
   useCurrentFrame,
   delayRender,
   continueRender,
+  useVideoConfig,
 } from "remotion";
 import { ClipOverlay } from "../../../types";
 import { animationTemplates, getAnimationKey } from "../../../adaptors/default-animation-adaptors";
 import { toAbsoluteUrl } from "../../general/url-helper";
-import { useEffect } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { FPS } from "../../../../../constants";
 
@@ -40,12 +41,14 @@ const useSafeEditorContext = () => {
  * - Enter/exit animations based on the current frame
  * - Styling including transform, opacity, border radius, etc.
  * - Video timing and volume controls
+ * - Optional greenscreen removal using canvas processing
  *
  * @param props.overlay - Configuration object for the video overlay including:
  *   - src: Video source URL
  *   - videoStartTime: Start time offset for the video
  *   - durationInFrames: Total duration of the overlay
  *   - styles: Object containing visual styling properties and animations
+ *   - greenscreen: Optional greenscreen removal configuration
  */
 export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
   overlay,
@@ -53,6 +56,9 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { baseUrl: contextBaseUrl } = useSafeEditorContext();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoConfig = useVideoConfig();
 
   // Use prop baseUrl first, then context baseUrl
   const resolvedBaseUrl = baseUrl || contextBaseUrl;
@@ -101,6 +107,98 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
       continueRender(handle);
     };
   }, [overlay.src, videoSrc]);
+
+  // Greenscreen removal callback for video frame processing
+  const onVideoFrame = useCallback(
+    (videoFrame: CanvasImageSource) => {
+      if (!canvasRef.current || !overlay.greenscreen?.enabled) {
+        return;
+      }
+
+      const context = canvasRef.current.getContext("2d", { willReadFrequently: true });
+      if (!context) {
+        return;
+      }
+
+      // Get dimensions
+      const width = videoConfig.width;
+      const height = videoConfig.height;
+
+      // Draw the video frame to canvas
+      context.drawImage(videoFrame, 0, 0, width, height);
+
+      // Get image data for pixel manipulation
+      const imageData = context.getImageData(0, 0, width, height);
+      const { data } = imageData;
+
+      // Get greenscreen configuration with defaults
+      const config = overlay.greenscreen;
+      const sensitivity = config.sensitivity ?? 100;
+      const redThreshold = config.threshold?.red ?? 100;
+      const greenMin = config.threshold?.green ?? 100;
+      const blueThreshold = config.threshold?.blue ?? 100;
+      const smoothing = config.smoothing ?? 0;
+      const spill = config.spill ?? 0;
+
+      // Process each pixel
+      for (let i = 0; i < data.length; i += 4) {
+        const red = data[i];
+        const green = data[i + 1];
+        const blue = data[i + 2];
+        const alpha = data[i + 3];
+
+        // Check if pixel is green (greenscreen)
+        if (green > greenMin && red < redThreshold && blue < blueThreshold) {
+          // Calculate how "green" this pixel is for smooth transition
+          const greenness = (green - Math.max(red, blue)) / 255;
+          const alphaReduction = Math.min(1, greenness * (sensitivity / 100));
+          
+          // Apply transparency based on greenness and sensitivity
+          data[i + 3] = alpha * (1 - alphaReduction);
+        } else if (spill > 0) {
+          // Remove green spill from non-green pixels
+          const greenSpill = Math.max(0, green - Math.max(red, blue));
+          if (greenSpill > 0) {
+            data[i + 1] = Math.max(0, green - greenSpill * spill);
+          }
+        }
+      }
+
+      // Apply smoothing if enabled (simple box blur on alpha channel)
+      if (smoothing > 0) {
+        const smoothedData = new Uint8ClampedArray(data);
+        const radius = Math.min(10, smoothing);
+        
+        for (let y = radius; y < height - radius; y++) {
+          for (let x = radius; x < width - radius; x++) {
+            let alphaSum = 0;
+            let count = 0;
+
+            // Average alpha values in neighborhood
+            for (let dy = -radius; dy <= radius; dy++) {
+              for (let dx = -radius; dx <= radius; dx++) {
+                const idx = ((y + dy) * width + (x + dx)) * 4;
+                alphaSum += data[idx + 3];
+                count++;
+              }
+            }
+
+            const idx = (y * width + x) * 4;
+            smoothedData[idx + 3] = alphaSum / count;
+          }
+        }
+
+        // Copy smoothed alpha back
+        for (let i = 3; i < data.length; i += 4) {
+          data[i] = smoothedData[i];
+        }
+      }
+
+      // Put processed image data back to canvas
+      context.putImageData(imageData, 0, 0);
+    },
+    [overlay.greenscreen, videoConfig.width, videoConfig.height]
+  );
 
   // Calculate if we're in the exit phase (last 30 frames)
   const isExitPhase = frame >= overlay.durationInFrames - 30;
@@ -158,6 +256,45 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
   // Convert videoStartTime from seconds to frames for OffthreadVideo
   const startFromFrames = Math.round((overlay.videoStartTime || 0) * FPS);
   
+  // If greenscreen removal is enabled, use canvas-based rendering
+  if (overlay.greenscreen?.enabled) {
+    return (
+      <div style={containerStyle}>
+        <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+          {/* Hidden video that feeds frames to canvas */}
+          <OffthreadVideo
+            ref={videoRef}
+            src={videoSrc}
+            startFrom={startFromFrames}
+            style={{ 
+              ...videoStyle,
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              opacity: 0,
+            }}
+            volume={overlay.styles.volume ?? 1}
+            playbackRate={overlay.speed ?? 1}
+            onVideoFrame={onVideoFrame}
+          />
+          {/* Canvas that displays processed video with greenscreen removed */}
+          <canvas
+            ref={canvasRef}
+            width={videoConfig.width}
+            height={videoConfig.height}
+            style={{
+              ...videoStyle,
+              position: 'absolute',
+              top: 0,
+              left: 0,
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Normal rendering without greenscreen removal
   return (
     <div style={containerStyle}>
       <OffthreadVideo

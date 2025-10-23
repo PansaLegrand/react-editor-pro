@@ -111,6 +111,19 @@ export enum OverlayType {
     overlays: Overlay[];
   }
   
+  // Greenscreen removal configuration
+  export type GreenscreenConfig = {
+    enabled: boolean;
+    sensitivity?: number; // 0-255, higher = more aggressive removal (default: 100)
+    threshold?: {
+      red?: number; // Max red value to consider as green (default: 100)
+      green?: number; // Min green value to consider as green (default: 100)
+      blue?: number; // Max blue value to consider as green (default: 100)
+    };
+    smoothing?: number; // 0-10, edge smoothing amount (default: 0)
+    spill?: number; // 0-1, green spill removal amount (default: 0)
+  };
+
   // Clip overlay specific
   export type ClipOverlay = BaseOverlay & {
     type: OverlayType.VIDEO;
@@ -119,6 +132,7 @@ export enum OverlayType {
     videoStartTime?: number;
     speed?: number;
     mediaSrcDuration?: number; // in seconds - total duration of the source media file
+    greenscreen?: GreenscreenConfig; // Greenscreen removal configuration
     styles: BaseStyles & {
       objectFit?: "contain" | "cover" | "fill" | "none" | "scale-down";
       objectPosition?: string;
