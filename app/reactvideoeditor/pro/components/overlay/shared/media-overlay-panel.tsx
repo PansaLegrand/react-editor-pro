@@ -153,7 +153,9 @@ export const MediaOverlayPanel = <T extends MediaItem>({
           </div>
         </>
       ) : (
-        editComponent
+        <div className="flex-1 overflow-y-auto scrollbar-hide">
+          {editComponent}
+        </div>
       )}
     </div>
   );
