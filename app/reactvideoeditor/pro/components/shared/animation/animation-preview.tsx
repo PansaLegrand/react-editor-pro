@@ -32,8 +32,8 @@ export const AnimationPreview: React.FC<AnimationPreviewProps> = ({
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       className={cn(
-        "aspect-square w-full rounded-sm border border-border p-3 transition-all duration-200",
-        "flex flex-col items-center justify-center gap-2",
+        "aspect-square w-full rounded-sm border border-border p-2 transition-all duration-200",
+        "flex flex-col items-center justify-center gap-1",
         isSelected
           ? "border-primary bg-primary/10"
           : "border-border hover:border-primary/50 hover:bg-primary/5"
