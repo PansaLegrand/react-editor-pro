@@ -57,7 +57,7 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
   const frame = useCurrentFrame();
   const { baseUrl: contextBaseUrl } = useSafeEditorContext();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  
+  const lastProcessedFrameRef = useRef<CanvasImageSource | null>(null);
 
   // Use prop baseUrl first, then context baseUrl
   const resolvedBaseUrl = baseUrl || contextBaseUrl;
@@ -107,8 +107,8 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
     };
   }, [overlay.src, videoSrc]);
 
-  // Greenscreen removal callback for video frame processing
-  const onVideoFrame = useCallback(
+  // Process video frame with greenscreen removal
+  const processVideoFrame = useCallback(
     (videoFrame: CanvasImageSource) => {
       if (!canvasRef.current || !overlay.greenscreen?.enabled) {
         return;
@@ -118,6 +118,9 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
       if (!context) {
         return;
       }
+
+      // Store the last processed frame for reprocessing on resize
+      lastProcessedFrameRef.current = videoFrame;
 
       // Get dimensions
       const canvasWidth = canvasRef.current.width;
@@ -212,6 +215,21 @@ export const VideoLayerContent: React.FC<VideoLayerContentProps> = ({
       context.putImageData(imageData, 0, 0);
     },
     [overlay.greenscreen, overlay.styles.objectFit]
+  );
+
+  // Reprocess last frame when dimensions change (handles resize while paused)
+  useEffect(() => {
+    if (overlay.greenscreen?.enabled && lastProcessedFrameRef.current) {
+      processVideoFrame(lastProcessedFrameRef.current);
+    }
+  }, [overlay.width, overlay.height, processVideoFrame, overlay.greenscreen?.enabled]);
+
+  // Greenscreen removal callback for video frame processing
+  const onVideoFrame = useCallback(
+    (videoFrame: CanvasImageSource) => {
+      processVideoFrame(videoFrame);
+    },
+    [processVideoFrame]
   );
 
   // Calculate if we're in the exit phase (last 30 frames)
