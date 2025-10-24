@@ -3,7 +3,9 @@ import { ImageOverlay } from "../../../types";
 import { ImageStylePanel } from "./image-style-panel";
 import { ImageSettingsPanel } from "./image-settings-panel";
 import { ImagePreview } from "./image-preview";
+import { ImageAIPanel } from "./image-ai-panel";
 import { UnifiedTabs } from "../shared/unified-tabs";
+import { Settings, PaintBucket, Sparkles } from "lucide-react";
 
 /**
  * Props for the ImageDetails component
@@ -80,19 +82,41 @@ export const ImageDetails: React.FC<ImageDetailsProps> = ({
       <ImagePreview overlay={localOverlay} onChangeImage={onChangeImage} />
 
       <UnifiedTabs
-        settingsContent={
-          <ImageSettingsPanel
-            localOverlay={localOverlay}
-            handleStyleChange={handleStyleChange}
-            onPositionChange={handlePositionChange}
-          />
-        }
-        styleContent={
-          <ImageStylePanel
-            localOverlay={localOverlay}
-            handleStyleChange={handleStyleChange}
-          />
-        }
+        tabs={[
+          {
+            value: "settings",
+            label: "Settings",
+            icon: <Settings className="w-4 h-4" />,
+            content: (
+              <ImageSettingsPanel
+                localOverlay={localOverlay}
+                handleStyleChange={handleStyleChange}
+                onPositionChange={handlePositionChange}
+              />
+            ),
+          },
+          {
+            value: "style",
+            label: "Style",
+            icon: <PaintBucket className="w-4 h-4" />,
+            content: (
+              <ImageStylePanel
+                localOverlay={localOverlay}
+                handleStyleChange={handleStyleChange}
+              />
+            ),
+          },
+          {
+            value: "ai",
+            label: "AI",
+            icon: <Sparkles className="w-4 h-4" />,
+            content: (
+              <ImageAIPanel
+                localOverlay={localOverlay}
+              />
+            ),
+          },
+        ]}
       />
     </div>
   );

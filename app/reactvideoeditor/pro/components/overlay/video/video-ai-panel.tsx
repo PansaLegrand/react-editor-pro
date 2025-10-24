@@ -1,10 +1,12 @@
-import React from "react";
-import { ClipOverlay, CaptionOverlay, OverlayType } from "../../../types";
+import React, { useState } from "react";
+import { ClipOverlay, CaptionOverlay, OverlayType, GreenscreenConfig } from "../../../types";
 import { Button } from "../../ui/button";
-import { Wand2, Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { Wand2, Loader2, CheckCircle, AlertCircle, Sparkles } from "lucide-react";
 import { useAICaptions } from "../../../hooks/use-ai-captions";
 import { useEditorContext } from "../../../contexts/editor-context";
 import { useTimelinePositioning } from "../../../hooks/use-timeline-positioning";
+import { Slider } from "../../ui/slider";
+import { Switch } from "../../ui/switch";
 
 /**
  * Props for the VideoAIPanel component
@@ -49,10 +51,82 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
     overlays,
     currentFrame,
     setOverlays,
-    setSelectedOverlayId
+    setSelectedOverlayId,
+    changeOverlay
   } = useEditorContext();
 
   const { addAtPlayhead } = useTimelinePositioning();
+
+  // Initialize greenscreen state from overlay
+  const [greenscreenEnabled, setGreenscreenEnabled] = useState(localOverlay.greenscreen?.enabled ?? false);
+  const [greenscreenSensitivity, setGreenscreenSensitivity] = useState(localOverlay.greenscreen?.sensitivity ?? 100);
+  const [redThreshold, setRedThreshold] = useState(localOverlay.greenscreen?.threshold?.red ?? 100);
+  const [greenMin, setGreenMin] = useState(localOverlay.greenscreen?.threshold?.green ?? 100);
+  const [blueThreshold, setBlueThreshold] = useState(localOverlay.greenscreen?.threshold?.blue ?? 100);
+  const [smoothing, setSmoothing] = useState(localOverlay.greenscreen?.smoothing ?? 0);
+  const [spill, setSpill] = useState(localOverlay.greenscreen?.spill ?? 0);
+
+  // Update overlay greenscreen settings
+  const updateGreenscreen = (updates: Partial<GreenscreenConfig>) => {
+    const newGreenscreen: GreenscreenConfig = {
+      enabled: greenscreenEnabled,
+      sensitivity: greenscreenSensitivity,
+      threshold: {
+        red: redThreshold,
+        green: greenMin,
+        blue: blueThreshold,
+      },
+      smoothing,
+      spill,
+      ...updates,
+    };
+
+    changeOverlay(localOverlay.id, (overlay) => ({
+      ...overlay,
+      greenscreen: newGreenscreen,
+    } as ClipOverlay));
+  };
+
+  const handleGreenscreenToggle = (checked: boolean) => {
+    setGreenscreenEnabled(checked);
+    updateGreenscreen({ enabled: checked });
+  };
+
+  const handleSensitivityChange = (value: number[]) => {
+    setGreenscreenSensitivity(value[0]);
+    updateGreenscreen({ sensitivity: value[0] });
+  };
+
+  const handleRedThresholdChange = (value: number[]) => {
+    setRedThreshold(value[0]);
+    updateGreenscreen({
+      threshold: { red: value[0], green: greenMin, blue: blueThreshold },
+    });
+  };
+
+  const handleGreenMinChange = (value: number[]) => {
+    setGreenMin(value[0]);
+    updateGreenscreen({
+      threshold: { red: redThreshold, green: value[0], blue: blueThreshold },
+    });
+  };
+
+  const handleBlueThresholdChange = (value: number[]) => {
+    setBlueThreshold(value[0]);
+    updateGreenscreen({
+      threshold: { red: redThreshold, green: greenMin, blue: value[0] },
+    });
+  };
+
+  const handleSmoothingChange = (value: number[]) => {
+    setSmoothing(value[0]);
+    updateGreenscreen({ smoothing: value[0] });
+  };
+
+  const handleSpillChange = (value: number[]) => {
+    setSpill(value[0]);
+    updateGreenscreen({ spill: value[0] });
+  };
 
   const handleGenerateCaptions = async () => {
     if (!localOverlay.src) {
@@ -153,6 +227,169 @@ export const VideoAIPanel: React.FC<VideoAIPanelProps> = ({
 
   return (
     <div className="space-y-4">
+      {/* Greenscreen Removal Section */}
+      <div className="rounded-lg border bg-card transition-all duration-200 hover:bg-accent/50 hover:border-primary/30">
+        <div className="p-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-sm font-extralight text-foreground flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  Green Screen Removal
+                </h4>
+                <p className="text-xs text-muted-foreground leading-relaxed font-extralight">
+                  Remove green screen background from your video
+                </p>
+              </div>
+              <Switch
+                checked={greenscreenEnabled}
+                onCheckedChange={handleGreenscreenToggle}
+              />
+            </div>
+
+            {greenscreenEnabled && (
+              <div className="space-y-3 pt-2 border-t">
+                {/* Sensitivity Control */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extralight">
+                      Sensitivity
+                    </label>
+                    <span className="text-xs min-w-[40px] text-right">
+                      {greenscreenSensitivity}
+                    </span>
+                  </div>
+                  <Slider
+                    value={[greenscreenSensitivity]}
+                    onValueChange={handleSensitivityChange}
+                    min={0}
+                    max={255}
+                    step={5}
+                    className="w-full"
+                  />
+                  <p className="text-xs text-muted-foreground font-extralight">
+                    Higher values remove more green
+                  </p>
+                </div>
+
+                {/* Advanced Controls Collapsible */}
+                <details className="space-y-2">
+                  <summary className="text-xs font-extralight cursor-pointer hover:text-foreground">
+                    Advanced Settings
+                  </summary>
+                  
+                  <div className="space-y-3 pt-2">
+                    {/* Red Threshold */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-extralight">
+                          Red Threshold
+                        </label>
+                        <span className="text-xs min-w-[40px] text-right">
+                          {redThreshold}
+                        </span>
+                      </div>
+                      <Slider
+                        value={[redThreshold]}
+                        onValueChange={handleRedThresholdChange}
+                        min={0}
+                        max={255}
+                        step={5}
+                        className="w-full"
+                      />
+                    </div>
+
+                    {/* Green Minimum */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-extralight">
+                          Green Minimum
+                        </label>
+                        <span className="text-xs min-w-[40px] text-right">
+                          {greenMin}
+                        </span>
+                      </div>
+                      <Slider
+                        value={[greenMin]}
+                        onValueChange={handleGreenMinChange}
+                        min={0}
+                        max={255}
+                        step={5}
+                        className="w-full"
+                      />
+                    </div>
+
+                    {/* Blue Threshold */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-extralight">
+                          Blue Threshold
+                        </label>
+                        <span className="text-xs min-w-[40px] text-right">
+                          {blueThreshold}
+                        </span>
+                      </div>
+                      <Slider
+                        value={[blueThreshold]}
+                        onValueChange={handleBlueThresholdChange}
+                        min={0}
+                        max={255}
+                        step={5}
+                        className="w-full"
+                      />
+                    </div>
+
+                    {/* Smoothing */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-extralight">
+                          Edge Smoothing
+                        </label>
+                        <span className="text-xs min-w-[40px] text-right">
+                          {smoothing}
+                        </span>
+                      </div>
+                      <Slider
+                        value={[smoothing]}
+                        onValueChange={handleSmoothingChange}
+                        min={0}
+                        max={10}
+                        step={1}
+                        className="w-full"
+                      />
+                    </div>
+
+                    {/* Spill Removal */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-extralight">
+                          Spill Removal
+                        </label>
+                        <span className="text-xs min-w-[40px] text-right">
+                          {spill.toFixed(2)}
+                        </span>
+                      </div>
+                      <Slider
+                        value={[spill * 100]}
+                        onValueChange={(value) => handleSpillChange([value[0] / 100])}
+                        min={0}
+                        max={100}
+                        step={5}
+                        className="w-full"
+                      />
+                      <p className="text-xs text-muted-foreground font-extralight">
+                        Remove green tint from edges
+                      </p>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Auto Captions Section */}
       <div className="space-y-3">
         <div className="rounded-lg border bg-card transition-all duration-200 hover:bg-accent/50 hover:border-primary/30">
           <div className="p-4">

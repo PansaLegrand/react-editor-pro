@@ -69,7 +69,7 @@ export const LayerContent: React.FC<LayerContentProps> = ({
     case OverlayType.VIDEO:
       return (
         <div style={{ ...commonStyle }}>
-          <VideoLayerContent overlay={overlay} {...(baseUrl && { baseUrl })} />
+          <VideoLayerContent key={`video-${overlay.id}`} overlay={overlay} {...(baseUrl && { baseUrl })} />
         </div>
       );
 
