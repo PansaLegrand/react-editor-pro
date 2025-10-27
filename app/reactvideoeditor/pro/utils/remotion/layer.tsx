@@ -23,7 +23,7 @@ export const Layer: React.FC<{
     overlayId: number,
     updater: (overlay: Overlay) => Overlay
   ) => void;
-}> = ({ overlay, selectedOverlayId, baseUrl, fontInfos, changeOverlay }) => {
+}> = ({ overlay,  baseUrl, fontInfos, changeOverlay }) => {
   /**
    * Memoized style calculations for the layer
    * Handles positioning, dimensions, rotation, and z-index based on:
