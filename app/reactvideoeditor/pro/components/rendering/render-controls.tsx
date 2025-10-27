@@ -191,6 +191,7 @@ const RenderControls: React.FC<RenderControlsProps> = ({
         variant="outline"
         className="font-light"
         // disabled={state.status === "rendering" || state.status === "invoking"}
+        disabled
       >
         {state.status === "rendering" ? (
           <>
