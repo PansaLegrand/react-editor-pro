@@ -50,6 +50,9 @@ const RenderControls: React.FC<RenderControlsProps> = ({
   // Get render type from editor context
   const { renderType } = useEditorContext();
   
+  // Check if rendering is enabled via environment variable
+  const isRenderingEnabled = process.env.NEXT_PUBLIC_RENDERING_ENABLED !== "true";
+  
   // Store multiple renders
   const [renders, setRenders] = React.useState<RenderItem[]>([]);
   // Track if there are new renders
@@ -190,8 +193,12 @@ const RenderControls: React.FC<RenderControlsProps> = ({
         size="sm"
         variant="outline"
         className="font-light"
-        // disabled={state.status === "rendering" || state.status === "invoking"}
-        disabled
+        disabled={
+          !isRenderingEnabled ||
+          state.status === "rendering" ||
+          state.status === "invoking"
+        }
+        title={!isRenderingEnabled ? "Rendering is disabled" : undefined}
       >
         {state.status === "rendering" ? (
           <>
