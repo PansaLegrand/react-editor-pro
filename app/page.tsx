@@ -6,8 +6,9 @@ import { HttpRenderer } from './reactvideoeditor/pro/utils/http-renderer';
 import { ReactVideoEditor } from './reactvideoeditor/pro/components/react-video-editor';
 import { createPexelsVideoAdaptor } from './reactvideoeditor/pro/adaptors/pexels-video-adaptor';
 import { createPexelsImageAdaptor } from './reactvideoeditor/pro/adaptors/pexels-image-adaptor';
-import { DEFAULT_OVERLAYS } from './constants';
+import { DEFAULT_OVERLAYS, SHOW_MOBILE_WARNING } from './constants';
 import { CustomTheme } from './reactvideoeditor/pro/hooks/use-extended-theme-switcher';
+import { MobileWarningModal } from './reactvideoeditor/pro/components/shared/mobile-warning-modal';
 
 export default function SimplePage() {
   /**
@@ -50,6 +51,7 @@ export default function SimplePage() {
 
     return (
     <div className="w-full h-full fixed inset-0">
+      <MobileWarningModal show={SHOW_MOBILE_WARNING} />
       <ReactVideoEditor
         projectId={PROJECT_ID}
         defaultOverlays={DEFAULT_OVERLAYS as any}

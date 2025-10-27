@@ -18,6 +18,7 @@ export const VIDEO_HEIGHT = 720;
 export const ROW_HEIGHT = 44; // Slightly increased from 48
 export const SHOW_LOADING_PROJECT_ALERT = true; // Controls visibility of asset loading indicator
 export const DISABLE_MOBILE_LAYOUT = false;
+export const SHOW_MOBILE_WARNING = true; // Show warning modal on mobile devices
 
 /**
  * This constant disables video keyframe extraction in the browser. Enable this if you're working with
