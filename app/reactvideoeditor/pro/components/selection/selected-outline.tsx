@@ -128,8 +128,9 @@ export const SelectionOutline: React.FC<{
     // e.g. row 4 = z-index 960, row 0 = z-index 1000
     const baseZIndex = 1000 - (overlay.row || 0) * 10;
 
-    // Selected items get an additional boost
-    const selectionBoost = isSelected ? 1000 : 0;
+    // Selected items get a small boost to appear above their layer
+    // but not enough to override higher layers (max +5 to stay within row spacing of 10)
+    const selectionBoost = isSelected ? 5 : 0;
     const zIndex = baseZIndex + selectionBoost;
 
     return {
