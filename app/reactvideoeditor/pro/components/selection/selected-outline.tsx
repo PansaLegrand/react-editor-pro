@@ -1,10 +1,7 @@
 import React, { useCallback, useMemo } from "react";
 import { useCurrentScale } from "remotion";
-import { ResizeHandle } from "./resize-handle";
 import { Overlay, OverlayType, ClipOverlay, ImageOverlay } from "../../types";
-import { RotateHandle } from "./rotate-handle";
 import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
-import { CropOverlay } from "./crop-overlay";
 import { getEffectiveCropDimensions } from "../../utils/crop-utils";
 import { useOverlaySelection } from "../../hooks/use-overlay-section";
 
@@ -241,56 +238,7 @@ export const SelectionOutline: React.FC<{
         onDoubleClick={handleDoubleClick}
         style={style}
       >
-        {isSelected ? (
-          <>
-            <ResizeHandle
-              overlay={overlay}
-              setOverlay={changeOverlay}
-              type="top-left"
-              alignmentGuides={alignmentGuides}
-              allOverlays={allOverlays}
-            />
-            <ResizeHandle
-              overlay={overlay}
-              setOverlay={changeOverlay}
-              type="top-right"
-              alignmentGuides={alignmentGuides}
-              allOverlays={allOverlays}
-            />
-            <ResizeHandle
-              overlay={overlay}
-              setOverlay={changeOverlay}
-              type="bottom-left"
-              alignmentGuides={alignmentGuides}
-              allOverlays={allOverlays}
-            />
-            <ResizeHandle
-              overlay={overlay}
-              setOverlay={changeOverlay}
-              type="bottom-right"
-              alignmentGuides={alignmentGuides}
-              allOverlays={allOverlays}
-            />
-            <RotateHandle
-              overlay={overlay}
-              setOverlay={changeOverlay}
-              scale={scale}
-            />
-            {/* Crop overlay for video and image overlays when crop is enabled */}
-            {(overlay.type === OverlayType.VIDEO && (overlay as ClipOverlay).styles.cropEnabled) && (
-              <CropOverlay
-                overlay={overlay as ClipOverlay}
-                onCropChange={handleCropChange}
-              />
-            )}
-            {(overlay.type === OverlayType.IMAGE && (overlay as ImageOverlay).styles.cropEnabled) && (
-              <CropOverlay
-                overlay={overlay as ImageOverlay}
-                onCropChange={handleCropChange}
-              />
-            )}
-          </>
-        ) : null}
+        {/* Handles are now rendered separately in SelectionHandles component */}
       </div>
     </>
   );

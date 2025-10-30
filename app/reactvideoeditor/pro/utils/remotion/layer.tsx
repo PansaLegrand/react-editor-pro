@@ -9,14 +9,12 @@ import { LayerContent } from "./layer-content";
  * Props for the Layer component
  * @interface LayerProps
  * @property {Overlay} overlay - The overlay object containing position, dimensions, and content information
- * @property {number | null} selectedOverlayId - ID of the currently selected overlay, used for interaction states
  * @property {string | undefined} baseUrl - The base URL for the video
  * @property {Function} changeOverlay - Function to update overlay properties
  * @property {Record<string, FontInfo>} fontInfos - Font infos for rendering (populated during SSR/Lambda rendering)
  */
 export const Layer: React.FC<{
   overlay: Overlay;
-  selectedOverlayId: number | null;
   baseUrl?: string;
   fontInfos?: Record<string, FontInfo>;
   changeOverlay?: (

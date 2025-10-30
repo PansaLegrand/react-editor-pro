@@ -3,13 +3,13 @@ import { act, renderHook } from "@testing-library/react";
 import {
   EditorProvider,
   useEditorContext,
-} from "@/app/reactvideoeditor/pro/contexts/editor-context";
+} from "../../app/reactvideoeditor/pro/contexts/editor-context";
 import {
   AspectRatio,
   CaptionStyles,
   OverlayType,
   TextOverlay,
-} from "@/app/reactvideoeditor/pro/types";
+} from "../../app/reactvideoeditor/pro/types";
 
 describe("EditorContext", () => {
   // Mock values for the context provider

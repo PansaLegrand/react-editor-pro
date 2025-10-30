@@ -1,6 +1,7 @@
 import React from "react";
 import { Sequence } from "remotion";
 import { SelectionOutline } from "./selected-outline";
+import { SelectionHandles } from "./selection-handles";
 import { Overlay } from "../../types";
 import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
 
@@ -43,23 +44,50 @@ export const SortedOutlines: React.FC<{
     [overlays]
   );
 
-  return overlaysToDisplay.map((overlay) => {
-    return (
-      <Sequence
-        key={overlay.id}
-        from={overlay.from}
-        durationInFrames={overlay.durationInFrames}
-        layout="none"
-      >
-        <SelectionOutline
-          changeOverlay={changeOverlay}
-          overlay={overlay}
-          selectedOverlayId={selectedOverlayId}
-          isDragging={isDragging}
-          alignmentGuides={alignmentGuides}
-          allOverlays={overlays}
-        />
-      </Sequence>
-    );
-  });
+  const selectedOverlay = React.useMemo(
+    () => overlays.find((o) => o.id === selectedOverlayId),
+    [overlays, selectedOverlayId]
+  );
+
+  return (
+    <>
+      {/* Render all outlines in stacking order */}
+      {overlaysToDisplay.map((overlay) => {
+        return (
+          <Sequence
+            key={overlay.id}
+            from={overlay.from}
+            durationInFrames={overlay.durationInFrames}
+            layout="none"
+          >
+            <SelectionOutline
+              changeOverlay={changeOverlay}
+              overlay={overlay}
+              selectedOverlayId={selectedOverlayId}
+              isDragging={isDragging}
+              alignmentGuides={alignmentGuides}
+              allOverlays={overlays}
+            />
+          </Sequence>
+        );
+      })}
+      
+      {/* Render handles for selected overlay separately at top z-index */}
+      {selectedOverlay && (
+        <Sequence
+          key={`handles-${selectedOverlay.id}`}
+          from={selectedOverlay.from}
+          durationInFrames={selectedOverlay.durationInFrames}
+          layout="none"
+        >
+          <SelectionHandles
+            overlay={selectedOverlay}
+            changeOverlay={changeOverlay}
+            alignmentGuides={alignmentGuides}
+            allOverlays={overlays}
+          />
+        </Sequence>
+      )}
+    </>
+  );
 };
