@@ -1,8 +1,8 @@
-import React, { useMemo, useCallback } from "react";
+import React, { useMemo } from "react";
 import { Sequence } from "remotion";
 import type { FontInfo } from "@remotion/google-fonts";
 
-import { Overlay, OverlayType, ClipOverlay, ImageOverlay } from "../../types";
+import { Overlay } from "../../types";
 import { LayerContent } from "./layer-content";
 
 /**
@@ -10,18 +10,13 @@ import { LayerContent } from "./layer-content";
  * @interface LayerProps
  * @property {Overlay} overlay - The overlay object containing position, dimensions, and content information
  * @property {string | undefined} baseUrl - The base URL for the video
- * @property {Function} changeOverlay - Function to update overlay properties
  * @property {Record<string, FontInfo>} fontInfos - Font infos for rendering (populated during SSR/Lambda rendering)
  */
 export const Layer: React.FC<{
   overlay: Overlay;
   baseUrl?: string;
   fontInfos?: Record<string, FontInfo>;
-  changeOverlay?: (
-    overlayId: number,
-    updater: (overlay: Overlay) => Overlay
-  ) => void;
-}> = ({ overlay,  baseUrl, fontInfos, changeOverlay }) => {
+}> = ({ overlay,  baseUrl, fontInfos }) => {
   /**
    * Memoized style calculations for the layer
    * Handles positioning, dimensions, rotation, and z-index based on:
@@ -61,45 +56,6 @@ export const Layer: React.FC<{
   ]);
 
   /**
-   * Handle double-click to enable cropping for VIDEO and IMAGE overlays
-   */
-  const handleDoubleClick = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      
-      if (!changeOverlay) {
-        return;
-      }
-      
-      // Only enable crop for VIDEO and IMAGE types
-      if (overlay.type === OverlayType.VIDEO || overlay.type === OverlayType.IMAGE) {
-        const currentOverlay = overlay as ClipOverlay | ImageOverlay;
-        
-        // If crop is not already enabled, enable it with default values
-        if (!currentOverlay.styles?.cropEnabled) {
-          changeOverlay(overlay.id, (o) => {
-            const updatedOverlay = o as ClipOverlay | ImageOverlay;
-            return {
-              ...updatedOverlay,
-              styles: {
-                ...updatedOverlay.styles,
-                cropEnabled: true,
-                cropX: updatedOverlay.styles?.cropX ?? 0,
-                cropY: updatedOverlay.styles?.cropY ?? 0,
-                cropWidth: updatedOverlay.styles?.cropWidth ?? 100,
-                cropHeight: updatedOverlay.styles?.cropHeight ?? 100,
-              },
-            };
-          });
-        } else {
-        }
-      } else {
-      }
-    },
-    [overlay, changeOverlay]
-  );
-
-  /**
    * Special handling for sound overlays
    * Sound overlays don't need positioning or visual representation,
    * they just need to be sequenced correctly
@@ -128,10 +84,7 @@ export const Layer: React.FC<{
       durationInFrames={overlay.durationInFrames}
       layout="none"
     >
-      <div 
-        style={style} 
-        onDoubleClick={handleDoubleClick}
-      >
+      <div style={style}>
         <LayerContent overlay={overlay} {...(baseUrl && { baseUrl })} {...(fontInfos && { fontInfos })} />
       </div>
     </Sequence>
