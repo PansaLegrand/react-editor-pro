@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React from "react";
 import { useCurrentScale } from "remotion";
 import { ResizeHandle } from "./resize-handle";
 import { Overlay, OverlayType, ClipOverlay, ImageOverlay } from "../../types";

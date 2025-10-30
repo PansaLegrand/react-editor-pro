@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { 
           error: 'Invalid request data',
-          details: error.errors 
+          details: error.message 
         },
         { status: 400 }
       );
