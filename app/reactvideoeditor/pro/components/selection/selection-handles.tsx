@@ -6,6 +6,7 @@ import { RotateHandle } from "./rotate-handle";
 import { CropOverlay } from "./crop-overlay";
 import { getEffectiveCropDimensions } from "../../utils/crop-utils";
 import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
+import { useCropHandling } from "../../hooks/use-crop-handling";
 
 /**
  * SelectionHandles renders interactive handles (resize, rotate, crop) for the selected overlay.
@@ -30,42 +31,8 @@ export const SelectionHandles: React.FC<{
 }> = ({ overlay, changeOverlay, alignmentGuides, allOverlays }) => {
   const scale = useCurrentScale();
 
-  // Handler for crop changes - for both video and image overlays
-  const handleCropChange = useCallback(
-    (updates: {
-      cropEnabled?: boolean;
-      cropX?: number;
-      cropY?: number;
-      cropWidth?: number;
-      cropHeight?: number;
-      clipPath?: string;
-    }) => {
-      if (overlay.type === OverlayType.VIDEO) {
-        changeOverlay(overlay.id, (o) => {
-          const videoOverlay = o as ClipOverlay;
-          return {
-            ...videoOverlay,
-            styles: {
-              ...videoOverlay.styles,
-              ...updates,
-            },
-          };
-        });
-      } else if (overlay.type === OverlayType.IMAGE) {
-        changeOverlay(overlay.id, (o) => {
-          const imageOverlay = o as ImageOverlay;
-          return {
-            ...imageOverlay,
-            styles: {
-              ...imageOverlay.styles,
-              ...updates,
-            },
-          };
-        });
-      }
-    },
-    [overlay, changeOverlay]
-  );
+  // Use shared crop handling hook
+  const handleCropChange = useCropHandling(overlay, changeOverlay);
 
   if (overlay.type === OverlayType.SOUND) {
     return null;

@@ -4,6 +4,7 @@ import { Overlay, OverlayType, ClipOverlay, ImageOverlay } from "../../types";
 import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
 import { getEffectiveCropDimensions } from "../../utils/crop-utils";
 import { useOverlaySelection } from "../../hooks/use-overlay-section";
+import { useCropHandling } from "../../hooks/use-crop-handling";
 
 /**
  * SelectionOutline is a component that renders a draggable, resizable outline around selected overlays.
@@ -50,42 +51,8 @@ export const SelectionOutline: React.FC<{
 
   const isSelected = overlay.id === selectedOverlayId;
 
-  // Handler for crop changes - for both video and image overlays
-  const handleCropChange = useCallback(
-    (updates: {
-      cropEnabled?: boolean;
-      cropX?: number;
-      cropY?: number;
-      cropWidth?: number;
-      cropHeight?: number;
-      clipPath?: string;
-    }) => {
-      if (overlay.type === OverlayType.VIDEO) {
-        changeOverlay(overlay.id, (o) => {
-          const videoOverlay = o as ClipOverlay;
-          return {
-            ...videoOverlay,
-            styles: {
-              ...videoOverlay.styles,
-              ...updates,
-            },
-          };
-        });
-      } else if (overlay.type === OverlayType.IMAGE) {
-        changeOverlay(overlay.id, (o) => {
-          const imageOverlay = o as ImageOverlay;
-          return {
-            ...imageOverlay,
-            styles: {
-              ...imageOverlay.styles,
-              ...updates,
-            },
-          };
-        });
-      }
-    },
-    [overlay, changeOverlay]
-  );
+  // Use shared crop handling hook
+  const handleCropChange = useCropHandling(overlay, changeOverlay);
 
   // Handle double-click to enable cropping
   const handleDoubleClick = useCallback(
