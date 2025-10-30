@@ -187,6 +187,8 @@ export const TextLayerContent: React.FC<TextLayerContentProps> = ({
     overflow: "hidden",
     boxSizing: "border-box",
     position: "relative",
+    userSelect: "none", // Prevent text selection during overlay interactions
+    WebkitUserSelect: "none", // Safari support
     ...(isExitPhase ? exitAnimation : enterAnimation),
   };
 
@@ -208,6 +210,8 @@ export const TextLayerContent: React.FC<TextLayerContentProps> = ({
     overflow: "hidden",
     textOverflow: "ellipsis",
     boxSizing: "border-box",
+    userSelect: "none", // Prevent text selection during overlay interactions
+    WebkitUserSelect: "none", // Safari support
     ...(isExitPhase ? exitAnimation : enterAnimation),
   };
 
