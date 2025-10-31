@@ -109,8 +109,6 @@ export const Main: React.FC<MainProps> = ({
             <Layer
               key={overlay.id}
               overlay={overlay}
-              selectedOverlayId={selectedOverlayId}
-              changeOverlay={changeOverlay}
               {...(baseUrl && { baseUrl })}
               {...(fontInfos && { fontInfos })}
             />

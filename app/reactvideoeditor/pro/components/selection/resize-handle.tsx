@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import { useCurrentScale } from "remotion";
 import { Overlay, OverlayType } from "../../types";
-import { useEditorContext } from "../../contexts/editor-context";
 import { useAlignmentGuides } from "../../hooks/use-alignment-guides";
 import { getEffectiveCropDimensions } from "../../utils/crop-utils";
 
@@ -36,12 +35,11 @@ export const ResizeHandle: React.FC<{
   allOverlays: Overlay[];
 }> = ({ type, setOverlay, overlay, alignmentGuides, allOverlays }) => {
   const scale = useCurrentScale();
-  const { maxRows } = useEditorContext();
   const size = Math.round(HANDLE_SIZE / scale);
   const borderSize = 1 / scale;
 
   const sizeStyle: React.CSSProperties = useMemo(() => {
-    const zIndex = (maxRows - (overlay.row || 0)) * 10 + 20000;
+    const zIndex = 999999;  
     return {
       position: "absolute",
       height: Number.isFinite(size) ? size : HANDLE_SIZE,
@@ -51,7 +49,7 @@ export const ResizeHandle: React.FC<{
       zIndex,
       pointerEvents: "all",
     };
-  }, [borderSize, size, overlay.row, maxRows]);
+  }, [borderSize, size]);
 
   const margin = -size / 2 - borderSize;
 

@@ -1,9 +1,9 @@
 import React from "react";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { renderHook } from "@testing-library/react";
 import {
   MediaAdaptorProvider,
   useMediaAdaptors,
-} from "@/app/reactvideoeditor/pro/contexts/media-adaptor-context";
+} from "../../app/reactvideoeditor/pro/contexts/media-adaptor-context";
 import {
   VideoOverlayAdaptor,
   ImageOverlayAdaptor,
@@ -12,33 +12,31 @@ import {
   StickerOverlayAdaptor,
   TemplateOverlayAdaptor,
   AnimationOverlayAdaptor,
-  MergedSearchResult,
-} from "@/app/reactvideoeditor/pro/types/overlay-adaptors";
+} from "../../app/reactvideoeditor/pro/types/overlay-adaptors";
 import {
   MediaSearchParams,
   StandardVideo,
   StandardImage,
   StandardAudio,
-} from "@/app/reactvideoeditor/pro/types/media-adaptors";
-import { TextOverlayTemplate } from "@/app/reactvideoeditor/pro/templates/text-overlay-templates";
-import { StickerTemplateConfig, StickerCategory } from "@/app/reactvideoeditor/pro/types/sticker-templates";
-import { TemplateOverlay } from "@/app/reactvideoeditor/pro/types";
-import { AnimationTemplate } from "@/app/reactvideoeditor/pro/adaptors/default-animation-adaptors";
+} from "../../app/reactvideoeditor/pro/types/media-adaptors";
+import { TextOverlayTemplate } from "../../app/reactvideoeditor/pro/templates/text-overlay-templates";
+import { TemplateOverlay } from "../../app/reactvideoeditor/pro/types";
+import { AnimationTemplate } from "../../app/reactvideoeditor/pro/adaptors/default-animation-adaptors";
 
 // Mock the default adaptors
-jest.mock("@/app/reactvideoeditor/pro/adaptors/default-audio-adaptors", () => ({
+jest.mock("../../app/reactvideoeditor/pro/adaptors/default-audio-adaptors", () => ({
   getDefaultAudioAdaptors: jest.fn(),
 }));
 
-jest.mock("@/app/reactvideoeditor/pro/adaptors/default-text-adaptors", () => ({
+jest.mock("../../app/reactvideoeditor/pro/adaptors/default-text-adaptors", () => ({
   getDefaultTextAdaptors: jest.fn(),
 }));
 
-jest.mock("@/app/reactvideoeditor/pro/adaptors/default-templates-adaptor", () => ({
+jest.mock("../../app/reactvideoeditor/pro/adaptors/default-templates-adaptor", () => ({
   getDefaultTemplateAdaptors: jest.fn(),
 }));
 
-jest.mock("@/app/reactvideoeditor/pro/adaptors/default-animation-adaptors", () => ({
+jest.mock("../../app/reactvideoeditor/pro/adaptors/default-animation-adaptors", () => ({
   getDefaultAnimationAdaptors: jest.fn(),
 }));
 
@@ -193,10 +191,10 @@ describe("MediaAdaptorContext", () => {
     jest.clearAllMocks();
     
     // Mock default adaptors to return empty arrays by default
-    const { getDefaultAudioAdaptors } = require("@/app/reactvideoeditor/pro/adaptors/default-audio-adaptors");
-    const { getDefaultTextAdaptors } = require("@/app/reactvideoeditor/pro/adaptors/default-text-adaptors");
-    const { getDefaultTemplateAdaptors } = require("@/app/reactvideoeditor/pro/adaptors/default-templates-adaptor");
-    const { getDefaultAnimationAdaptors } = require("@/app/reactvideoeditor/pro/adaptors/default-animation-adaptors");
+    const { getDefaultAudioAdaptors } = require("../../app/reactvideoeditor/pro/adaptors/default-audio-adaptors");
+    const { getDefaultTextAdaptors } = require("../../app/reactvideoeditor/pro/adaptors/default-text-adaptors");
+    const { getDefaultTemplateAdaptors } = require("../../app/reactvideoeditor/pro/adaptors/default-templates-adaptor");
+    const { getDefaultAnimationAdaptors } = require("../../app/reactvideoeditor/pro/adaptors/default-animation-adaptors");
 
     (getDefaultAudioAdaptors as jest.Mock).mockReturnValue([]);
     (getDefaultTextAdaptors as jest.Mock).mockReturnValue([]);
@@ -671,10 +669,10 @@ describe("MediaAdaptorContext", () => {
       const mockDefaultTemplate = [mockTemplateAdaptor];
       const mockDefaultAnimation = [mockAnimationAdaptor];
 
-      const { getDefaultAudioAdaptors } = require("@/app/reactvideoeditor/pro/adaptors/default-audio-adaptors");
-      const { getDefaultTextAdaptors } = require("@/app/reactvideoeditor/pro/adaptors/default-text-adaptors");
-      const { getDefaultTemplateAdaptors } = require("@/app/reactvideoeditor/pro/adaptors/default-templates-adaptor");
-      const { getDefaultAnimationAdaptors } = require("@/app/reactvideoeditor/pro/adaptors/default-animation-adaptors");
+      const { getDefaultAudioAdaptors } = require("../../app/reactvideoeditor/pro/adaptors/default-audio-adaptors");
+      const { getDefaultTextAdaptors } = require("../../app/reactvideoeditor/pro/adaptors/default-text-adaptors");
+      const { getDefaultTemplateAdaptors } = require("../../app/reactvideoeditor/pro/adaptors/default-templates-adaptor");
+      const { getDefaultAnimationAdaptors } = require("../../app/reactvideoeditor/pro/adaptors/default-animation-adaptors");
 
       (getDefaultAudioAdaptors as jest.Mock).mockReturnValue(mockDefaultAudio);
       (getDefaultTextAdaptors as jest.Mock).mockReturnValue(mockDefaultText);
