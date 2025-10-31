@@ -86,11 +86,11 @@ export const RotateHandle: React.FC<{
         transform: "translateX(-50%)",
         display: "flex",
         alignItems: "center",
-
         justifyContent: "center",
+        pointerEvents: "auto", // Enable pointer events for the rotate handle
       }}
     >
-      <RotateCw size={102} strokeWidth={2} color="var(--primary-500)" />
+      <RotateCw size={20} strokeWidth={2} color="var(--primary-500)" />
     </div>
   );
 };
