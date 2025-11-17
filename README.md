@@ -31,6 +31,7 @@ These instructions will get you a copy of the project up and running on your loc
    npm install
    ```
 
+<<<<<<< HEAD
 4. Create a `.env.local` file in the root directory and add your API keys:
 
    ```
@@ -51,6 +52,21 @@ These instructions will get you a copy of the project up and running on your loc
 
    **Pexels API Key:**
    You can obtain a free API key by:
+=======
+4. Create a `.env.local` file in the root directory and add your configuration:
+
+   ```
+   NEXT_PUBLIC_PEXELS_API_KEY=your_pexels_api_key_here
+   NEXT_PUBLIC_DISABLE_RENDER=false
+   ```
+
+   **Environment Variables:**
+   - `NEXT_PUBLIC_PEXELS_API_KEY`: Your Pexels API key for accessing stock videos and images
+   - `NEXT_PUBLIC_DISABLE_RENDER`: Set to `"true"` to disable video rendering functionality (optional, defaults to false)
+
+   You can obtain a free Pexels API key by:
+
+>>>>>>> main
    1. Going to https://www.pexels.com/api/
    2. Signing up for a Pexels account
    3. Copying your API key from the dashboard

@@ -3,8 +3,11 @@ name: Claude Code Review
 on:
   pull_request:
     types: [opened, synchronize]
+<<<<<<< HEAD
     paths-ignore:
       - ".github/workflows/claude-code-review.yml"
+=======
+>>>>>>> main
     # Optional: Only run on specific file changes
     # paths:
     #   - "src/**/*.ts"
@@ -22,7 +25,7 @@ jobs:
     
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       pull-requests: write
       issues: write
       id-token: write
@@ -99,5 +102,4 @@ jobs:
           # if: |
           #   !contains(github.event.pull_request.title, '[skip-review]') &&
           #   !contains(github.event.pull_request.title, '[WIP]')
-
 

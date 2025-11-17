@@ -69,28 +69,13 @@ jobs:
           # assignee_trigger: "claude-bot"
           
           # Optional: Allow Claude to run specific commands
-          # allowed_tools: "Bash(npm install),Bash(npm run build),Bash(npm run test:*),Bash(npm run lint:*)"
+          allowed_tools: "Bash(git checkout:*),Bash(git fetch:*),Bash(git branch:*),Bash(npm install),Bash(npm run build),Bash(npm run test:*),Bash(npm run lint:*)"
           
           # Optional: Add custom instructions for Claude to customize its behavior for your project
-          custom_instructions: |
-            You are working on a React Video Editor Pro project. Key technologies include:
-            - Remotion for video generation
-            - TypeScript and React
-            - Next.js framework
-            - Tailwind CSS and Shadcn UI
-            - Supabase for backend
-
-            BRANCH FUNCTIONALITY:
-            - By default, you'll be working on the WIP/version-8 branch
-            - Users can specify different branches using: "@claude branch:branch-name" or "@claude on:branch-name"
-            - If a user wants to switch branches, you can help them by responding with the proper syntax
-            - Always mention which branch you're working on when relevant
-
-            Follow coding standards:
-            - Use TypeScript for new files
-            - Follow clean code principles
-            - Focus on performance and user experience
-            - Ensure proper error handling
+          # custom_instructions: |
+          #   Follow our coding standards
+          #   Ensure all new code has tests
+          #   Use TypeScript for new files
           
           # Optional: Custom environment variables for Claude
           # claude_env: |
