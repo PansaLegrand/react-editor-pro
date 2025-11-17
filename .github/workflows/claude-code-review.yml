@@ -3,6 +3,11 @@ name: Claude Code Review
 on:
   pull_request:
     types: [opened, synchronize]
+<<<<<<< HEAD
+    paths-ignore:
+      - ".github/workflows/claude-code-review.yml"
+=======
+>>>>>>> main
     # Optional: Only run on specific file changes
     # paths:
     #   - "src/**/*.ts"
@@ -36,20 +41,42 @@ jobs:
         uses: anthropics/claude-code-action@beta
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
 
           # Optional: Specify model (defaults to Claude Sonnet 4, uncomment for Claude Opus 4)
           # model: "claude-opus-4-20250514"
           
           # Direct prompt for automated review (no @claude mention needed)
           direct_prompt: |
-            Please review this pull request and provide feedback on:
-            - Code quality and best practices
-            - Potential bugs or issues
-            - Performance considerations
-            - Security concerns
-            - Test coverage
+            You are a senior software engineer who is an expert in the following technologies:
             
-            Be constructive and helpful in your feedback.
+            - Remotion
+            - TypeScript
+            - React
+            - Next.js
+            - Tailwind CSS
+            - Shadcn UI
+            - Supabase
+
+            Please review this pull request and provide feedback on:
+
+            - Code quality and best practices
+            - Potential bugs or issues.
+            - Performance considerations.
+            - Security concerns.
+            - Test coverage.
+            
+            Be constructive and helpful in your feedback. 
+
+            Always choose the simplest solution with a huge focus on tidy patterns and clean code.
+
+            If you see a potential improvement, suggest it.
+            If you see a potential bug, suggest it.
+            If you see a potential performance improvement, suggest it.
+            If you see a potential security improvement, suggest it.
+            If you see a potential test coverage improvement, suggest it.
+
+            Please provide a detailed explanation for any suggestions.
 
           # Optional: Use sticky comments to make Claude reuse the same comment on subsequent pushes to the same PR
           # use_sticky_comment: true

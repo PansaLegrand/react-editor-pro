@@ -1,23 +1,75 @@
-import Navbar from "@/components/shared/navbar";
-import VersionChangeLog from "@/components/shared/version-change-log";
+"use client";
 
-export default function Home() {
-  return (
-    <div>
-      <Navbar />
-      <div className="bg-gradient-to-tr from-gray-900 via-gray-900 to-blue-900/30 relative overflow-hidden min-h-screen">
-        <div className="w-full h-full absolute flex flex-row justify-between left-0 lg:h-full lg:max-w-7xl lg:px-0 mx-auto px-0 right-0">
-          <div className="w-1/3 lg:w-full h-full border-white/5 border-x "></div>
-          <div className="hidden lg:block w-full h-full border-white/5 border-x"></div>
-          <div className="w-1/3 lg:w-full h-full border-white/5 border-x"></div>
-          <div className="hidden lg:block w-full h-full border-white/5 border-x"></div>
-          <div className="w-1/3 lg:w-full h-full border-white/5 border-x"></div>
-          <div className="hidden lg:block w-full h-full border-white/5 border-x"></div>
-        </div>
-        <div className="grid min-h-screen pl-8 pr-8 pb-20 gap-16 sm:p-12 font-[family-name:var(--font-geist-sans)]">
-          <VersionChangeLog />
-        </div>
-      </div>
+import React from 'react';
+
+import { HttpRenderer } from './reactvideoeditor/pro/utils/http-renderer';
+import { ReactVideoEditor } from './reactvideoeditor/pro/components/react-video-editor';
+import { createPexelsVideoAdaptor } from './reactvideoeditor/pro/adaptors/pexels-video-adaptor';
+import { createPexelsImageAdaptor } from './reactvideoeditor/pro/adaptors/pexels-image-adaptor';
+import { DEFAULT_OVERLAYS, SHOW_MOBILE_WARNING } from './constants';
+import { CustomTheme } from './reactvideoeditor/pro/hooks/use-extended-theme-switcher';
+import { MobileWarningModal } from './reactvideoeditor/pro/components/shared/mobile-warning-modal';
+
+export default function SimplePage() {
+  /**
+   * A project ID represents a unique editing session or workspace for a user.
+   * This must match the composition ID defined in the Remotion bundle.
+   */
+  const PROJECT_ID = "TestComponent";
+
+  // Handle theme changes
+  const handleThemeChange = (themeId: string) => {
+    console.log('Theme changed to:', themeId);
+    // You can add additional theme change logic here
+  };
+
+    // Define available themes - you can add more custom themes here
+    const availableThemes: CustomTheme[] = [
+      {
+        id: 'rve',
+        name: 'RVE',
+        className: 'rve',
+        color: '#3E8AF5'
+      },
+    ];
+  
+
+   // Default renderer uses NextJS API routes
+   const ssrRenderer = React.useMemo(() => 
+    new HttpRenderer('/api/latest/ssr', {
+      type: 'ssr',
+      entryPoint: '/api/latest/ssr'
+    }), []
+  );
+
+  // const lambdaRenderer = React.useMemo(() => 
+  //   new HttpRenderer('/api/latest/lambda', {
+  //     type: 'lambda',
+  //     entryPoint: '/api/latest/lambda'
+  //   }), []
+  // );
+
+    return (
+    <div className="w-full h-full fixed inset-0">
+      <MobileWarningModal show={SHOW_MOBILE_WARNING} />
+      <ReactVideoEditor
+        projectId={PROJECT_ID}
+        defaultOverlays={DEFAULT_OVERLAYS as any}
+        fps={30}
+        renderer={ssrRenderer}
+        disabledPanels={[]}
+        availableThemes={availableThemes}
+        defaultTheme="dark"
+        adaptors={{
+          video: [createPexelsVideoAdaptor('CEOcPegZJRoNztih7auwNoFZmIFTmlYoZTI0NgTRCUxkFhXORBhERORM')],
+          images: [createPexelsImageAdaptor('CEOcPegZJRoNztih7auwNoFZmIFTmlYoZTI0NgTRCUxkFhXORBhERORM')],
+        }}
+        onThemeChange={handleThemeChange}
+        showDefaultThemes={true}
+        sidebarWidth="clamp(350px, 25vw, 500px)"        
+        sidebarIconWidth="57.6px"
+        showIconTitles={false}
+      />
     </div>
   );
-}
+} 

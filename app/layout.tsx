@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
-import { ThemeProvider } from "next-themes";
+
+import { Toaster } from "./reactvideoeditor/pro/components/ui/toaster";
+import { PostHogProvider } from "./reactvideoeditor/pro/components/providers/posthog-provider";
 
 export const metadata: Metadata = {
   title: "React Video Editor | Pro",
@@ -14,20 +15,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head />
-      <body>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <main className="bg-gray-900">
-            {children}
-            <Toaster />
-          </main>
-        </ThemeProvider>
+      <body suppressHydrationWarning>
+        <PostHogProvider>
+            <main>
+              {children}
+              <Toaster />
+            </main>
+        </PostHogProvider>
       </body>
     </html>
   );

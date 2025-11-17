@@ -31,6 +31,28 @@ These instructions will get you a copy of the project up and running on your loc
    npm install
    ```
 
+<<<<<<< HEAD
+4. Create a `.env.local` file in the root directory and add your API keys:
+
+   ```
+   NEXT_PUBLIC_PEXELS_API_KEY=your_pexels_api_key_here
+   
+   # PostHog Analytics (Optional)
+   NEXT_PUBLIC_POSTHOG_ENABLED=false
+   NEXT_PUBLIC_POSTHOG_KEY=your_posthog_project_key_here
+   NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
+   
+   # Sentry Error Monitoring (Optional)
+   NEXT_PUBLIC_SENTRY_ENABLED=false
+   SENTRY_DSN=your_sentry_dsn_here
+   NEXT_PUBLIC_SENTRY_DSN=your_sentry_dsn_here
+   SENTRY_ORG=your_sentry_org_slug
+   SENTRY_PROJECT=your_sentry_project_slug
+   ```
+
+   **Pexels API Key:**
+   You can obtain a free API key by:
+=======
 4. Create a `.env.local` file in the root directory and add your configuration:
 
    ```
@@ -44,9 +66,24 @@ These instructions will get you a copy of the project up and running on your loc
 
    You can obtain a free Pexels API key by:
 
+>>>>>>> main
    1. Going to https://www.pexels.com/api/
    2. Signing up for a Pexels account
    3. Copying your API key from the dashboard
+
+   **PostHog Analytics (Optional):**
+   PostHog is disabled by default. To enable analytics:
+   1. Set `NEXT_PUBLIC_POSTHOG_ENABLED=true`
+   2. Get your project key from https://posthog.com/
+   3. Add your project key to `NEXT_PUBLIC_POSTHOG_KEY`
+   4. Optionally customize the host with `NEXT_PUBLIC_POSTHOG_HOST`
+
+   **Sentry Error Monitoring (Optional):**
+   Sentry is disabled by default. To enable error monitoring:
+   1. Set `NEXT_PUBLIC_SENTRY_ENABLED=true`
+   2. Create a Sentry account at https://sentry.io/
+   3. Create a new project and copy your DSN, org slug, and project slug
+   4. Add these values to the 5 Sentry environment variables above
 
 5. Start the development server:
 

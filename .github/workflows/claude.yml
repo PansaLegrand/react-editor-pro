@@ -19,15 +19,33 @@ jobs:
       (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
       issues: write
       id-token: write
       actions: read # Required for Claude to read CI results on PRs
     steps:
+      - name: Extract branch from comment
+        id: extract-branch
+        run: |
+          # Extract branch from comment text like "@claude branch:WIP/version-8" or "@claude on:feature-branch"
+          COMMENT_BODY="${{ github.event.comment.body || github.event.issue.body || github.event.review.body }}"
+          
+          # Look for patterns like "branch:name", "on:name", or "from:name"
+          BRANCH=$(echo "$COMMENT_BODY" | grep -oE "(branch:|on:|from:)[^\s]+" | head -1 | cut -d: -f2)
+          
+          # If no branch specified, default to WIP/version-8
+          if [ -z "$BRANCH" ]; then
+            BRANCH="WIP/version-8"
+          fi
+          
+          echo "branch=$BRANCH" >> $GITHUB_OUTPUT
+          echo "Using branch: $BRANCH"
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ steps.extract-branch.outputs.branch }}
           fetch-depth: 1
 
       - name: Run Claude Code
@@ -35,6 +53,7 @@ jobs:
         uses: anthropics/claude-code-action@beta
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
 
           # This is an optional setting that allows Claude to read CI results on PRs
           additional_permissions: |
@@ -61,4 +80,6 @@ jobs:
           # Optional: Custom environment variables for Claude
           # claude_env: |
           #   NODE_ENV: test
+
+
 

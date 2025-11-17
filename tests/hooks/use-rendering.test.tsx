@@ -1,186 +1,238 @@
 import { renderHook, act } from "@testing-library/react";
-import { useRendering } from "../../components/editor/version-7.0.0/hooks/use-rendering";
+import React from "react";
+import { useRendering } from "../../app/reactvideoeditor/pro/hooks/use-rendering";
+import { RendererProvider } from "../../app/reactvideoeditor/pro/contexts/renderer-context";
 import {
-  getProgress as ssrGetProgress,
-  renderVideo as ssrRenderVideo,
-} from "../../components/editor/version-7.0.0/ssr-helpers/api";
-import { renderVideo as lambdaRenderVideo } from "../../components/editor/version-7.0.0/lambda-helpers/api";
-
-// Mock the API modules
-jest.mock("../../components/editor/version-7.0.0/ssr-helpers/api");
-jest.mock("../../components/editor/version-7.0.0/lambda-helpers/api");
+  VideoRenderer,
+  RendererConfig,
+  ProgressResponse,
+} from "../../app/reactvideoeditor/pro/types/renderer";
+import { z } from "zod";
+import { CompositionProps } from "../../app/reactvideoeditor/pro/types";
 
 describe("useRendering", () => {
-  const mockId = "test-id";
-  const mockInputProps = {
+  let consoleLogSpy: jest.SpyInstance;
+  let consoleErrorSpy: jest.SpyInstance;
+
+  const sampleInputProps: z.infer<typeof CompositionProps> = {
+    overlays: [],
+    durationInFrames: 300,
     width: 1920,
     height: 1080,
     fps: 30,
-    durationInFrames: 300,
-    overlays: [],
     src: "test-video.mp4",
   };
 
   beforeEach(() => {
-    jest.resetAllMocks();
-    jest.useFakeTimers();
-    jest.clearAllTimers();
+    jest.clearAllMocks();
+    consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
+    consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    consoleLogSpy.mockRestore();
+    consoleErrorSpy.mockRestore();
   });
 
-  it("should initialize with init status", () => {
-    const { result } = renderHook(() => useRendering(mockId, mockInputProps));
-    expect(result.current.state).toEqual({ status: "init" });
-  });
+  const createWrapper = (config: RendererConfig) => {
+    return ({ children }: { children: React.ReactNode }) => (
+      <RendererProvider config={config}>{children}</RendererProvider>
+    );
+  };
 
-  it("should handle SSR rendering flow successfully", async () => {
-    const mockRenderId = "test-render-id";
+  it("should start with init status", () => {
+    const mockRenderer: VideoRenderer = {
+      renderVideo: jest.fn(),
+      getProgress: jest.fn(),
+    };
 
-    // Setup all mocks before starting the test
-    (ssrRenderVideo as jest.Mock).mockImplementation(() =>
-      Promise.resolve({ renderId: mockRenderId })
+    const wrapper = createWrapper({ renderer: mockRenderer });
+    const { result } = renderHook(
+      () => useRendering("test-composition", sampleInputProps),
+      { wrapper }
     );
 
-    const progressMock = jest
-      .fn()
-      .mockImplementationOnce(() =>
-        Promise.resolve({ type: "progress", progress: 0 })
-      )
-      .mockImplementationOnce(() =>
-        Promise.resolve({ type: "progress", progress: 50 })
-      )
-      .mockImplementationOnce(() =>
-        Promise.resolve({
-          type: "done",
-          url: "https://example.com/video.mp4",
-          size: 1024,
-        })
-      );
+    expect(result.current.state.status).toBe("init");
+  });
 
-    (ssrGetProgress as jest.Mock).mockImplementation(progressMock);
+  it("should return renderMedia, state, and undo functions", () => {
+    const mockRenderer: VideoRenderer = {
+      renderVideo: jest.fn(),
+      getProgress: jest.fn(),
+    };
 
-    const { result } = renderHook(() =>
-      useRendering(mockId, mockInputProps, "ssr")
+    const wrapper = createWrapper({ renderer: mockRenderer });
+    const { result } = renderHook(
+      () => useRendering("test-composition", sampleInputProps),
+      { wrapper }
+    );
+
+    expect(typeof result.current.renderMedia).toBe("function");
+    expect(typeof result.current.undo).toBe("function");
+    expect(result.current.state).toBeDefined();
+  });
+
+  it("should handle successful render to completion", async () => {
+    const mockRenderer: VideoRenderer = {
+      renderVideo: jest.fn().mockResolvedValue({
+        renderId: "test-123",
+      }),
+      getProgress: jest.fn().mockResolvedValue({
+        type: "done",
+        url: "https://example.com/video.mp4",
+        size: 1024,
+      } as ProgressResponse),
+    };
+
+    const wrapper = createWrapper({ renderer: mockRenderer });
+    const { result } = renderHook(
+      () => useRendering("test-composition", sampleInputProps),
+      { wrapper }
     );
 
     await act(async () => {
-      result.current.renderMedia();
-      await Promise.resolve();
+      await result.current.renderMedia();
     });
 
-    expect(result.current.state).toEqual({ status: "invoking" });
-
-    await act(async () => {
-      jest.advanceTimersByTime(3000);
-      await Promise.resolve();
-    });
-
-    expect(result.current.state).toEqual({
-      status: "rendering",
-      progress: 0,
-      renderId: mockRenderId,
-    });
-
-    await act(async () => {
-      jest.advanceTimersByTime(1000);
-      await Promise.resolve();
-    });
-
-    expect(result.current.state).toEqual({
-      status: "rendering",
-      progress: 50,
-      renderId: mockRenderId,
-    });
-
-    await act(async () => {
-      jest.advanceTimersByTime(1000);
-      await Promise.resolve();
-    });
-
-    expect(result.current.state).toEqual({
-      status: "done",
-      url: "https://example.com/video.mp4",
-      size: 1024,
-    });
+    expect(result.current.state.status).toBe("done");
+    if (result.current.state.status === "done") {
+      expect(result.current.state.url).toBe("https://example.com/video.mp4");
+      expect(result.current.state.size).toBe(1024);
+    }
   });
 
-  it("should handle SSR rendering errors", async () => {
-    const mockError = new Error("Rendering failed");
-    (ssrRenderVideo as jest.Mock).mockRejectedValueOnce(mockError);
+  it("should handle render errors", async () => {
+    const mockRenderer: VideoRenderer = {
+      renderVideo: jest.fn().mockRejectedValue(new Error("Render failed")),
+      getProgress: jest.fn(),
+    };
 
-    const { result } = renderHook(() => useRendering(mockId, mockInputProps));
+    const wrapper = createWrapper({ renderer: mockRenderer });
+    const { result } = renderHook(
+      () => useRendering("test-composition", sampleInputProps),
+      { wrapper }
+    );
 
     await act(async () => {
-      result.current.renderMedia();
+      await result.current.renderMedia();
     });
 
-    expect(result.current.state).toEqual({
-      status: "error",
-      error: mockError,
-      renderId: null,
-    });
+    expect(result.current.state.status).toBe("error");
+    if (result.current.state.status === "error") {
+      expect(result.current.state.error.message).toBe("Render failed");
+    }
   });
 
-  it("should handle SSR progress errors", async () => {
-    const mockRenderId = "error-render-id";
+  it("should handle progress error response", async () => {
+    const mockRenderer: VideoRenderer = {
+      renderVideo: jest.fn().mockResolvedValue({
+        renderId: "test-456",
+      }),
+      getProgress: jest.fn().mockResolvedValue({
+        type: "error",
+        message: "Codec error",
+      } as ProgressResponse),
+    };
 
-    (ssrRenderVideo as jest.Mock).mockResolvedValueOnce({
-      renderId: mockRenderId,
-    });
-
-    // Mock only one progress update that returns an error
-    (ssrGetProgress as jest.Mock).mockResolvedValueOnce({
-      type: "error",
-      message: "Progress check failed",
-    });
-
-    const { result } = renderHook(() => useRendering(mockId, mockInputProps));
+    const wrapper = createWrapper({ renderer: mockRenderer });
+    const { result } = renderHook(
+      () => useRendering("test-composition", sampleInputProps),
+      { wrapper }
+    );
 
     await act(async () => {
-      result.current.renderMedia();
+      await result.current.renderMedia();
     });
 
-    // Fast-forward past the initial delay
-    await act(async () => {
-      jest.advanceTimersByTime(3000);
-    });
-
-    expect(result.current.state).toEqual({
-      status: "error",
-      error: new Error("Progress check failed"),
-      renderId: mockRenderId,
-    });
+    expect(result.current.state.status).toBe("error");
   });
 
-  it("should reset state when undo is called", async () => {
-    const { result } = renderHook(() => useRendering(mockId, mockInputProps));
+  it("should reset state with undo", async () => {
+    const mockRenderer: VideoRenderer = {
+      renderVideo: jest.fn().mockResolvedValue({
+        renderId: "test-789",
+      }),
+      getProgress: jest.fn().mockResolvedValue({
+        type: "done",
+        url: "https://example.com/done.mp4",
+        size: 2048,
+      } as ProgressResponse),
+    };
+
+    const wrapper = createWrapper({ renderer: mockRenderer });
+    const { result } = renderHook(
+      () => useRendering("test-composition", sampleInputProps),
+      { wrapper }
+    );
 
     await act(async () => {
+      await result.current.renderMedia();
+    });
+
+    expect(result.current.state.status).toBe("done");
+
+    act(() => {
       result.current.undo();
     });
 
-    expect(result.current.state).toEqual({ status: "init" });
+    expect(result.current.state.status).toBe("init");
   });
 
-  it("should handle Lambda rendering errors", async () => {
-    const mockError = new Error("Lambda rendering failed");
-    (lambdaRenderVideo as jest.Mock).mockRejectedValueOnce(mockError);
+  it("should call renderVideo with correct params", async () => {
+    const mockRenderer: VideoRenderer = {
+      renderVideo: jest.fn().mockResolvedValue({
+        renderId: "test-call",
+      }),
+      getProgress: jest.fn().mockResolvedValue({
+        type: "done",
+        url: "https://example.com/video.mp4",
+        size: 512,
+      } as ProgressResponse),
+    };
 
-    const { result } = renderHook(() =>
-      useRendering(mockId, mockInputProps, "lambda")
+    const wrapper = createWrapper({ renderer: mockRenderer });
+    const { result } = renderHook(
+      () => useRendering("my-comp", sampleInputProps),
+      { wrapper }
     );
 
     await act(async () => {
-      result.current.renderMedia();
+      await result.current.renderMedia();
     });
 
-    expect(result.current.state).toEqual({
-      status: "error",
-      error: mockError,
-      renderId: null,
+    expect(mockRenderer.renderVideo).toHaveBeenCalledWith({
+      id: "my-comp",
+      inputProps: sampleInputProps,
+    });
+  });
+
+  it("should include bucketName in progress call if provided", async () => {
+    const mockRenderer: VideoRenderer = {
+      renderVideo: jest.fn().mockResolvedValue({
+        renderId: "render-with-bucket",
+        bucketName: "my-bucket",
+      }),
+      getProgress: jest.fn().mockResolvedValue({
+        type: "done",
+        url: "https://example.com/video.mp4",
+        size: 256,
+      } as ProgressResponse),
+    };
+
+    const wrapper = createWrapper({ renderer: mockRenderer });
+    const { result } = renderHook(
+      () => useRendering("test-composition", sampleInputProps),
+      { wrapper }
+    );
+
+    await act(async () => {
+      await result.current.renderMedia();
+    });
+
+    expect(mockRenderer.getProgress).toHaveBeenCalledWith({
+      id: "render-with-bucket",
+      bucketName: "my-bucket",
     });
   });
 });
+

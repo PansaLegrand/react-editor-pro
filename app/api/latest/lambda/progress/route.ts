@@ -3,12 +3,12 @@ import { AwsRegion, getRenderProgress } from "@remotion/lambda/client";
 import {
   ProgressRequest,
   ProgressResponse,
-} from "@/components/editor/version-7.0.0/types";
-import { executeApi } from "@/components/editor/version-7.0.0/lambda-helpers/api-response";
+} from "../../../../reactvideoeditor/pro/types";
+import { executeApi } from "../helpers/api-response";
 import {
   LAMBDA_FUNCTION_NAME,
   REGION,
-} from "@/components/editor/version-7.0.0/constants";
+} from "../../../../constants";
 
 /**
  * API endpoint to check the progress of a Remotion video render on AWS Lambda
