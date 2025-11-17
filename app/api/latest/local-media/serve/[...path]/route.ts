@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readFile } from 'fs/promises';
+import { readFile, stat } from 'fs/promises';
 import { existsSync } from 'fs';
 import path from 'path';
 
 /**
- * Serves uploaded media files with proper content-type headers
+ * Serves uploaded media files with proper content-type headers and HTTP Range support
  * 
  * This API endpoint:
  * 1. Receives a file path
  * 2. Verifies the file exists in the user's directory  
  * 3. Serves the file with appropriate headers
+ * 4. **CRITICAL**: Supports HTTP Range requests for video seeking (fixes pause/play bug)
  */
 export async function GET(
   request: NextRequest,
@@ -37,8 +38,9 @@ export async function GET(
       );
     }
     
-    // Read the file
-    const fileBuffer = await readFile(serverPath);
+    // Get file stats for size information
+    const fileStats = await stat(serverPath);
+    const fileSize = fileStats.size;
     
     // Determine content type based on file extension
     const ext = path.extname(filePath).toLowerCase();
@@ -97,10 +99,53 @@ export async function GET(
         break;
     }
     
-    // Return the file with proper headers
+    // Check for Range header (critical for video seeking)
+    const rangeHeader = request.headers.get('range');
+    
+    // Handle Range requests for video/audio seeking
+    if (rangeHeader) {
+      // Parse the range header (format: "bytes=start-end")
+      const parts = rangeHeader.replace(/bytes=/, '').split('-');
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+      
+      // Validate range
+      if (start >= fileSize || end >= fileSize) {
+        return new NextResponse('Requested range not satisfiable', {
+          status: 416,
+          headers: {
+            'Content-Range': `bytes */${fileSize}`,
+          },
+        });
+      }
+      
+      const chunkSize = end - start + 1;
+      
+      // Read only the requested chunk
+      const fileHandle = await readFile(serverPath);
+      const chunk = fileHandle.slice(start, end + 1);
+      
+      // Return partial content with proper headers
+      return new NextResponse(new Uint8Array(chunk), {
+        status: 206, // Partial Content
+        headers: {
+          'Content-Type': contentType,
+          'Content-Length': chunkSize.toString(),
+          'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+          'Accept-Ranges': 'bytes',
+          'Cache-Control': 'public, max-age=31536000',
+          'Cross-Origin-Resource-Policy': 'cross-origin',
+        },
+      });
+    }
+    
+    // No range header - return full file
+    const fileBuffer = await readFile(serverPath);
+    
     return new NextResponse(new Uint8Array(fileBuffer), {
       headers: {
         'Content-Type': contentType,
+        'Content-Length': fileSize.toString(),
         'Accept-Ranges': 'bytes',
         'Cache-Control': 'public, max-age=31536000',
         'Cross-Origin-Resource-Policy': 'cross-origin',
